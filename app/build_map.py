@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""app/map3d.html from 3d/real.html (the 写实 3D village model used for the prototype map).
+"""app/map3d.html from 3d/real.html at commit 53cd8e9 (the bright 写实 version the prototype map was captured from; e40410f re-lit it darker).
 Changes: the camera pivots on the user's home (一渡新新小镇), so the home stays fixed at the centre of the screen
 while the map rotates (1 finger) and zooms (pinch / wheel). Panning is turned off. Idle spin is off.
 The parent page can send {type:'home'} to fly back to the start view.

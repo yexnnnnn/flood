@@ -8,6 +8,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 
 icons = json.load(open(os.path.join(HERE, 'assets', 'icons.json')))
 mic = json.load(open(os.path.join(HERE, 'assets', 'mic.json')))
+qmark = json.load(open(os.path.join(HERE, 'assets', 'title_paths.json')))['q']
 
 # keywords residents might actually say for each sign (spoken, everyday words)
 KW = {
@@ -37,7 +38,7 @@ data = dict(
 )
 t = open(os.path.join(HERE, 'template.html'), encoding='utf-8').read()
 t = (t.replace('{{BEALERT}}', ''.join(icons['bealert'])).replace('{{FAMILY}}', ''.join(icons['family']))
-      .replace('{{TENT}}', ''.join(icons['tent'])).replace('{{MIC}}', ''.join(mic))
+      .replace('{{TENT}}', ''.join(icons['tent'])).replace('{{MIC}}', ''.join(mic)).replace('{{QMARK}}', qmark)
       .replace('{{DATA}}', json.dumps(data, ensure_ascii=False)))
 open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8').write(t)
 print('wrote index.html', len(t))

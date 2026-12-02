@@ -7,10 +7,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#E6EDE0">
 <title>Be Alert · 沈家庵</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+/* fonts are bundled (Google Fonts is blocked in mainland China) */
+@font-face{font-family:'Roboto Slab';src:url(assets/fonts/RobotoSlab.ttf) format('truetype');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Inter';src:url(assets/fonts/Inter.ttf) format('truetype');font-weight:100 900;font-display:swap}
 :root{
   --ink:#293D32; --ink2:#52634F; --muted:#5C6E65; --bar:#263B36;
   --glass:rgba(232,232,231,.62); --glass-hi:rgba(245,245,245,.78); --edge:rgba(255,255,255,.58);
@@ -103,12 +103,16 @@ body.focus #back{opacity:1;pointer-events:auto;transform:none}
 #sheet{left:0;right:0;bottom:-17px;height:274px;border-radius:20px;transition:transform .8s var(--out)}
 body.focus #sheet{transform:translateY(60px)}
 body.focus #sheet > .bd, body.focus #sheet > .sk{opacity:0}
-#ask{position:absolute;left:0;right:0;bottom:173px;text-align:center;font:300 37px/1 var(--serif);color:#fff;letter-spacing:.6px;
-  text-shadow:0 1px 18px rgba(60,80,70,.18);transition:opacity .5s ease,transform .8s var(--out),filter .6s}
-#hint{position:absolute;left:0;right:0;bottom:135px;height:18px;text-align:center;font:400 13px/18px var(--sans);color:var(--muted)}
-#hint span{position:absolute;left:0;right:0;transition:opacity .7s ease,filter .7s ease,transform .7s var(--out)}
-#hint span.out{opacity:0;filter:blur(6px);transform:translateY(-6px)}
-#hint span.in{opacity:0;filter:blur(6px);transform:translateY(6px)}
+/* title: words in Roboto Slab Light, the question mark is the exact outline from the Figma frame (different font) */
+#ask{position:absolute;left:0;bottom:169.5px;width:402px;height:60px;overflow:visible;transition:opacity .5s ease,transform .8s var(--out),filter .6s}
+#askT{font-family:'Roboto Slab',Georgia,serif;font-weight:300;font-size:41.5px;fill:#fff}
+#askV{transition:opacity .35s ease}
+#askV.out{opacity:0}
+#askQ{transition:transform .6s var(--out)}
+#hint{position:absolute;left:0;right:0;bottom:130px;height:20px;text-align:center;font:400 14px/20px var(--sans);color:var(--muted)}
+#hint span{display:inline-block;transition:opacity .35s ease,filter .45s ease,transform .45s var(--out)}
+#hint span.out{opacity:0;filter:blur(4px);transform:translateY(-4px)}
+#hint span.in{opacity:0;filter:blur(4px);transform:translateY(4px);transition:none}
 body.focus #ask, body.focus #hint{opacity:0;filter:blur(8px);transform:translateY(20px)}
 
 /* mic / wave pill */
@@ -238,7 +242,7 @@ body.ready #cover{opacity:0}
   <div id="back"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M17 10H3M9 4L3 10l6 6" stroke="#F5EEE8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 
   <div class="gl" id="sheet"><i class="bd"></i><i class="sk"></i></div>
-  <div id="ask">What do you see?</div>
+  <svg id="ask" viewBox="0 0 402 60"><text id="askT" y="50">What do you <tspan id="askV">see</tspan></text><path id="askQ" d="M351.965 685.631C351.567 685.752 350.899 685.812 349.959 685.812C349.018 685.812 348.313 685.734 347.843 685.577C347.373 685.42 346.964 685.191 346.614 684.89C345.867 684.251 345.493 683.395 345.493 682.323C345.493 680.66 346.391 679.093 348.187 677.622L351.26 675.146C353.008 673.687 353.882 672.121 353.882 670.445C353.882 668.758 353.393 667.402 352.417 666.378C351.477 665.402 350.338 664.913 349 664.913C346.313 664.913 344.595 666.113 343.848 668.511C343.631 669.234 343.523 670.054 343.523 670.97C342.631 670.97 341.661 670.885 340.612 670.717C340.431 669.909 340.341 669.084 340.341 668.24C340.341 667.131 340.371 666.185 340.431 665.402C340.95 665.269 341.426 665.118 341.859 664.95L344.427 663.883C345.981 663.244 347.693 662.925 349.561 662.925C351.754 662.925 353.665 663.359 355.292 664.227C356.629 664.926 357.576 665.968 358.13 667.354C358.431 668.077 358.582 668.897 358.582 669.813C358.582 670.729 358.413 671.536 358.076 672.235C357.738 672.922 357.298 673.561 356.756 674.151C356.214 674.742 355.611 675.29 354.948 675.797L351.459 678.309C349.856 679.503 349.055 680.63 349.055 681.69C349.055 682.715 349.488 683.281 350.356 683.389C350.597 683.426 350.838 683.444 351.079 683.444C351.32 683.444 351.61 683.402 351.947 683.317L351.965 685.631ZM346.433 691.76C346.433 690.976 346.716 690.307 347.283 689.753C347.861 689.199 348.542 688.921 349.326 688.921C350.109 688.921 350.79 689.199 351.369 689.753C351.935 690.307 352.218 690.976 352.218 691.76C352.218 692.531 351.935 693.2 351.369 693.766C350.802 694.333 350.121 694.616 349.326 694.616C348.53 694.616 347.849 694.333 347.283 693.766C346.716 693.2 346.433 692.531 346.433 691.76Z" fill="#fff"/></svg>
   <div id="hint"><span>Cloud.</span></div>
 
   <div class="gl card" id="card"><i class="bd"></i><i class="sk"></i>
@@ -257,7 +261,6 @@ body.ready #cover{opacity:0}
     <svg class="ico" viewBox="189 787 24 24" fill="none"><path d="M201 790.833C202.519 790.833 203.75 792.064 203.75 793.583V799.083C203.75 800.602 202.519 801.833 201 801.833C199.481 801.833 198.25 800.602 198.25 799.083V793.583C198.25 792.064 199.481 790.833 201 790.833Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="#243129"/><path d="M194.583 798.167V800C194.583 801.702 195.259 803.334 196.463 804.538C197.666 805.741 199.298 806.417 201 806.417M201 806.417C202.702 806.417 204.334 805.741 205.537 804.538C206.741 803.334 207.417 801.702 207.417 800V798.167M201 806.417V809.167M201 809.167H197.333M201 809.167H204.667" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="#243129"/></svg>
     <div id="wave"></div><div class="halo"></div>
   </div>
-  <div id="micTip">按住说话 · Hold to speak</div>
 
   <div class="gl card" id="match"><i class="bd"></i><i class="sk"></i><div class="in"></div></div>
   <div id="orb"></div>
@@ -289,16 +292,35 @@ function placeMe(){ const y = H / 2; $('#me').style.top = y + 'px'; document.que
 frame.addEventListener('load', () => setTimeout(() => body.classList.add('map3d'), 2600));
 $('#locBtn').addEventListener('click', () => { try { frame.contentWindow.postMessage({ type: 'home' }, '*'); } catch (e) {} });
 
-/* ---------------------------------------------------------- hint words */
-const WORDS = ['Cloud.', 'Sky.', 'Water.', 'Sound.', 'Ground.', 'Animals.'];
-let wi = 0;
+/* ---------------------------------------------------------- title + hint: one clock, the verb only changes when the sense changes */
+const PROMPTS = [['see', 'Cloud.'], ['see', 'Sky.'], ['see', 'Water.'], ['hear', 'Sound.'], ['notice', 'Animals.'], ['notice', 'Ground.']];
+const askT = $('#askT'), askV = $('#askV'), askQ = $('#askQ');
+const Q_X0 = 340.3, Q_GAP = 4.3, Q_W = 18.3, CENTER = 199, BASE = 50 - 694.5;   // from the Figma outline
+let LS = 0;
+function fitTitle(){   // letter-spacing so "What do you see" spans 296.5 px like the Figma frame
+  askT.style.letterSpacing = '0px'; const w0 = askT.getComputedTextLength();
+  LS = Math.max(-1.5, Math.min(2, (296.5 - w0) / 15)); askT.style.letterSpacing = LS + 'px'; placeTitle(false);
+}
+function placeTitle(anim){
+  const w = askT.getComputedTextLength() - LS, total = w + Q_GAP + Q_W, x0 = CENTER - total / 2;
+  askT.setAttribute('x', x0.toFixed(1));
+  askQ.style.transition = anim ? '' : 'none';
+  askQ.style.transform = `translate(${(x0 + w + Q_GAP - Q_X0).toFixed(1)}px, ${BASE}px)`;
+}
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fitTitle); fitTitle();
+let pi = 0;
 setInterval(() => {
   if (body.classList.contains('focus')) return;
-  const box = $('#hint'), old = box.querySelector('span'); wi = (wi + 1) % WORDS.length;
-  const n = document.createElement('span'); n.textContent = WORDS[wi]; n.className = 'in'; box.appendChild(n);
-  requestAnimationFrame(() => { old.classList.add('out'); requestAnimationFrame(() => n.classList.remove('in')); });
-  setTimeout(() => old.remove(), 800);
-}, 2600);
+  const prev = PROMPTS[pi]; pi = (pi + 1) % PROMPTS.length; const [verb, word] = PROMPTS[pi];
+  const box = $('#hint'), old = box.querySelector('span');
+  old.classList.add('out');                                   // fade out first, then in: never two words on top of each other
+  if (verb !== prev[0]) askV.classList.add('out');
+  setTimeout(() => {
+    const n = document.createElement('span'); n.textContent = word; n.className = 'in'; old.replaceWith(n);
+    n.offsetWidth; n.classList.remove('in');
+    if (verb !== prev[0]){ askV.textContent = verb; placeTitle(true); askV.classList.remove('out'); }
+  }, 380);
+}, 2800);
 
 /* ---------------------------------------------------------- waveform */
 const wave = $('#wave'); const NB = 28; const bars = [];

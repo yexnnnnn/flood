@@ -7,10 +7,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#E6EDE0">
 <title>Be Alert · 沈家庵</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+/* fonts are bundled (Google Fonts is blocked in mainland China) */
+@font-face{font-family:'Roboto Slab';src:url(assets/fonts/RobotoSlab.ttf) format('truetype');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Inter';src:url(assets/fonts/Inter.ttf) format('truetype');font-weight:100 900;font-display:swap}
 :root{
   --ink:#293D32; --ink2:#52634F; --muted:#5C6E65; --bar:#263B36;
   --glass:rgba(232,232,231,.62); --glass-hi:rgba(245,245,245,.78); --edge:rgba(255,255,255,.58);
@@ -103,12 +103,16 @@ body.focus #back{opacity:1;pointer-events:auto;transform:none}
 #sheet{left:0;right:0;bottom:-17px;height:274px;border-radius:20px;transition:transform .8s var(--out)}
 body.focus #sheet{transform:translateY(60px)}
 body.focus #sheet > .bd, body.focus #sheet > .sk{opacity:0}
-#ask{position:absolute;left:0;right:0;bottom:173px;text-align:center;font:300 37px/1 var(--serif);color:#fff;letter-spacing:.6px;
-  text-shadow:0 1px 18px rgba(60,80,70,.18);transition:opacity .5s ease,transform .8s var(--out),filter .6s}
-#hint{position:absolute;left:0;right:0;bottom:135px;height:18px;text-align:center;font:400 13px/18px var(--sans);color:var(--muted)}
-#hint span{position:absolute;left:0;right:0;transition:opacity .7s ease,filter .7s ease,transform .7s var(--out)}
-#hint span.out{opacity:0;filter:blur(6px);transform:translateY(-6px)}
-#hint span.in{opacity:0;filter:blur(6px);transform:translateY(6px)}
+/* title: words in Roboto Slab Light, the question mark is the exact outline from the Figma frame (different font) */
+#ask{position:absolute;left:0;bottom:169.5px;width:402px;height:60px;overflow:visible;transition:opacity .5s ease,transform .8s var(--out),filter .6s}
+#askT{font-family:'Roboto Slab',Georgia,serif;font-weight:300;font-size:41.5px;fill:#fff}
+#askV{transition:opacity .35s ease}
+#askV.out{opacity:0}
+#askQ{transition:transform .6s var(--out)}
+#hint{position:absolute;left:0;right:0;bottom:130px;height:20px;text-align:center;font:400 14px/20px var(--sans);color:var(--muted)}
+#hint span{display:inline-block;transition:opacity .35s ease,filter .45s ease,transform .45s var(--out)}
+#hint span.out{opacity:0;filter:blur(4px);transform:translateY(-4px)}
+#hint span.in{opacity:0;filter:blur(4px);transform:translateY(4px);transition:none}
 body.focus #ask, body.focus #hint{opacity:0;filter:blur(8px);transform:translateY(20px)}
 
 /* mic / wave pill */
@@ -238,7 +242,7 @@ body.ready #cover{opacity:0}
   <div id="back"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M17 10H3M9 4L3 10l6 6" stroke="#F5EEE8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 
   <div class="gl" id="sheet"><i class="bd"></i><i class="sk"></i></div>
-  <div id="ask">What do you see?</div>
+  <svg id="ask" viewBox="0 0 402 60"><text id="askT" y="50">What do you <tspan id="askV">see</tspan></text><path id="askQ" d="{{QMARK}}" fill="#fff"/></svg>
   <div id="hint"><span>Cloud.</span></div>
 
   <div class="gl card" id="card"><i class="bd"></i><i class="sk"></i>
@@ -257,7 +261,6 @@ body.ready #cover{opacity:0}
     <svg class="ico" viewBox="189 787 24 24" fill="none">{{MIC}}</svg>
     <div id="wave"></div><div class="halo"></div>
   </div>
-  <div id="micTip">按住说话 · Hold to speak</div>
 
   <div class="gl card" id="match"><i class="bd"></i><i class="sk"></i><div class="in"></div></div>
   <div id="orb"></div>
@@ -289,16 +292,35 @@ function placeMe(){ const y = H / 2; $('#me').style.top = y + 'px'; document.que
 frame.addEventListener('load', () => setTimeout(() => body.classList.add('map3d'), 2600));
 $('#locBtn').addEventListener('click', () => { try { frame.contentWindow.postMessage({ type: 'home' }, '*'); } catch (e) {} });
 
-/* ---------------------------------------------------------- hint words */
-const WORDS = ['Cloud.', 'Sky.', 'Water.', 'Sound.', 'Ground.', 'Animals.'];
-let wi = 0;
+/* ---------------------------------------------------------- title + hint: one clock, the verb only changes when the sense changes */
+const PROMPTS = [['see', 'Cloud.'], ['see', 'Sky.'], ['see', 'Water.'], ['hear', 'Sound.'], ['notice', 'Animals.'], ['notice', 'Ground.']];
+const askT = $('#askT'), askV = $('#askV'), askQ = $('#askQ');
+const Q_X0 = 340.3, Q_GAP = 4.3, Q_W = 18.3, CENTER = 199, BASE = 50 - 694.5;   // from the Figma outline
+let LS = 0;
+function fitTitle(){   // letter-spacing so "What do you see" spans 296.5 px like the Figma frame
+  askT.style.letterSpacing = '0px'; const w0 = askT.getComputedTextLength();
+  LS = Math.max(-1.5, Math.min(2, (296.5 - w0) / 15)); askT.style.letterSpacing = LS + 'px'; placeTitle(false);
+}
+function placeTitle(anim){
+  const w = askT.getComputedTextLength() - LS, total = w + Q_GAP + Q_W, x0 = CENTER - total / 2;
+  askT.setAttribute('x', x0.toFixed(1));
+  askQ.style.transition = anim ? '' : 'none';
+  askQ.style.transform = `translate(${(x0 + w + Q_GAP - Q_X0).toFixed(1)}px, ${BASE}px)`;
+}
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fitTitle); fitTitle();
+let pi = 0;
 setInterval(() => {
   if (body.classList.contains('focus')) return;
-  const box = $('#hint'), old = box.querySelector('span'); wi = (wi + 1) % WORDS.length;
-  const n = document.createElement('span'); n.textContent = WORDS[wi]; n.className = 'in'; box.appendChild(n);
-  requestAnimationFrame(() => { old.classList.add('out'); requestAnimationFrame(() => n.classList.remove('in')); });
-  setTimeout(() => old.remove(), 800);
-}, 2600);
+  const prev = PROMPTS[pi]; pi = (pi + 1) % PROMPTS.length; const [verb, word] = PROMPTS[pi];
+  const box = $('#hint'), old = box.querySelector('span');
+  old.classList.add('out');                                   // fade out first, then in: never two words on top of each other
+  if (verb !== prev[0]) askV.classList.add('out');
+  setTimeout(() => {
+    const n = document.createElement('span'); n.textContent = word; n.className = 'in'; old.replaceWith(n);
+    n.offsetWidth; n.classList.remove('in');
+    if (verb !== prev[0]){ askV.textContent = verb; placeTitle(true); askV.classList.remove('out'); }
+  }, 380);
+}, 2800);
 
 /* ---------------------------------------------------------- waveform */
 const wave = $('#wave'); const NB = 28; const bars = [];

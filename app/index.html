@@ -32,13 +32,11 @@ body.desk #stage{border-radius:46px;box-shadow:0 0 0 10px #1b1d1c,0 0 0 11px #2c
    containers never get opacity / filter (that would cut the backdrop off) — only their children fade */
 .gl{position:absolute}
 .gl > .bd,.gl > .sk{position:absolute;inset:0;border-radius:inherit;pointer-events:none;transition:opacity .5s ease}
-.gl > .bd{backdrop-filter:blur(12.85px);-webkit-backdrop-filter:blur(12.85px)}
-.gl > .sk{background:rgba(232,232,231,.5);box-shadow:inset 0 0 0 1.11px rgba(255,255,255,.58);filter:blur(2.35px);opacity:.88}
-.gl.card > .sk{background:rgba(232,232,231,.7)}
-.gl.pill > .bd{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.gl.pill > .sk{background:rgba(245,245,245,.78);box-shadow:none;filter:none;opacity:1}
-.gl.soft > .bd{display:none}
-.gl.soft > .sk{background:#E8E8E7;box-shadow:none;opacity:.6}
+.gl > .bd{backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35)}
+.gl > .sk{background:rgba(238,240,236,.26);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.gl.card > .sk{background:rgba(238,240,236,.4)}
+.gl.pill > .sk{background:rgba(242,244,240,.3)}
+.gl.soft > .sk{background:rgba(238,240,236,.28)}
 /* ---------- map */
 #mapWrap{position:absolute;inset:0;transition:transform 1.1s var(--out)}
 body.focus #mapWrap{transform:scale(1.04)}
@@ -82,9 +80,9 @@ body.focus .me .lbl{opacity:0}
 
 /* ---------- chrome */
 .glassBtn{position:absolute;border-radius:20px;transition:transform .35s var(--spring)}
-.glassBtn > .sk{transition:opacity .45s ease}
+.glassBtn > .sk,.glassBtn > .bd{transition:opacity .45s ease}
 .glassBtn:active{transform:scale(.94)}
-body.focus .glassBtn.hideOnFocus > .sk{opacity:0}
+body.focus .glassBtn.hideOnFocus > .sk,body.focus .glassBtn.hideOnFocus > .bd{opacity:0}
 body.focus .glassBtn.hideOnFocus{pointer-events:none}
 #locBtn{left:22px;top:19px;width:54px;height:54px}
 #alertBtn{left:275px;top:19px;width:110px;height:54px}
@@ -108,46 +106,53 @@ body.focus #sheet{transform:translateY(60px)}
 body.focus #sheet > .bd, body.focus #sheet > .sk{opacity:0}
 /* title: words in Roboto Slab Light, the question mark is the exact outline from the Figma frame (different font) */
 #ask{position:absolute;left:0;bottom:169.5px;width:402px;height:60px;overflow:visible;transition:opacity .5s ease,transform .8s var(--out),filter .6s}
-#askT{font-family:'Hanuman','Roboto Slab',Georgia,serif;font-weight:500;font-size:43px;fill:#fff}
-#beAlert{font-family:'Hanuman',Georgia,serif;font-weight:500;font-size:15px;fill:#336EFD}
+#askT{font-family:'Hanuman','Roboto Slab',Georgia,serif;font-weight:450;font-size:43px;fill:#fff}
+#beAlert{font-family:'Hanuman',Georgia,serif;font-weight:450;font-size:15px;fill:#336EFD}
 #askV{transition:fill-opacity .35s ease}
 #askV.out{fill-opacity:0}
-#askT,#askQ{transition:transform .55s var(--out)}
 #hint{position:absolute;left:0;right:0;bottom:130px;height:20px;text-align:center;font:400 14px/20px var(--sans);color:var(--muted)}
 #hint span{display:inline-block;transition:opacity .35s ease,filter .45s ease,transform .45s var(--out)}
 #hint span.out{opacity:0;filter:blur(4px);transform:translateY(-4px)}
 #hint span.in{opacity:0;filter:blur(4px);transform:translateY(4px);transition:none}
 body.focus #ask, body.focus #hint{opacity:0;filter:blur(8px);transform:translateY(20px)}
 
-/* mic / recording pill (p3): live waveform that unfolds from the centre, swipe up to cancel */
+/* mic / recording pill (p3)
+   references: Telegram's voice button (a soft blob that breathes with the voice under the finger),
+   Voice Memos (bars flow right → left, newest on the right), WeChat (slide up to cancel, the target turns red) */
 #mic{left:121px;bottom:40px;width:160px;height:69px;border-radius:20px;touch-action:none;cursor:pointer;
-  transition:width .7s var(--spring),left .7s var(--spring),transform .55s var(--spring)}
-#mic.press{transform:scale(.965)}
-#mic.drag{transition:width .7s var(--spring),left .7s var(--spring),transform 0s}
+  transition:width .6s var(--spring),left .6s var(--spring),transform .55s var(--spring)}
+#mic.press{transform:scale(.96)}
+#mic.drag{transition:width .6s var(--spring),left .6s var(--spring),transform .08s linear}
 body.confirm #mic{transform:translateY(30px);pointer-events:none}
 body.confirm #mic > .bd, body.confirm #mic > .sk, body.confirm #mic .ico{opacity:0}
-#mic .ico{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;transition:opacity .25s,transform .6s var(--spring),filter .3s}
+#mic .ico{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;transition:opacity .2s,transform .5s var(--spring)}
 body.rec #mic{left:91px;width:220px}
-body.rec #mic .ico{opacity:0;transform:scale(.4);filter:blur(3px)}
-#wave{position:absolute;left:50%;top:0;width:220px;height:69px;margin-left:-110px;pointer-events:none;opacity:0;transition:opacity .35s}
+body.rec #mic .ico{opacity:0;transform:scale(.5)}
+#mic > .sk{transition:opacity .5s ease,background-color .3s ease}
+body.armed #mic > .sk{background-color:rgba(236,120,98,.18)}
+#wave{position:absolute;left:0;top:0;width:220px;height:69px;pointer-events:none;opacity:0;transition:opacity .3s}
 body.rec #wave, body.endrec #wave{opacity:1}
-/* a soft breath of colour under the bars, follows the voice */
-#mic .glow{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .5s;
-  background:radial-gradient(60% 90% at 50% 50%,rgba(122,170,120,calc(.10 + var(--e,0) * .22)),transparent 72%)}
-body.rec #mic .glow{opacity:1}
-body.armed #mic .glow{background:radial-gradient(60% 90% at 50% 50%,rgba(208,86,62,.18),transparent 72%)}
-/* swipe-up hint above the pill */
-#cancelTip{position:absolute;left:0;right:0;bottom:122px;height:30px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;
-  pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .4s ease,transform .6s var(--spring);
-  font:500 11px/14px var(--sans);letter-spacing:.6px;color:rgba(41,61,50,.7);text-shadow:0 0 6px rgba(255,255,255,.9),0 0 2px rgba(255,255,255,.8)}
-#cancelTip svg{width:14px;height:8px;animation:chev 1.6s ease-in-out infinite}
-@keyframes chev{0%,100%{transform:translateY(2px);opacity:.45}50%{transform:translateY(-2px);opacity:1}}
-body.rec #cancelTip{opacity:1;transform:translateY(calc(var(--cp,0) * -10px))}
-#cancelTip b{font-weight:500;transition:color .25s}
-#cancelTip .t2{display:none}
-body.armed #cancelTip .t1{display:none} body.armed #cancelTip .t2{display:inline}
-body.armed #cancelTip{color:#C0503A} body.armed #cancelTip svg{animation:none;opacity:1}
-/* cancelling: the card is drawn back into the mic */
+/* the blob: sits behind the glass pill, so the pill's blur turns it into a soft coloured breath */
+#blob{position:absolute;left:51px;bottom:4.5px;width:300px;height:140px;pointer-events:none;overflow:visible;opacity:0;
+  transform:scale(.7);transition:opacity .45s ease,transform .7s var(--spring);filter:blur(5px)}
+body.rec #blob{opacity:1;transform:none}
+body.armed #blob{opacity:.6}
+#blob path{transition:fill .3s}
+/* slide-up-to-cancel target */
+#xTarget{position:absolute;left:173px;width:56px;height:56px;border-radius:50%;pointer-events:none;
+  opacity:0;transform:translateY(26px) scale(.6);transition:opacity .3s ease,transform .6s var(--spring)}
+#xTarget > .sk{transition:background-color .25s ease}
+#xTarget svg{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;color:#3C5446;transition:color .25s,transform .5s var(--spring)}
+#xTarget b{position:absolute;left:-40px;right:-40px;top:64px;text-align:center;font:500 11px/14px var(--sans);letter-spacing:.4px;color:rgba(41,61,50,.7);
+  text-shadow:0 0 6px rgba(255,255,255,.9)}
+#xTarget .t2{display:none}
+body.rec.tipOn #xTarget{opacity:1;transform:translateY(calc(var(--cp,0) * 4px)) scale(calc(1 + var(--cp,0) * .08))}
+body.armed #xTarget{transform:scale(1.22) !important}
+body.armed #xTarget > .sk{background-color:rgba(226,83,58,.9)}
+body.armed #xTarget svg{color:#fff;transform:rotate(90deg)}
+body.armed #xTarget .t1{display:none} body.armed #xTarget .t2{display:inline;color:#C0503A}
+body.cancel #xTarget{opacity:0;transform:scale(.4) rotate(90deg) !important;transition:opacity .3s ease .12s,transform .45s cubic-bezier(.55,0,.75,.2)}
+body.cancel #mic{transition:transform .38s cubic-bezier(.55,0,.75,.2),width .38s,left .38s}
 body.cancel #card{transition:transform .42s cubic-bezier(.55,0,.75,.2) !important}
 
 /* ---------- card (01a / 01b) */
@@ -259,11 +264,11 @@ body.ready #cover{opacity:0}
     </div>
   </div>
 
-  <div class="gl soft glassBtn" id="locBtn" title="回到我的位置"><i class="sk"></i></div>
+  <div class="gl soft glassBtn" id="locBtn" title="回到我的位置"><i class="bd"></i><i class="sk"></i></div>
   <div id="locDot"></div>
-  <div class="gl soft glassBtn hideOnFocus" id="alertBtn"><i class="sk"></i></div>
-  <div class="gl soft glassBtn hideOnFocus" id="famBtn"><i class="sk"></i></div>
-  <div class="gl soft glassBtn hideOnFocus" id="tentBtn"><i class="sk"></i></div>
+  <div class="gl soft glassBtn hideOnFocus" id="alertBtn"><i class="bd"></i><i class="sk"></i></div>
+  <div class="gl soft glassBtn hideOnFocus" id="famBtn"><i class="bd"></i><i class="sk"></i></div>
+  <div class="gl soft glassBtn hideOnFocus" id="tentBtn"><i class="bd"></i><i class="sk"></i></div>
   <svg id="icons" viewBox="0 0 402 874" fill="none">
     <g class="hideOnFocus" style="transition:opacity .45s,filter .45s"><text id="beAlert" x="330.05" y="51" text-anchor="middle" textLength="73" lengthAdjust="spacing">BE ALERT</text></g>
     <g class="hideOnFocus" style="transition:opacity .45s,filter .45s"><path d="M350.583 110.5C352.654 110.5 354.333 108.821 354.333 106.75C354.333 104.679 352.654 103 350.583 103C348.512 103 346.833 104.679 346.833 106.75C346.833 108.821 348.512 110.5 350.583 110.5Z" fill="#3770FC"/><path d="M346 117.166C346 115.951 346.483 114.785 347.343 113.925C348.202 113.066 349.368 112.583 350.584 112.583C351.799 112.583 352.965 113.066 353.824 113.925C354.684 114.785 355.167 115.951 355.167 117.166V126.749C355.167 127.081 355.035 127.399 354.801 127.633C354.566 127.868 354.248 127.999 353.917 127.999H347.25C346.919 127.999 346.601 127.868 346.366 127.633C346.132 127.399 346 127.081 346 126.749V117.166Z" fill="#3770FC"/><path d="M366.416 110.5C368.487 110.5 370.166 108.821 370.166 106.75C370.166 104.679 368.487 103 366.416 103C364.345 103 362.667 104.679 362.667 106.75C362.667 108.821 364.345 110.5 366.416 110.5Z" fill="#3770FC"/><path d="M361.833 117.166C361.833 115.951 362.316 114.785 363.176 113.925C364.035 113.066 365.201 112.583 366.417 112.583C367.632 112.583 368.798 113.066 369.658 113.925C370.517 114.785 371 115.951 371 117.166V126.749C371 127.081 370.868 127.399 370.634 127.633C370.4 127.868 370.082 127.999 369.75 127.999H363.083C362.752 127.999 362.434 127.868 362.2 127.633C361.965 127.399 361.833 127.081 361.833 126.749V117.166Z" fill="#3770FC"/><path d="M358.5 117.375C359.996 117.375 361.208 116.162 361.208 114.666C361.208 113.171 359.996 111.958 358.5 111.958C357.004 111.958 355.792 113.171 355.792 114.666C355.792 116.162 357.004 117.375 358.5 117.375Z" fill="#3770FC"/><path d="M356 120.917C356 120.254 356.263 119.618 356.732 119.149C357.201 118.68 357.837 118.417 358.5 118.417C359.163 118.417 359.799 118.68 360.268 119.149C360.737 119.618 361 120.254 361 120.917V126.75C361 127.082 360.868 127.4 360.634 127.634C360.399 127.868 360.081 128 359.75 128H357.25C356.918 128 356.601 127.868 356.366 127.634C356.132 127.4 356 127.082 356 126.75V120.917Z" fill="#3770FC"/></g>
@@ -287,10 +292,13 @@ body.ready #cover{opacity:0}
     <div id="demoTag">演示模式 · 自动填入示例观察</div>
   </div>
 
-  <div id="cancelTip"><svg viewBox="0 0 14 8" fill="none"><path d="M1.5 6.5 7 1.5l5.5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="t1">上滑取消</b><b class="t2">松开取消</b></div>
+  <svg id="blob" viewBox="-150 -70 300 140"><path class="o" fill="none"/><path class="i" fill="none"/></svg>
+  <div class="gl pill" id="xTarget"><i class="bd"></i><i class="sk"></i>
+    <svg viewBox="0 0 18 18" fill="none"><path d="M4 4l10 10M14 4 4 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <b class="t1">上滑取消</b><b class="t2">松开取消</b></div>
   <div class="gl pill" id="mic"><i class="bd"></i><i class="sk"></i>
     <svg class="ico" viewBox="189 787 24 24" fill="none"><path d="M201 790.833C202.519 790.833 203.75 792.064 203.75 793.583V799.083C203.75 800.602 202.519 801.833 201 801.833C199.481 801.833 198.25 800.602 198.25 799.083V793.583C198.25 792.064 199.481 790.833 201 790.833Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="#243129"/><path d="M194.583 798.167V800C194.583 801.702 195.259 803.334 196.463 804.538C197.666 805.741 199.298 806.417 201 806.417M201 806.417C202.702 806.417 204.334 805.741 205.537 804.538C206.741 803.334 207.417 801.702 207.417 800V798.167M201 806.417V809.167M201 809.167H197.333M201 809.167H204.667" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="#243129"/></svg>
-    <i class="glow"></i><canvas id="wave"></canvas>
+    <canvas id="wave"></canvas>
   </div>
 
   <div id="scrim"></div>
@@ -331,20 +339,30 @@ const Q_X0 = 340.3, Q_GAP = 4.3, Q_W = 18.3, CENTER = 199, BASE = 50 - 694.5;   
 let FS0 = 43, FS = 43;
 const MAXW = 350;   // widest the title may get ("notice")
 // text stays at FS0; position and shrink are CSS transforms on both the words and the "?" so they move as one
-function measure(fs){ askT.style.fontSize = fs + 'px'; return askT.getComputedTextLength(); }
+function measure(fs){ askT.style.fontSize = fs + 'px'; return askT.getComputedTextLength(); }   // not affected by the transform attribute
 function fitTitle(){   // size so "What do you see" spans 296.5 px like the Figma frame
   askT.style.letterSpacing = '0px'; const v = askV.textContent; askV.textContent = 'see';
   FS0 = 43 * 296.5 / measure(43); askV.textContent = v; placeTitle(false);
 }
+let TS = null, tRaf = 0;   // current title transform {x, k}
+function setTitle(x, k){
+  askT.setAttribute('transform', `translate(${x.toFixed(2)} ${(50 * (1 - k)).toFixed(2)}) scale(${k.toFixed(4)})`);
+  const w = measureW * k;
+  askQ.setAttribute('transform', `translate(${(x + w + Q_GAP * k).toFixed(2)} 50) scale(${k.toFixed(4)}) translate(${-Q_X0} -694.5)`);
+}
+let measureW = 0;
 function placeTitle(anim){
+  askT.removeAttribute('transform'); askT.setAttribute('x', 0);
   const w0 = measure(FS0), k = Math.min(1, MAXW / (w0 + (Q_GAP + Q_W)));
-  FS = FS0 * k; const w = w0 * k, q = Q_W * k, total = w + Q_GAP * k + q, x0 = CENTER - total / 2;
-  const tr = anim ? '' : 'none';
-  askT.setAttribute('x', 0); askT.style.transformOrigin = '0px 50px';
-  askT.style.transition = tr; askQ.style.transition = tr;
-  askT.style.transform = `translate(${x0.toFixed(1)}px, 0px) scale(${k.toFixed(3)})`;
-  askQ.style.transformOrigin = `${Q_X0}px 694.5px`;
-  askQ.style.transform = `translate(${(x0 + w + Q_GAP * k - Q_X0).toFixed(1)}px, ${BASE}px) scale(${k.toFixed(3)})`;
+  const x0 = CENTER - (w0 * k + (Q_GAP + Q_W) * k) / 2;
+  const to = { x: x0, k, w: w0 };
+  cancelAnimationFrame(tRaf);
+  if (!anim || !TS){ TS = to; measureW = w0; setTitle(x0, k); return; }
+  const from = Object.assign({}, TS), t0 = performance.now(), D = 550;
+  const step = now => { const u = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - u, 3);
+    TS = { x: from.x + (to.x - from.x) * e, k: from.k + (to.k - from.k) * e, w: from.w + (to.w - from.w) * e };
+    measureW = TS.w; setTitle(TS.x, TS.k); if (u < 1) tRaf = requestAnimationFrame(step); };
+  setTitle(from.x, from.k); tRaf = requestAnimationFrame(step);
 }
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fitTitle); fitTitle();
 let pi = 0;
@@ -362,47 +380,62 @@ setInterval(() => {
 }, 2800);
 
 /* ---------------------------------------------------------- waveform */
-// bars come out of the centre and drift outward (newest in the middle), mirrored left/right
+// bars flow right → left (newest on the right, like Voice Memos); a blob behind the pill breathes with the voice (like Telegram)
 const wave = $('#wave'), wctx = wave.getContext('2d');
 if (!wctx.roundRect) wctx.roundRect = function (x, y, w, h){ this.rect(x, y, w, h); };
-const WD = 220, WH = 69, PITCH = 4.6, BW = 2.3, HALFN = 24, STEP = 62;   // px, px, px, bars per side, ms per sample
-let level = 0, energy = 0, analyser = null, abuf = null, waveRaf = 0;
-let HIST = new Array(HALFN + 2).fill(0), lastPush = 0, recAt = 0, armP = 0, fade = 1, endAt = 0;
+const WD = 220, WH = 69, PITCH = 5, BW = 2.4, NBAR = 36, STEP = 70;
+let level = 0, energy = 0, smooth = 0, analyser = null, abuf = null, waveRaf = 0;
+let HIST = [], lastPush = 0, recAt = 0, armP = 0, fade = 1, endAt = 0;
+const blobO = $('#blob .o'), blobI = $('#blob .i');
 function sizeWave(){ const d = Math.min(3, devicePixelRatio || 1) * S; wave.width = Math.round(WD * d); wave.height = Math.round(WH * d); wctx.setTransform(d, 0, 0, d, 0, 0); }
 function voice(t){   // stand-in for the microphone level when there is none (iOS, demo): syllable-like bursts
   const typing = demo && finalText.length < SAMPLE.length;
-  const syl = Math.pow(Math.abs(Math.sin(t / 165 + Math.sin(t / 610) * 2.2)), 1.6);
-  return (typing ? .22 + .78 * syl : .06 + .08 * syl) * (.75 + .25 * Math.random());
+  const syl = Math.pow(Math.abs(Math.sin(t / 150 + Math.sin(t / 610) * 2.2)), 1.4);
+  return (typing ? .2 + .8 * syl : .05 + .06 * syl) * (.8 + .2 * Math.random());
+}
+function blobPath(t, rx, ry, amp, ph){   // a rounded-rectangle (superellipse) whose edge wobbles
+  let d = '';
+  for (let i = 0; i < 64; i++){
+    const a = i / 64 * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a);
+    const bx = rx * Math.sign(c) * Math.pow(Math.abs(c), .5), by = ry * Math.sign(sn) * Math.pow(Math.abs(sn), .5);
+    const w = Math.sin(3 * a + t * 1.6 + ph) * .5 + Math.sin(5 * a - t * 2.1 + ph * 2) * .3 + Math.sin(2 * a + t * 1.1) * .2;
+    const k = 1 + amp * w / Math.hypot(bx, by);
+    d += (i ? 'L' : 'M') + (bx * k).toFixed(1) + ' ' + (by * k).toFixed(1);
+  }
+  return d + 'Z';
 }
 function waveLoop(t){
   let a = 0;
   if (analyser){ analyser.getByteTimeDomainData(abuf); let s = 0; for (let i = 0; i < abuf.length; i++){ const v = (abuf[i] - 128) / 128; s += v * v; } a = Math.min(1, Math.sqrt(s / abuf.length) * 6); }
   else a = voice(t);
-  energy = Math.max(a, energy * .9);
-  stage.style.setProperty('--e', Math.min(1, energy).toFixed(3));
-  if (t - lastPush > STEP){ HIST.unshift(Math.min(1, energy)); HIST.length = HALFN + 2; lastPush = t; }
-  const f = Math.min(1, (t - lastPush) / STEP);                 // sub-bar drift so the scroll is smooth
-  const reveal = Math.min(1, (t - recAt) / 650);                  // unfold from the centre
-  const ease = 1 - Math.pow(1 - reveal, 3);
-  const goal = body.classList.contains('armed') ? 1 : 0; armP += (goal - armP) * .18;
-  if (endAt) fade = Math.max(0, 1 - (t - endAt) / 320);
+  energy = Math.max(a, energy * .88); smooth += (energy - smooth) * .12;
+  stage.style.setProperty('--e', Math.min(1, smooth).toFixed(3));
+  if (t - lastPush > STEP){ HIST.push(Math.min(1, energy)); if (HIST.length > NBAR + 1) HIST.shift(); lastPush = t; }
+  const f = Math.min(1, (t - lastPush) / STEP);
+  const goal = body.classList.contains('armed') ? 1 : 0; armP += (goal - armP) * .2;
+  if (endAt) fade = Math.max(0, 1 - (t - endAt) / 300);
+  // bars
   wctx.clearRect(0, 0, WD, WH);
-  const cx = WD / 2, cy = WH / 2;
-  for (let k = 0; k < HALFN; k++){
-    const d = (k + f) * PITCH + PITCH / 2;                         // distance from the centre
-    const u = d / (HALFN * PITCH);                                 // 0 centre → 1 edge
-    if (u > ease) continue;
-    const v = HIST[k] + (HIST[k + 1] - HIST[k]) * f;
-    const edge = Math.min(1, (1 - u) / .28), shape = .55 + .45 * Math.cos(u * Math.PI / 2);
-    const h = Math.max(BW, (3 + v * 34 * shape) * (1 - armP * .55) * fade);
-    const al = edge * edge * (.55 + .45 * (1 - u)) * fade;
-    const g = Math.round(107 + (86 - 107) * armP), r = Math.round(72 + (196 - 72) * armP), b = Math.round(80 + (62 - 80) * armP);
-    wctx.fillStyle = `rgba(${r},${g},${b},${al.toFixed(3)})`;
-    for (const sx of [-1, 1]){ const x = cx + sx * d - BW / 2; wctx.beginPath(); wctx.roundRect(x, cy - h / 2, BW, h, BW / 2); wctx.fill(); }
+  const right = WD - 26, cy = WH / 2, n = HIST.length;
+  const r = Math.round(62 + (205 - 62) * armP), g = Math.round(106 + (80 - 106) * armP), b = Math.round(75 + (60 - 75) * armP);
+  for (let i = 0; i < NBAR; i++){
+    const x = right - (i + f) * PITCH;                              // i = 0 is the newest
+    if (x < 22) break;
+    const v = i < n ? HIST[n - 1 - i] : 0;
+    const left = Math.min(1, (x - 22) / 46);                         // fade out on the left
+    const h = Math.max(BW, (2.5 + v * 36) * (1 - armP * .6) * fade);
+    wctx.fillStyle = `rgba(${r},${g},${b},${(left * (i < n ? 1 : .35) * fade).toFixed(3)})`;
+    wctx.beginPath(); wctx.roundRect(x - BW / 2, cy - h / 2, BW, h, BW / 2); wctx.fill();
   }
+  // blob
+  const tt = t / 1000, e = smooth;
+  blobO.setAttribute('d', blobPath(tt, 118 + e * 12, 44 + e * 12, 4 + e * 13, 0));
+  blobI.setAttribute('d', blobPath(tt * 1.3, 112 + e * 6, 38 + e * 6, 3 + e * 8, 2));
+  const tint = armP > .5 ? ['rgba(232,96,70,.16)', 'rgba(240,130,110,.2)'] : [`rgba(112,170,118,${(.28 + e * .3).toFixed(3)})`, `rgba(168,214,160,${(.32 + e * .3).toFixed(3)})`];
+  blobO.setAttribute('fill', tint[0]); blobI.setAttribute('fill', tint[1]);
   if (!endAt || fade > 0) waveRaf = requestAnimationFrame(waveLoop); else { body.classList.remove('endrec'); endAt = 0; }
 }
-function startWave(){ cancelAnimationFrame(waveRaf); sizeWave(); HIST.fill(0); energy = 0; armP = 0; fade = 1; endAt = 0; recAt = lastPush = performance.now(); waveRaf = requestAnimationFrame(waveLoop); }
+function startWave(){ cancelAnimationFrame(waveRaf); sizeWave(); HIST = []; energy = smooth = 0; armP = 0; fade = 1; endAt = 0; recAt = lastPush = performance.now(); waveRaf = requestAnimationFrame(waveLoop); }
 function stopWave(){ body.classList.add('endrec'); endAt = performance.now(); }
 
 /* ---------------------------------------------------------- transcript rendering */
@@ -483,21 +516,23 @@ async function end(){
   if (state !== 'rec') return; state = 'busy';
   await stopRec(); stopAudio(); clearInterval(timerT);
   if (!finalText.trim()){ finalText = ''; demo = true; startDemo(); await new Promise(r => setTimeout(r, SAMPLE.length * 120 + 300)); }
-  stopWave(); body.classList.remove('rec'); stage.style.setProperty('--e', 0);
+  stopWave(); body.classList.remove('rec', 'tipOn'); stage.style.setProperty('--e', 0);
   const d = new Date(); $('#mTime').textContent = `TODAY ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   setTimeout(() => { body.classList.add('confirm'); renderTx(); state = 'confirm'; }, 120);
 }
-// press and hold to talk, or tap to start and tap again to stop. While recording, drag up (from the mic or anywhere) to cancel.
-const ARM = 84;   // stage px upward to arm the cancel
-let G = null;
-function rubber(dy){ return dy >= 0 ? dy * .15 : -Math.pow(-dy, .82) * .9; }
+// press and hold to talk, or tap to start and tap again to stop. While recording, slide up onto the × to cancel.
+let G = null, tipT = 0;
+const X_UP = 104;   // the × sits this far above the pill's centre (stage px)
+function placeX(){ $('#xTarget').style.top = (H - 40 - 69 / 2 - X_UP - 28) + 'px'; }
 function dragTo(dy){
-  const p = Math.max(0, Math.min(1, -dy / ARM)); stage.style.setProperty('--cp', p.toFixed(3));
-  mic.style.transform = `translateY(${rubber(dy).toFixed(1)}px) scale(${(1 - p * .04).toFixed(3)})`;
-  const was = body.classList.contains('armed'), now = -dy >= ARM;
-  if (now !== was){ body.classList.toggle('armed', now); navigator.vibrate && navigator.vibrate(now ? 14 : 6); }
+  const up = Math.max(0, -dy), p = Math.min(1, up / X_UP); stage.style.setProperty('--cp', p.toFixed(3));
+  const now = up > X_UP - 34;                                                  // within reach of the ×: it pulls the pill in
+  const ty = now ? -X_UP * .78 : -Math.pow(up, .92) * .82 + Math.max(0, dy) * .12;
+  mic.style.transform = `translateY(${ty.toFixed(1)}px) scale(${(now ? .82 : 1 - p * .05).toFixed(3)})`;
+  $('#blob').style.transform = `translateY(${ty.toFixed(1)}px) scale(${(now ? .7 : 1).toFixed(3)})`;
+  if (now !== body.classList.contains('armed')){ body.classList.toggle('armed', now); navigator.vibrate && navigator.vibrate(now ? 14 : 6); }
 }
-function release(){ mic.classList.remove('drag', 'press'); mic.style.transform = ''; stage.style.setProperty('--cp', 0); }
+function release(){ mic.classList.remove('drag', 'press'); mic.style.transform = ''; $('#blob').style.transform = ''; stage.style.setProperty('--cp', 0); }
 function startG(e, onMic){
   G = { id: e.pointerId, y0: e.clientY, dy: 0, onMic, fresh: state === 'idle', at: performance.now(), moved: false };
   try { (onMic ? mic : stage).setPointerCapture(e.pointerId); } catch (_) {}
@@ -506,7 +541,7 @@ mic.addEventListener('pointerdown', e => {
   e.preventDefault(); e.stopPropagation();
   if (state !== 'idle' && state !== 'rec') return;
   startG(e, true); mic.classList.add('press');
-  if (state === 'idle') begin();
+  if (state === 'idle'){ begin(); placeX(); clearTimeout(tipT); tipT = setTimeout(() => body.classList.add('tipOn'), 260); }
 });
 stage.addEventListener('pointerdown', e => { if (state === 'rec' && !G) startG(e, false); });
 addEventListener('pointermove', e => {
@@ -516,10 +551,11 @@ addEventListener('pointermove', e => {
 });
 function upG(e, cancelled){
   if (!G || e.pointerId !== G.id) return; const g = G; G = null;
-  const armed = body.classList.contains('armed'); body.classList.remove('armed'); release();
-  if (state !== 'rec') return;
+  const armed = body.classList.contains('armed');
+  if (state !== 'rec'){ body.classList.remove('armed'); release(); return; }
   if (armed) return cancelRec();
-  if (!g.onMic) return;                                                     // a drag elsewhere that didn't reach the line
+  body.classList.remove('armed'); release();
+  if (!g.onMic) return;                                                     // a drag elsewhere that didn't reach the ×
   if (g.fresh && !cancelled && performance.now() - g.at < 450 && !g.moved) return;   // short tap: keep recording
   end();
 }
@@ -529,13 +565,14 @@ function cancelRec(){
   state = 'busy'; navigator.vibrate && navigator.vibrate([8, 40, 8]);
   try { rec && rec.abort(); } catch (e) {} recOn = false; stopAudio(); clearInterval(timerT); clearInterval(demoT); stopWave();
   const card = $('#card'), cy = H / 2 - 175, micY = H - 40 - 69 / 2;
-  body.classList.add('cancel'); body.classList.remove('rec', 'focus');
+  body.classList.add('cancel'); body.classList.remove('rec', 'focus', 'tipOn');
+  mic.classList.remove('drag'); mic.style.transform = `translateY(${-X_UP}px) scale(.25)`;           // the pill drops into the ×
   card.style.transform = `translate(0px, ${micY - (cy + 349)}px) scale(${160 / 362}, ${69 / 349 * 1.1})`;
-  setTimeout(() => { body.classList.remove('cancel'); reset(); }, 460);
+  setTimeout(() => { body.classList.remove('cancel', 'armed'); release(); mic.style.transition = 'none'; mic.style.transform = 'scale(.6)'; mic.offsetWidth; mic.style.transition = ''; mic.style.transform = ''; reset(); }, 470);
 }
 
 function reset(){
-  state = 'idle'; body.classList.remove('rec', 'confirm', 'sending'); clearInterval(demoT); clearInterval(timerT);
+  state = 'idle'; body.classList.remove('rec', 'confirm', 'sending', 'tipOn'); clearInterval(demoT); clearInterval(timerT);
   try { rec && rec.abort(); } catch (e) {} stopAudio(); if (!endAt) cancelAnimationFrame(waveRaf);
   const card = $('#card'); if (!body.classList.contains('cancel')) card.style.transform = ''; body.classList.remove('focus');
   setTimeout(() => { finalText = ''; interimText = ''; renderTx(); const ph = $('#photo'); ph.classList.remove('has'); ph.querySelector('img').removeAttribute('src'); }, 600);

@@ -455,6 +455,7 @@ function frame() {
   CAM.ty = lerp(CAM.ty || hAt(CAM.tx, CAM.tz), hAt(CAM.tx, CAM.tz), .1);
   const cp = Math.cos(CAM.pitch), eye = [CAM.tx + CAM.dist * cp * Math.sin(CAM.yaw), CAM.ty + CAM.dist * Math.sin(CAM.pitch), CAM.tz + CAM.dist * cp * Math.cos(CAM.yaw)];
   const VP = mul(persp(.56, W / Hh, Math.max(4, CAM.dist * .03), CAM.dist * 3 + 4000), look(eye, [CAM.tx, CAM.ty, CAM.tz], [0, 1, 0]));
+  placePins(VP);
   gl.viewport(0, 0, W, Hh); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, SM);
   // page shadow (premultiplied), then the opaque model
@@ -502,6 +503,56 @@ function texFrom(img, mip) { const t = gl.createTexture(); gl.bindTexture(gl.TEX
     window.READY = { style: STYLE, trees: treI, houses: houN / 3 | 0, water: watN / 3, sm: SMS };
   } catch (e) { window.FAIL = String(e && e.stack || e); console.error(e); }
 })();
+// ------------------------------------------------------------------ observation pins
+(() => { const st = document.createElement('style'); st.textContent = `
+#pins{position:fixed;inset:0;pointer-events:none;z-index:5}
+.mp{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.mp .d{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--c);pointer-events:auto;cursor:pointer;
+  box-shadow:0 0 0 2.5px #fff,0 4px 10px rgba(20,30,25,.35);transform:scale(0);transition:transform .7s cubic-bezier(.34,1.56,.64,1)}
+.mp.wait .d{background:#fff;box-shadow:inset 0 0 0 3.5px var(--c),0 0 0 1.5px #fff,0 4px 10px rgba(20,30,25,.3)}
+.mp .d::after{content:'';position:absolute;inset:-12px;border-radius:50%}
+.mp .h{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,var(--h),transparent 70%);
+  opacity:0;transition:opacity .8s;animation:mpB 3s ease-in-out infinite}
+.mp .r{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--c);opacity:0}
+.mp.on .d{transform:scale(1)} .mp.on .h{opacity:.8} .mp.on .r{animation:mpR 1.1s ease-out .15s}
+.mp .d:active{transform:scale(.88)}
+@keyframes mpB{50%{transform:scale(1.3);opacity:.4}}
+@keyframes mpR{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}`; document.head.appendChild(st); })();
+const pinLayer = document.createElement('div'); pinLayer.id = 'pins'; document.body.appendChild(pinLayer);
+const PINS = new Map();
+function pinSpot(id) {
+  const H0 = hAt(HOME.tx, HOME.tz), used = [...PINS.values()].filter(p => p.x !== undefined);
+  for (let ring = 0; ring < 6; ring++) for (let a = 0; a < 18; a++) {
+    const r = 48 + ring * 13, ang = -2.2 + id * 2.1 + ring * .5 + (a % 2 ? 1 : -1) * Math.ceil(a / 2) * .349;   // fan out from a base direction per pin
+    const x = HOME.tx + Math.cos(ang) * r, z = HOME.tz + Math.sin(ang) * r;
+    if (mAt(x, z, 0) > .15 || mAt(x + 6, z, 0) > .15 || mAt(x, z + 6, 0) > .15) continue;     // not in or at the edge of the river
+    if (hAt(x, z) < H0 - 4) continue;
+    if (used.some(p => Math.hypot(p.x - x, p.z - z) < 26)) continue;
+    return [x, z];
+  }
+  return [HOME.tx - 55, HOME.tz - 20];
+}
+function setPins(list) {
+  for (const o of list) {
+    let p = PINS.get(o.id);
+    if (!p) { const el = document.createElement('div'); el.className = 'mp'; el.innerHTML = '<i class="h"></i><i class="r"></i><i class="d"></i>';
+      const d = el.querySelector('.d'); d.addEventListener('pointerdown', e => e.stopPropagation());
+      d.addEventListener('click', e => { e.stopPropagation(); parent.postMessage({ type: 'pinTap', id: o.id }, '*'); });
+      pinLayer.appendChild(el); p = { el }; PINS.set(o.id, p); }
+    p.el.style.setProperty('--c', o.c); p.el.style.setProperty('--h', o.h); p.el.classList.toggle('wait', !!o.wait);
+  }
+}
+function placePins(VP) {
+  const w = innerWidth, h = innerHeight;
+  for (const [id, p] of PINS) {
+    if (p.x === undefined) { [p.x, p.z] = pinSpot(id); requestAnimationFrame(() => requestAnimationFrame(() => p.el.classList.add('on'))); }
+    const y = hAt(p.x, p.z) + 1.5;
+    const cx = VP[0] * p.x + VP[4] * y + VP[8] * p.z + VP[12], cy = VP[1] * p.x + VP[5] * y + VP[9] * p.z + VP[13], cw = VP[3] * p.x + VP[7] * y + VP[11] * p.z + VP[15];
+    if (cw <= 0) { p.el.style.display = 'none'; continue; }
+    p.el.style.display = ''; p.el.style.transform = `translate(${((cx / cw + 1) / 2 * w).toFixed(1)}px, ${((1 - cy / cw) / 2 * h).toFixed(1)}px)`;
+  }
+}
+addEventListener('message', e => { const m = e.data || {}; if (m.type === 'pins') setPins(m.list || []); });
 // test hook
 window.view = o => { Object.assign(CAM, o); introT = 1; goal = null; lastInput = now() + 1e9; clampCam(); };
 </script>

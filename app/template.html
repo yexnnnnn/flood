@@ -342,51 +342,7 @@ body.modal #scrim{opacity:1;pointer-events:auto}
 @keyframes viewIn{from{opacity:0;transform:translateY(6px);filter:blur(3px)}}
 @media (prefers-reduced-motion:reduce){.ap-seg{transition-duration:1ms}.ap-bar[data-wave] .ap-seg,.dg{animation:none}}
 
-/* ---------- 02 (Family / Myself / Safe plan) and 03 (shelter) pages: the Figma frames as SVG, live parts as HTML on top */
-#pages{position:absolute;inset:0;z-index:35;pointer-events:none}
-.pg{position:absolute;left:0;top:0;width:402px;height:var(--H,874px);overflow:hidden;pointer-events:none;visibility:hidden;
-  transform:translateX(102%);transition:transform .55s cubic-bezier(.32,.72,0,1),visibility 0s .55s}
-.pg.on{transform:none;pointer-events:auto;visibility:visible;transition:transform .55s cubic-bezier(.32,.72,0,1),visibility 0s}
-.pg.under{transform:translateX(-22%);visibility:visible;transition:transform .55s cubic-bezier(.32,.72,0,1),visibility 0s}
-.pg.tab{transition:opacity .3s ease,visibility 0s .3s;transform:none;opacity:0}
-.pg.tab.on{opacity:1;transition:opacity .3s ease,visibility 0s}
-.pg.p02{background:linear-gradient(#f7a8d4,#ee8fbd 30%,#5b6450 82%,#dfe6dc)} .pg.p03{background:#c8455c}
-.pg > img{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:none;-webkit-user-drag:none}
-.pg .hit{position:absolute;border:0;background:transparent;cursor:pointer;border-radius:24px;-webkit-tap-highlight-color:transparent}
-.pg .hit:active{background:rgba(255,255,255,.12)}
-.pg .tx{position:absolute;pointer-events:none;font-family:var(--sans)}
-/* 03-1: the 3D map of the route sits between the page's gradient and its text */
-#p31map{position:absolute;left:0;top:232px;width:402px;height:520px;border:0;opacity:0;transition:opacity 1.2s ease;
-  -webkit-mask-image:linear-gradient(transparent,#000 70px,#000 calc(100% - 90px),transparent);mask-image:linear-gradient(transparent,#000 70px,#000 calc(100% - 90px),transparent)}
-#p31map.on{opacity:1}
-#p31key{position:absolute;left:32px;top:252px;display:flex;gap:14px;font:500 11.5px/1 var(--sans);color:#FFF1DC;pointer-events:none}
-#p31key i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;vertical-align:-1px;box-shadow:0 0 0 2px #fff}
-/* 03-2: cutaway of the school, numbers with units, zone sheet */
-#cut{position:absolute;left:0;top:206px;width:402px;height:274px}
-#cut .z{cursor:pointer;transition:opacity .3s ease}
-#cut .z .fl{transition:fill .3s ease}
-#cut.sel .z{opacity:.45} #cut.sel .z.on{opacity:1}
-#cut .z.on .fl{fill:#fff}
-#cut text{font:600 9.5px/1 var(--sans);fill:#5a2a36;pointer-events:none}
-#cut .mk{fill:#fff;stroke:#c8455c;stroke-width:1.5}
-#cut .z.on .mk{fill:#FF7A45;stroke:#fff}
-.p32n{position:absolute;left:274px;width:105px;height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#FFFDEF;pointer-events:none}
-.p32n b{font:300 21px/1 ui-monospace,Menlo,'Roboto Mono',monospace}
-.p32n span{font:400 11px/1 var(--sans);opacity:.82;letter-spacing:.3px}
-#zone{position:absolute;left:16px;right:16px;bottom:18px;z-index:3;border-radius:28px;transform:translateY(calc(100% + 30px));transition:transform .55s cubic-bezier(.32,.72,0,1);pointer-events:none}
-#zone.on{transform:none;pointer-events:auto}
-#zone > .sk{background:rgba(255,246,240,.82) !important}
-#zone .in{position:relative;padding:18px 20px 20px;color:#3a2228;font-family:var(--sans)}
-#zone h3{margin:0;font:500 20px/1.2 var(--sans)} #zone .sub{margin-top:4px;font-size:12px;color:#9a5a66}
-#zone p{margin:10px 0 0;font-size:14px;line-height:1.55}
-#zone ul{margin:12px 0 0;padding:0;list-style:none}
-#zone li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid rgba(90,42,54,.1);font-size:14px}
-#zone li b{font-weight:600;white-space:nowrap} #zone li b.tbc{font-weight:400;color:#9a5a66}
-#zone .std{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(200,69,92,.08);font-size:12.5px;line-height:1.5}
-#zone .std.warn{background:rgba(255,122,69,.16)}
-#zone .x{position:absolute;right:14px;top:12px;width:32px;height:32px;display:grid;place-items:center;font-size:17px;color:#9a5a66;cursor:pointer}
-#zone .note{margin-top:10px;font-size:11px;color:#9a5a66}
-
+{{PAGES_CSS}}
 #home{position:absolute;left:139px;bottom:8px;width:124px;height:4px;border-radius:2px;background:var(--bar);z-index:30}
 #cover{position:absolute;inset:0;background:#E6EDE0;z-index:50;transition:opacity 1s ease;pointer-events:none}
 body.ready #cover{opacity:0}
@@ -450,37 +406,7 @@ body.ready #cover{opacity:0}
   <div class="gl card" id="ap"><i class="bd"></i><i class="sk"></i><div class="in"></div></div>
   <div class="gl card" id="match"><i class="bd"></i><i class="sk"></i><div class="in"></div></div>
   <div id="orb"></div>
-  <div id="pages">
-    <section class="pg p02 tab" id="p21" data-tab="1"><img src="assets/pages/02-1.svg" alt="">
-      <button class="hit" style="left:22px;top:151px;width:114px;height:47px" data-go="p22"></button><button class="hit" style="left:266px;top:151px;width:114px;height:47px" data-go="p23"></button>
-      <button class="hit back" style="left:330px;top:26px;width:52px;height:52px"></button></section>
-    <section class="pg p02 tab" id="p22" data-tab="1"><img src="assets/pages/02-2.svg" alt="">
-      <div class="tx" style="left:135px;top:552px;font:500 20px/24px var(--sans);color:#141417">Slow · walking stick</div>
-      <button class="hit" style="left:144px;top:151px;width:114px;height:47px" data-go="p21"></button><button class="hit" style="left:266px;top:151px;width:114px;height:47px" data-go="p23"></button>
-      <button class="hit back" style="left:330px;top:26px;width:52px;height:52px"></button></section>
-    <section class="pg p02 tab" id="p23" data-tab="1"><img src="assets/pages/02-3.svg" alt="">
-      <div class="tx" style="left:66px;top:281px;font:600 10.5px/14px var(--sans);color:#2B2B2B">Recommended</div>
-      <button class="hit" style="left:22px;top:151px;width:114px;height:47px" data-go="p22"></button><button class="hit" style="left:144px;top:151px;width:114px;height:47px" data-go="p21"></button>
-      <button class="hit" style="left:26px;top:262px;width:350px;height:322px" data-push="p31"></button>
-      <button class="hit back" style="left:330px;top:26px;width:52px;height:52px"></button></section>
-    <section class="pg p03" id="p31"><img src="assets/pages/03-1-bg.svg" alt=""><iframe id="p31map" title="Route to Jixian Primary School"></iframe>
-      <img src="assets/pages/03-1-fg.svg" alt="">
-      <div class="tx" style="left:32px;top:208px;width:340px;font:300 13.5px/17px var(--sans);color:#FFF1DC">Your recommended shelter, about 65 min on foot from home.<br>Drag to turn the map. The orange line is your route.</div>
-      <div id="p31key"><span><i style="background:#2F6BFF"></i>Home</span><span><i style="background:#FF7A45"></i>Jixian Primary School</span></div>
-      <button class="hit" style="left:25px;top:745px;width:354px;height:90px;border-radius:45px" data-push="p32"></button>
-      <button class="hit back" style="left:330px;top:26px;width:52px;height:52px"></button></section>
-    <section class="pg p03" id="p32"><img src="assets/pages/03-2.svg" alt="">
-      <svg id="cut" viewBox="0 0 402 274"></svg>
-      <div class="tx" style="left:32px;top:482px;width:340px;font:300 13.5px/17px var(--sans);color:#FFF1DC">Tap a part of the school to see what is there.<br>Sketch of the layout, to be checked on site.</div>
-      <div class="p32n" style="top:532px"><b>4</b><span>toilets</span></div>
-      <div class="p32n" style="top:637px"><b>16</b><span>barrels</span></div>
-      <div class="p32n" style="top:745px"><b>120</b><span>places</span></div>
-      <button class="hit" style="left:25px;top:532px;width:354px;height:90px;border-radius:45px" data-zone="toilet"></button>
-      <button class="hit" style="left:25px;top:637px;width:354px;height:90px;border-radius:45px" data-zone="water"></button>
-      <button class="hit" style="left:25px;top:745px;width:354px;height:90px;border-radius:45px" data-zone="rest"></button>
-      <div class="gl card" id="zone"><i class="bd"></i><i class="sk"></i><div class="in"></div></div>
-      <button class="hit back" style="left:330px;top:26px;width:52px;height:52px"></button></section>
-  </div>
+{{PAGES_HTML}}
   <div id="home"></div>
   <div id="cover"></div>
 </div>
@@ -1007,98 +933,7 @@ if (Q.has('demo')) DATA.seeds.forEach(([id, who, ago], i) => {
 village();
 
 
-/* ---------------------------------------------------------- 02 / 03 pages */
-const NAV = [];   // stack of open page ids
-function showPg(id, how){
-  const el = $('#' + id); el.classList.remove('under'); el.classList.add('on');
-  if (id === 'p31' && !$('#p31map').src){ $('#p31map').src = 'map3d.html?focus=school&bg=none&spin=0'; $('#p31map').onload = () => setTimeout(() => $('#p31map').classList.add('on'), 2200); }
-  if (id === 'p32') drawCut();
-}
-function push(id){
-  const top = NAV[NAV.length - 1]; if (top === id) return;
-  if (top) $('#' + top).classList.add('under');
-  NAV.push(id); showPg(id);
-}
-function tab(id){   // the three 02 tabs swap in place
-  const top = NAV.pop(); if (top) $('#' + top).classList.remove('on'); NAV.push(id); showPg(id);
-}
-function back(){
-  const top = NAV.pop(); if (!top) return; $('#' + top).classList.remove('on', 'under');
-  if (top === 'p32') closeZone();
-  const prev = NAV[NAV.length - 1]; if (prev) $('#' + prev).classList.remove('under');
-}
-document.querySelectorAll('#pages [data-go]').forEach(b => b.onclick = () => tab(b.dataset.go));
-document.querySelectorAll('#pages [data-push]').forEach(b => b.onclick = () => push(b.dataset.push));
-document.querySelectorAll('#pages .back').forEach(b => b.onclick = back);
-$('#famBtn').addEventListener('click', () => { if (!body.classList.contains('focus')) push('p22'); });
-$('#tentBtn').addEventListener('click', () => { if (!body.classList.contains('focus')) push('p31'); });
-
-/* 03-2: a cutaway of the school. A sketch: there is no survey or floor plan of 集贤小学 yet, so every room is a
-   planned use to be confirmed on site. Isometric, ground floor with the roof lifted off. Units are metres-ish blocks. */
-const SPH = 'Sphere Handbook 2018';
-const ZONES = {
-  entrance: { t: 'Entrance', x: [3, 6], y: [12.6, 14], sub: 'Main gate', p: 'Where you come in. Follow the route line from home; someone at the gate points you to registration.',
-    li: [['Signs to registration', null], ['Torches for arrivals at night', null]] },
-  reg: { t: 'Registration', x: [2, 5], y: [1, 5], sub: 'First room inside', p: 'Give your name, your household and anyone still missing. Tell staff if you need medicine or help walking.',
-    li: [['Register of arrivals', null], ['Phone charging', null]] },
-  med: { t: 'Medical Point', x: [5, 8], y: [1, 5], sub: 'Next to registration', p: 'First aid and medicines. Tell staff about long-term conditions such as high blood pressure or diabetes.',
-    li: [['First-aid kits', null], ['Blood pressure monitor', null], ['Village doctor on call', null]] },
-  toilet: { t: 'Toilets', x: [8, 10], y: [1, 5], sub: 'Ground floor', p: 'Keep them clean and lit at night.',
-    li: [['Toilets', '4'], ['Accessible toilet', null]], std: () => ['warn', `${SPH}: at most 20 people per toilet. 120 people need 6, so 2 are missing.`] },
-  water: { t: 'Drinking Water', x: [10, 11.6], y: [1, 5], sub: 'By the toilets', p: 'Drinking water for everyone in the shelter.',
-    li: [['Water barrels', '16'], ['Cups', null]], std: () => ['warn', `If a barrel is the usual 18.9 L, 16 barrels hold about 300 L. ${SPH}: 2.5–3 L of drinking water per person a day, so 120 people need 300–360 L a day. That is about one day.`] },
-  rest: { t: 'Rest Area', x: [11.6, 15.6], y: [1, 5], sub: 'Classrooms', p: 'Classrooms used as sleeping rooms.',
-    li: [['Sleeping places', '120'], ['Blankets', null], ['Mats', null]], std: () => ['', `${SPH}: at least 3.5 m² of covered space per person, so 120 people need about 420 m², roughly six 70 m² classrooms.`] },
-  family: { t: 'Family Area', x: [15.6, 18], y: [1, 5], sub: 'Quietest room', p: 'For families with children, older people and anyone who needs company. People from the same household stay together.',
-    li: [['Chairs with backs', null], ['Mats and blankets', null]] },
-};
-const ZK = ['reg', 'med', 'toilet', 'water', 'rest', 'family', 'entrance'];
-function iso(x, y, z){ const s = 12, c = .866; return [201 + (x - y) * c * s - 31, 40 + (x + y) * .5 * s - z * s]; }
-const pts = a => a.map(p => iso(...p).map(v => v.toFixed(1)).join(',')).join(' ');
-let cutDone = false;
-function drawCut(){
-  if (cutDone) return; cutDone = true;
-  const H = 2.2, g = [];
-  const quad = (x0, x1, y0, y1, z, fill, op, cls) => `<polygon class="${cls || ''}" points="${pts([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]])}" fill="${fill}" fill-opacity="${op}"/>`;
-  const wallX = (x0, x1, y, h, fill, op) => `<polygon points="${pts([[x0, y, 0], [x1, y, 0], [x1, y, h], [x0, y, h]])}" fill="${fill}" fill-opacity="${op}"/>`;
-  const wallY = (x, y0, y1, h, fill, op) => `<polygon points="${pts([[x, y0, 0], [x, y1, 0], [x, y1, h], [x, y0, h]])}" fill="${fill}" fill-opacity="${op}"/>`;
-  // site slab and yard
-  g.push(`<polygon points="${pts([[0, 14, 0], [20, 14, 0], [20, 14, -.6], [0, 14, -.6]])}" fill="#fff" fill-opacity=".22"/>`);
-  g.push(`<polygon points="${pts([[20, 0, 0], [20, 14, 0], [20, 14, -.6], [20, 0, -.6]])}" fill="#fff" fill-opacity=".14"/>`);
-  g.push(quad(0, 20, 0, 14, 0, '#fff', .28));
-  g.push(quad(4, 16, 7, 12, .02, '#fff', .18));                     // playground
-  g.push(`<polygon points="${pts([[3.9, 5, .03], [5.1, 5, .03], [5.1, 13, .03], [3.9, 13, .03]])}" fill="#fff" fill-opacity=".35"/>`);   // path gate → door
-  // building: back and left walls full height (cut open), partitions half height, front wall low
-  g.push(wallX(2, 18, 1, H, '#fff', .55)); g.push(wallY(2, 1, 5, H, '#fff', .4));
-  ZK.slice(0, 6).forEach(k => { const Z = ZONES[k];
-    g.push(`<g class="z" data-z="${k}">${quad(Z.x[0] + .08, Z.x[1] - .08, Z.y[0] + .08, Z.y[1] - .08, .04, '#FFE3E8', .92, 'fl')}</g>`); });
-  [5, 8, 10, 11.6, 15.6].forEach(x => g.push(wallY(x, 1, 5, H * .45, '#fff', .5)));
-  g.push(wallY(18, 1, 5, H * .3, '#fff', .45));
-  g.push(wallX(2, 3.7, 5, .55, '#fff', .7)); g.push(wallX(5.3, 18, 5, .55, '#fff', .7));        // front wall, door at the lobby
-  // gate
-  const E = ZONES.entrance;
-  g.push(`<g class="z" data-z="entrance">${quad(E.x[0], E.x[1], E.y[0], E.y[1], .05, '#FFE3E8', .92, 'fl')}</g>`);
-  [[3, 13.3], [6, 13.3]].forEach(([x, y]) => g.push(`<polygon points="${pts([[x - .2, y, 0], [x + .2, y, 0], [x + .2, y, 1.6], [x - .2, y, 1.6]])}" fill="#fff" fill-opacity=".85"/>`));
-  // markers and labels
-  ZK.forEach((k, i) => { const Z = ZONES[k], cx = (Z.x[0] + Z.x[1]) / 2, cy = (Z.y[0] + Z.y[1]) / 2, [px, py] = iso(cx, cy, .05);
-    const short = { reg: 'Reg.', med: 'Medical', toilet: 'WC', water: 'Water', rest: 'Rest', family: 'Family', entrance: 'Entrance' }[k];
-    g.push(`<g class="z" data-z="${k}"><circle class="mk" cx="${px.toFixed(1)}" cy="${(py - 4).toFixed(1)}" r="4.2"/><text x="${px.toFixed(1)}" y="${(py + 8).toFixed(1)}" text-anchor="middle">${short}</text>
-      <polygon points="${pts([[Z.x[0], Z.y[0], 0], [Z.x[1], Z.y[0], 0], [Z.x[1], Z.y[1], 0], [Z.x[0], Z.y[1], 0]])}" fill="transparent"/></g>`); });
-  const svg = $('#cut'); svg.innerHTML = g.join('');
-  svg.querySelectorAll('.z').forEach(el => el.addEventListener('click', () => openZone(el.dataset.z)));
-}
-function openZone(k){
-  drawCut(); const Z = ZONES[k], cut = $('#cut');
-  cut.classList.add('sel'); cut.querySelectorAll('.z').forEach(el => el.classList.toggle('on', el.dataset.z === k));
-  let h = `<div class="x" id="zx">×</div><h3>${Z.t}</h3><div class="sub">${Z.sub} · planned use</div><p>${Z.p}</p><ul>`;
-  Z.li.forEach(([n, v]) => { h += `<li><span>${n}</span>${v ? `<b>${v}</b>` : '<b class="tbc">to confirm</b>'}</li>`; });
-  h += '</ul>'; if (Z.std){ const [c, t] = Z.std(); h += `<div class="std ${c}">${t}</div>`; }
-  h += `<div class="note">Layout is a sketch. Rooms and amounts to be confirmed with the school and the village committee.</div>`;
-  $('#zone .in').innerHTML = h; $('#zone').classList.add('on'); $('#zx').onclick = closeZone;
-}
-function closeZone(){ $('#zone').classList.remove('on'); const c = $('#cut'); c.classList.remove('sel'); c.querySelectorAll('.z').forEach(el => el.classList.remove('on')); }
-document.querySelectorAll('#p32 [data-zone]').forEach(b => b.onclick = () => openZone(b.dataset.zone));
-
+{{PAGES_JS}}
 /* ---------------------------------------------------------- boot */
 addEventListener('resize', layout); layout();
 const img = new Image(); img.onload = () => body.classList.add('ready'); img.src = 'assets/map.jpg';

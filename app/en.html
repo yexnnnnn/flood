@@ -342,50 +342,154 @@ body.modal #scrim{opacity:1;pointer-events:auto}
 @keyframes viewIn{from{opacity:0;transform:translateY(6px);filter:blur(3px)}}
 @media (prefers-reduced-motion:reduce){.ap-seg{transition-duration:1ms}.ap-bar[data-wave] .ap-seg,.dg{animation:none}}
 
-/* ---------- 02 (Family / Myself / Safe plan) and 03 (shelter) pages: the Figma frames as SVG, live parts as HTML on top */
+
+/* ================= 02 (Myself / Family / Safe plan) and 03 (shelter) pages ==================================
+   Rebuilt in HTML from the Figma frames 02-1, 02-2, 02-3, 03-1, 03-2 (positions and colours from the SVG exports),
+   so text stays sharp on phones and the pages scroll. No phone frame: on a phone the page fills the screen. */
 #pages{position:absolute;inset:0;z-index:35;pointer-events:none}
-.pg{position:absolute;left:0;top:0;width:402px;height:var(--H,874px);overflow:hidden;pointer-events:none;visibility:hidden;
-  transform:translateX(102%);transition:transform .55s cubic-bezier(.32,.72,0,1),visibility 0s .55s}
-.pg.on{transform:none;pointer-events:auto;visibility:visible;transition:transform .55s cubic-bezier(.32,.72,0,1),visibility 0s}
-.pg.under{transform:translateX(-22%);visibility:visible;transition:transform .55s cubic-bezier(.32,.72,0,1),visibility 0s}
-.pg.tab{transition:opacity .3s ease,visibility 0s .3s;transform:none;opacity:0}
-.pg.tab.on{opacity:1;transition:opacity .3s ease,visibility 0s}
-.pg.p02{background:linear-gradient(#f7a8d4,#ee8fbd 30%,#5b6450 82%,#dfe6dc)} .pg.p03{background:#c8455c}
-.pg > img{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:none;-webkit-user-drag:none}
-.pg .hit{position:absolute;border:0;background:transparent;cursor:pointer;border-radius:24px;-webkit-tap-highlight-color:transparent}
-.pg .hit:active{background:rgba(255,255,255,.12)}
-.pg .tx{position:absolute;pointer-events:none;font-family:var(--sans)}
-/* 03-1: the 3D map of the route sits between the page's gradient and its text */
-#p31map{position:absolute;left:0;top:232px;width:402px;height:520px;border:0;opacity:0;transition:opacity 1.2s ease;
-  -webkit-mask-image:linear-gradient(transparent,#000 70px,#000 calc(100% - 90px),transparent);mask-image:linear-gradient(transparent,#000 70px,#000 calc(100% - 90px),transparent)}
-#p31map.on{opacity:1}
-#p31key{position:absolute;left:32px;top:252px;display:flex;gap:14px;font:500 11.5px/1 var(--sans);color:#FFF1DC;pointer-events:none}
-#p31key i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;vertical-align:-1px;box-shadow:0 0 0 2px #fff}
-/* 03-2: cutaway of the school, numbers with units, zone sheet */
-#cut{position:absolute;left:0;top:206px;width:402px;height:274px}
-#cut .z{cursor:pointer;transition:opacity .3s ease}
-#cut .z .fl{transition:fill .3s ease}
-#cut.sel .z{opacity:.45} #cut.sel .z.on{opacity:1}
-#cut .z.on .fl{fill:#fff}
-#cut text{font:600 9.5px/1 var(--sans);fill:#5a2a36;pointer-events:none}
-#cut .mk{fill:#fff;stroke:#c8455c;stroke-width:1.5}
-#cut .z.on .mk{fill:#FF7A45;stroke:#fff}
-.p32n{position:absolute;left:274px;width:105px;height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#FFFDEF;pointer-events:none}
-.p32n b{font:300 21px/1 ui-monospace,Menlo,'Roboto Mono',monospace}
-.p32n span{font:400 11px/1 var(--sans);opacity:.82;letter-spacing:.3px}
-#zone{position:absolute;left:16px;right:16px;bottom:18px;z-index:3;border-radius:28px;transform:translateY(calc(100% + 30px));transition:transform .55s cubic-bezier(.32,.72,0,1);pointer-events:none}
-#zone.on{transform:none;pointer-events:auto}
-#zone > .sk{background:rgba(255,246,240,.82) !important}
-#zone .in{position:relative;padding:18px 20px 20px;color:#3a2228;font-family:var(--sans)}
-#zone h3{margin:0;font:500 20px/1.2 var(--sans)} #zone .sub{margin-top:4px;font-size:12px;color:#9a5a66}
-#zone p{margin:10px 0 0;font-size:14px;line-height:1.55}
+.pg{position:absolute;left:0;top:0;width:402px;height:var(--H,874px);overflow:hidden;visibility:hidden;pointer-events:none;will-change:clip-path,transform}
+.pg.on{visibility:visible;pointer-events:auto}
+.pg .sc{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
+.pg .sc::-webkit-scrollbar{display:none}
+.pg .cv{position:relative;width:402px}
+.pg .a{position:absolute}
+.pg svg.f{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.pg .t{position:absolute;white-space:nowrap;font-family:var(--sans)}
+/* backgrounds: the frames' own gradients */
+#p02{background:radial-gradient(144.7px 358.3px at 72.4px 218.5px,rgba(249,185,231,.59),rgba(249,185,231,0)),
+  linear-gradient(180deg,#F9B9E7 0,#F56BA7 calc(var(--H,874px) * .24),#9F617F calc(var(--H,874px) * .54),#374A31 calc(var(--H,874px) * .82),#DFE5DC var(--H,874px))}
+#p03{background:radial-gradient(293.2px 637.4px at 201px 236.6px,rgba(86,39,44,.46) 0,rgba(105,48,54,.46) 13.2%,rgba(188,85,96,.46) 71.6%),
+  radial-gradient(273.4px 479.3px at 201px 752.8px,rgba(239,236,166,.13),rgba(248,189,120,.065) 58.7%,rgba(247,164,95,0)),
+  radial-gradient(262.8px 526.8px at 201px 367.1px,#FF3F9A 0,rgba(236,5,85,.7) 48%,rgba(231,21,85,0)),
+  linear-gradient(180deg,#E98161 0,#E44538 27%,#F21E4D 51%,#EDA065 73%,#DDE59B 100%)}
+.pgBack{position:absolute;left:330px;top:24px;width:52px;height:52px;border:0;background:none;cursor:pointer;z-index:5;display:grid;place-items:center}
+.pgBack svg{width:22px;height:22px}
+/* glass, as in the frames: backdrop blur + a translucent fill + a white hairline (no container opacity, so the blur survives) */
+.g{position:absolute;-webkit-backdrop-filter:blur(var(--b,10px));backdrop-filter:blur(var(--b,10px));box-shadow:inset 0 0 0 1px rgba(255,255,255,var(--e,.6))}
+/* header: name and the three tabs; the white pill slides between them */
+.nm{position:absolute;left:0;right:0;top:99px;text-align:center;font:500 24.5px/26px 'Roboto Slab',serif;letter-spacing:1.6px;color:#293D32}
+.tabs{position:absolute;left:22px;top:151px;width:358px;height:47px}
+.tabs .pill{position:absolute;left:0;top:0;width:114px;height:47px;border-radius:23.5px;background:rgba(250,253,253,.92);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),inset 0 2px 6px rgba(255,255,255,.7),0 6px 16px -8px rgba(80,30,60,.35);transition:transform .55s cubic-bezier(.34,1.3,.5,1)}
+.tabs button{position:absolute;top:0;width:114px;height:47px;border:0;background:none;cursor:pointer;font:400 14px/47px var(--sans);letter-spacing:.3px;color:#455C66;transition:color .3s}
+.tabs button.on{color:#293D32}
+/* the three tab panes slide sideways; their cards rise in one after another */
+.pane{position:absolute;left:0;top:0;width:402px;transition:transform .55s cubic-bezier(.32,.72,0,1),opacity .4s ease}
+.pane.off{opacity:0;pointer-events:none}
+.rv{opacity:0;transform:translateY(18px) scale(.985)}
+.show .rv{animation:rv .62s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 55ms + 60ms)}
+@keyframes rv{to{opacity:1;transform:none}}
+.press{transition:transform .25s cubic-bezier(.34,1.56,.64,1)} .press:active{transform:scale(.97)}
+/* 02-1 Myself */
+.big{left:13px;width:378px;border-radius:33px;--b:15px;--e:.62;background:linear-gradient(180deg,rgba(247,250,252,.1),rgba(222,232,233,.07));box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 6px 18px rgba(41,59,61,.1)}
+.lb{font:400 13px/1 var(--sans);letter-spacing:.4px;color:#31494E}
+.chip{position:absolute;height:35px;border-radius:17.5px;background:rgba(249,251,252,.69);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);font:600 16px/35px var(--sans);color:#2B2B2B;text-align:center}
+.pace{left:25px;top:373px;width:354px;height:177px;border-radius:30px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(74,99,124,.9) 0,rgba(38,59,83,.97) 10.6%,rgba(40,70,90,.95) 76%,rgba(98,146,158,.86) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -3px 13px rgba(204,250,255,.29),0 6px 15px rgba(20,45,59,.2)}
+.pace .glow{position:absolute;left:-89px;top:2px;width:220px;height:210px;border-radius:50%;opacity:.56;filter:blur(20px);
+  background:radial-gradient(closest-side,#8BD4D9,rgba(70,138,156,.85) 35%,rgba(70,138,156,0))}
+.slow{position:absolute;left:233px;top:123px;width:96px;height:35px;border-radius:17.5px;background:rgba(202,232,236,.37);font:700 15px/35px var(--sans);color:#fff;text-align:center;letter-spacing:.3px}
+.tile{top:560px;width:171px;height:177px;border-radius:30px;overflow:hidden}
+.tile .tt{position:absolute;left:17px;top:17px;font:300 19.5px/23px var(--sans);color:#27434B;white-space:normal}
+.health{left:25px;background:rgba(222,237,239,.73);--e:.64;box-shadow:inset 0 0 0 1px rgba(255,255,255,.64),0 4px 12px rgba(36,60,71,.08)}
+.homeT{left:208px;background:rgba(232,232,231,.7) url(assets/pages/02-1.jpg) -105px -8.7px/352px 195.5px no-repeat;--e:.58}
+.homeT .ar{position:absolute;left:65px;top:77px;width:41px;height:41px;border-radius:50%;background:rgba(143,168,172,.17);border:1px dashed rgba(84,116,123,.5)}
+.homeT .ar::before{content:'';position:absolute;left:14.2px;top:14.2px;width:12.6px;height:12.6px;border-radius:50%;background:rgba(255,255,255,.7)}
+.homeT .ar::after{content:'';position:absolute;left:18.3px;top:18.3px;width:4.4px;height:4.4px;border-radius:50%;background:#4E6C63;box-shadow:0 0 0 .9px #fff}
+.ec{left:25px;top:747px;width:354px;height:86px;border-radius:30px;background:rgba(240,246,248,.56);--b:7.5px;--e:.64;box-shadow:inset 0 0 0 1px rgba(255,255,255,.64),0 4px 11px rgba(36,60,71,.085)}
+.ec .tt{position:absolute;left:21px;top:16px;font:italic 300 19.5px/23px var(--sans);color:#31494E}
+.av{position:absolute;border-radius:50%;display:grid;place-items:center;font:300 23px/1 var(--sans);color:#EEEEEE;letter-spacing:.5px}
+.av.yz{background:radial-gradient(circle,#181621 0,#03308D 21.6%,#2B69C5 49.5%,#BCACE4 94.2%);opacity:.9}
+.av.iw{background:radial-gradient(circle,#131F1B,#497566);opacity:.9}
+.plus{position:absolute;border-radius:50%;background:rgba(252,254,255,.92);box-shadow:0 0 6px 2px rgba(252,254,255,.5)}
+.plus::before,.plus::after{content:'';position:absolute;left:50%;top:50%;background:#414141}
+.plus::before{width:22px;height:2px;margin:-1px 0 0 -11px}.plus::after{width:2px;height:22px;margin:-11px 0 0 -1px}
+/* 02-2 Family */
+.fm{left:24px;width:354px;height:163px;border-radius:32px;--b:10px;--e:.82}
+.fm.a1{background:linear-gradient(180deg,rgba(243,249,251,.49),rgba(217,232,236,.4)),rgba(235,245,249,.7)}
+.fm.a2{background:linear-gradient(180deg,rgba(250,246,249,.49),rgba(238,224,233,.4)),rgba(248,238,246,.7)}
+.fm .role{position:absolute;left:105px;top:36px;font:400 16px/20px var(--sans)}
+.fm hr{position:absolute;left:22px;top:95px;width:310px;margin:0;border:0;height:1px;background:rgba(83,108,116,.2)}
+.fm .k{position:absolute;top:109px;font:400 11px/1 var(--sans);color:#4F5D63}
+.fm .v{position:absolute;top:128px;font:500 20px/1 var(--sans);color:#141417}
+.add{left:24px;top:615px;width:227px;height:58px;border-radius:29px;background:rgba(250,252,253,.94);box-shadow:inset 0 0 0 1px rgba(255,255,255,.76),0 4px 12px rgba(36,60,71,.08);
+  font:600 16px/58px var(--sans);color:#141417;padding-left:60px;box-sizing:border-box}
+.add .plus{left:11px;top:13px;width:32px;height:32px;background:rgba(228,238,240,.8);box-shadow:none}
+.add .plus::before{width:11px;height:1px;margin:-.5px 0 0 -5.5px}.add .plus::after{width:1px;height:11px;margin:-5.5px 0 0 -.5px}
+/* 02-3 Safe plan */
+.rc{left:25px;top:262px;width:354px;height:325px;border-radius:31px;background:rgba(251,252,251,.89);overflow:hidden;box-shadow:0 6px 18px rgba(41,59,61,.12)}
+.rc .ph{position:absolute;left:0;top:0;width:354px;height:168px;background:url(assets/pages/02-3.jpg) -1149px -145px/2199px 713px no-repeat}
+.rec{position:absolute;left:14px;top:13px;height:26px;padding:0 11px 0 8px;border-radius:13px;background:#F6FAF1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.68);
+  display:flex;align-items:center;gap:5px;font:600 11.5px/1 var(--sans);color:#2B2B2B}
+.rc .mn{position:absolute;top:184px;font:400 31px/1 'Roboto Slab',serif;color:#18363F}
+.rc .ml{position:absolute;top:220px;font:400 12.5px/1 var(--sans);color:#42575E}
+.rc .dv{position:absolute;left:176.5px;top:188px;width:1px;height:34px;background:rgba(39,72,82,.17)}
+.rc .hl{position:absolute;left:16px;top:241px;width:322px;height:1px;background:rgba(39,72,82,.17)}
+.rc .fx{position:absolute;left:17px;top:253px;font:600 12.5px/17px var(--sans);color:#18363F}
+.rc .fx2{position:absolute;left:17px;top:293px;font:400 12px/1 var(--sans);color:#42575E}
+.go{position:absolute;left:280px;top:251px;width:58px;height:58px;border-radius:50%;background:#FB7C4E;box-shadow:0 0 0 6px rgba(251,124,78,.16),0 8px 20px -6px rgba(251,124,78,.8);border:0;cursor:pointer}
+.caut{left:25px;top:597px;width:354px;height:111px;border-radius:22px;background:rgba(240,246,248,.34);--b:12px;--e:.64;color:#fff}
+.caut .h{position:absolute;left:19px;top:21px;font:600 10px/1 var(--sans);letter-spacing:1.6px;opacity:.92}
+.caut .b{position:absolute;left:19px;top:39px;font:600 14px/1.2 var(--sans)}
+.caut .c{position:absolute;left:19px;top:60px;width:315px;white-space:normal;font:400 12.5px/17px var(--sans);opacity:.88}
+.fy{left:25px;top:718px;width:354px;height:200px;border-radius:24px;background:rgba(239,248,247,.95);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.fy .h{position:absolute;left:21px;top:22px;font:400 20px/1 'Roboto Slab',serif;color:#141417}
+.fy .it{position:absolute;left:21px;display:flex;align-items:center;gap:13px;font:400 13.5px/1 var(--sans);color:#141417}
+.fy .ck{width:20px;height:20px;border-radius:50%;background:#DDF59A;display:grid;place-items:center}
+.fy .ck.w{background:rgba(255,122,69,.9)}
+/* 03 shelter: shared header, two states (overview with the route map, detail with the school and supplies) */
+.st{position:absolute;left:31px;top:120px;color:#FFF9ED}
+.st .n{font:300 29.5px/34px var(--sans)} .st .d{font:500 38px/44px var(--sans);letter-spacing:-.3px}
+.sx{position:absolute;left:32px;width:340px;font:300 13.5px/17px var(--sans);color:#FFF1DC;white-space:normal}
+.mapc{left:25px;top:252px;width:352px;height:472px;border-radius:30px;overflow:hidden;background:#E6EDE0;isolation:isolate;transform:translateZ(0);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 14px 34px -14px rgba(90,20,40,.55)}
+.mapc iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity 1s ease}
+.mapc iframe.on{opacity:1}
+.mapc .ld{position:absolute;inset:0;display:grid;place-items:center;font:400 12px/1 var(--sans);color:#6b7d73}
+.mapc .ov{position:absolute;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.mapc .cp{height:28px;padding:0 11px;border-radius:14px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  display:flex;align-items:center;gap:6px;font:500 12px/1 var(--sans);color:#293D32;box-shadow:0 2px 8px rgba(30,50,40,.12)}
+.mapc .cp i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.ob{left:25px;width:354px;height:90px;border-radius:45px;border:0;cursor:pointer;--b:6px;--e:.4;
+  background:linear-gradient(180deg,rgba(255,218,186,.28),rgba(255,180,144,.19) 55%,rgba(253,239,187,.37));box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 4px 12px rgba(120,20,40,.12)}
+.ob .l{position:absolute;left:35px;top:0;font:600 19.5px/90px var(--sans);color:#FFF9ED}
+.vd{display:flex;align-items:center;justify-content:space-between;padding:0 44px;font:600 20.5px/90px var(--sans);color:#FFF9ED;box-sizing:border-box}
+.vd span{font:300 19px/1 var(--sans);color:#FFFDE9}
+.nb{position:absolute;left:274px;width:105px;height:90px;border-radius:45px;--b:6px;--e:.4;background:rgba(255,243,184,.16);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#FFFDEF}
+.nb b{font:300 21px/1 ui-monospace,Menlo,'Roboto Mono',monospace} .nb span{font:400 11px/1 var(--sans);opacity:.85}
+.s03 .ov1,.s03 .ov2{transition:opacity .45s ease,transform .6s cubic-bezier(.32,.72,0,1)}
+.s03.det .ov1{opacity:0;transform:translateY(-24px) scale(.97);pointer-events:none}
+.s03:not(.det) .ov2{opacity:0;pointer-events:none}
+.s03:not(.det) .ov2 .rv{animation:none}
+.s03.det .ov2 .rv{animation:rv .62s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 55ms + 120ms)}
+/* the school, cut open */
+.cutc{left:25px;top:212px;width:352px;height:286px;border-radius:30px;background:rgba(255,249,245,.9);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 14px 34px -14px rgba(90,20,40,.5)}
+.cutc .cap{position:absolute;left:18px;top:16px;font:500 13px/1 var(--sans);color:#5a2a36}
+.cutc .cap2{position:absolute;left:18px;bottom:14px;font:400 10.5px/1 var(--sans);color:#9a6a72}
+#cut{position:absolute;left:0;top:26px;width:352px;height:240px}
+#cut .z{cursor:pointer} #cut .z .fl{transition:filter .25s ease}
+#cut.sel .z:not(.on) .fl{filter:saturate(.25) brightness(1.04)}
+#cut .tag rect{fill:#fff;filter:drop-shadow(0 1px 2px rgba(80,30,40,.25))}
+#cut .tag text{font:600 8.8px/1 var(--sans);fill:#4a2630}
+#cut .z.on .tag rect{fill:#FF7A45} #cut .z.on .tag text{fill:#fff}
+/* bottom sheet for a room or a supply */
+#zone{position:absolute;left:12px;right:12px;bottom:12px;z-index:6;border-radius:30px;background:rgba(255,247,243,.9);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 -10px 40px -10px rgba(90,20,40,.45);transform:translateY(calc(100% + 30px));transition:transform .55s cubic-bezier(.32,.72,0,1);
+  color:#3a2228;font-family:var(--sans);touch-action:none}
+#zone.on{transform:none}
+#zone .gr{width:36px;height:5px;margin:8px auto 0;border-radius:3px;background:rgba(90,42,54,.18)}
+#zone .in{padding:10px 22px 22px}
+#zone h3{margin:0;font:500 21px/1.2 var(--sans)} #zone .sub{margin-top:4px;font-size:12.5px;color:#9a5a66}
+#zone p{margin:10px 0 0;font-size:14.5px;line-height:1.55}
 #zone ul{margin:12px 0 0;padding:0;list-style:none}
-#zone li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid rgba(90,42,54,.1);font-size:14px}
+#zone li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid rgba(90,42,54,.1);font-size:14.5px}
 #zone li b{font-weight:600;white-space:nowrap} #zone li b.tbc{font-weight:400;color:#9a5a66}
-#zone .std{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(200,69,92,.08);font-size:12.5px;line-height:1.5}
-#zone .std.warn{background:rgba(255,122,69,.16)}
-#zone .x{position:absolute;right:14px;top:12px;width:32px;height:32px;display:grid;place-items:center;font-size:17px;color:#9a5a66;cursor:pointer}
-#zone .note{margin-top:10px;font-size:11px;color:#9a5a66}
+#zone .std{margin-top:12px;padding:11px 13px;border-radius:16px;background:rgba(200,69,92,.08);font-size:13px;line-height:1.5}
+#zone .x{position:absolute;right:16px;top:14px;width:32px;height:32px;display:grid;place-items:center;font-size:18px;color:#9a5a66;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.rv,.show .rv,.s03.det .ov2 .rv{animation:none;opacity:1;transform:none}}
 
 #home{position:absolute;left:139px;bottom:8px;width:124px;height:4px;border-radius:2px;background:var(--bar);z-index:30}
 #cover{position:absolute;inset:0;background:#E6EDE0;z-index:50;transition:opacity 1s ease;pointer-events:none}
@@ -450,43 +554,89 @@ body.ready #cover{opacity:0}
   <div class="gl card" id="ap"><i class="bd"></i><i class="sk"></i><div class="in"></div></div>
   <div class="gl card" id="match"><i class="bd"></i><i class="sk"></i><div class="in"></div></div>
   <div id="orb"></div>
+
   <div id="pages">
-    <section class="pg p02 tab" id="p21" data-tab="1"><img src="assets/pages/02-1.svg" alt="">
-      <button class="hit" style="left:22px;top:151px;width:114px;height:47px" data-go="p22"></button><button class="hit" style="left:266px;top:151px;width:114px;height:47px" data-go="p23"></button>
-      <button class="hit back" style="left:330px;top:26px;width:52px;height:52px"></button></section>
-    <section class="pg p02 tab" id="p22" data-tab="1"><img src="assets/pages/02-2.svg" alt="">
-      <div class="tx" style="left:135px;top:552px;font:500 20px/24px var(--sans);color:#141417">Slow · walking stick</div>
-      <button class="hit" style="left:144px;top:151px;width:114px;height:47px" data-go="p21"></button><button class="hit" style="left:266px;top:151px;width:114px;height:47px" data-go="p23"></button>
-      <button class="hit back" style="left:330px;top:26px;width:52px;height:52px"></button></section>
-    <section class="pg p02 tab" id="p23" data-tab="1"><img src="assets/pages/02-3.svg" alt="">
-      <div class="tx" style="left:66px;top:281px;font:600 10.5px/14px var(--sans);color:#2B2B2B">Recommended</div>
-      <button class="hit" style="left:22px;top:151px;width:114px;height:47px" data-go="p22"></button><button class="hit" style="left:144px;top:151px;width:114px;height:47px" data-go="p21"></button>
-      <button class="hit" style="left:26px;top:262px;width:350px;height:322px" data-push="p31"></button>
-      <button class="hit back" style="left:330px;top:26px;width:52px;height:52px"></button></section>
-    <section class="pg p03" id="p31"><img src="assets/pages/03-1-bg.svg" alt=""><iframe id="p31map" title="Route to Jixian Primary School"></iframe>
-      <img src="assets/pages/03-1-fg.svg" alt="">
-      <div class="tx" style="left:32px;top:208px;width:340px;font:300 13.5px/17px var(--sans);color:#FFF1DC">Your recommended shelter, about 65 min on foot from home.<br>Drag to turn the map. The orange line is your route.</div>
-      <div id="p31key"><span><i style="background:#2F6BFF"></i>Home</span><span><i style="background:#FF7A45"></i>Jixian Primary School</span></div>
-      <button class="hit" style="left:25px;top:745px;width:354px;height:90px;border-radius:45px" data-push="p32"></button>
-      <button class="hit back" style="left:330px;top:26px;width:52px;height:52px"></button></section>
-    <section class="pg p03" id="p32"><img src="assets/pages/03-2.svg" alt="">
-      <svg id="cut" viewBox="0 0 402 274"></svg>
-      <div class="tx" style="left:32px;top:482px;width:340px;font:300 13.5px/17px var(--sans);color:#FFF1DC">Tap a part of the school to see what is there.<br>Sketch of the layout, to be checked on site.</div>
-      <div class="p32n" style="top:532px"><b>4</b><span>toilets</span></div>
-      <div class="p32n" style="top:637px"><b>16</b><span>barrels</span></div>
-      <div class="p32n" style="top:745px"><b>120</b><span>places</span></div>
-      <button class="hit" style="left:25px;top:532px;width:354px;height:90px;border-radius:45px" data-zone="toilet"></button>
-      <button class="hit" style="left:25px;top:637px;width:354px;height:90px;border-radius:45px" data-zone="water"></button>
-      <button class="hit" style="left:25px;top:745px;width:354px;height:90px;border-radius:45px" data-zone="rest"></button>
-      <div class="gl card" id="zone"><i class="bd"></i><i class="sk"></i><div class="in"></div></div>
-      <button class="hit back" style="left:330px;top:26px;width:52px;height:52px"></button></section>
+    <section class="pg" id="p02">
+      <div class="sc" id="p02sc"><div class="cv" style="height:960px">
+        <div class="nm">JESSICA WANG</div>
+        <div class="tabs"><i class="pill"></i>
+          <button data-t="0" style="left:0">FAMILY</button><button data-t="1" style="left:122px">MYSELF</button><button data-t="2" style="left:244px">SAFE PLAN</button></div>
+        <!-- 02-2 Family -->
+        <div class="pane" data-p="0">
+          <div class="g fm a1 rv press" style="top:250px;--i:0"><div class="av yz" style="left:20px;top:17px;width:66px;height:66px">YZ</div>
+            <div class="t role" style="color:#2B5365">Emergency contact</div><hr>
+            <div class="t k" style="left:25px">Age</div><div class="t k" style="left:112px">Mobility</div>
+            <div class="t v" style="left:24px">33</div><div class="t v" style="left:112px">Good</div></div>
+          <div class="g fm a2 rv press" style="top:428px;--i:1"><div class="av iw" style="left:20px;top:17px;width:66px;height:66px">IW</div>
+            <div class="t role" style="color:#41576D">Requires accompaniment</div><hr>
+            <div class="t k" style="left:25px">Age</div><div class="t k" style="left:112px">Mobility</div>
+            <div class="t v" style="left:24px">64</div><div class="t v" style="left:112px">Really Slow</div></div>
+          <div class="a add rv press" style="--i:2"><i class="plus"></i>Add family member</div>
+        </div>
+        <!-- 02-1 Myself -->
+        <div class="pane" data-p="1">
+          <div class="g big" style="top:249px;height:597px"></div>
+          <div class="t lb rv" style="left:43px;top:288px;--i:0">AGE</div><div class="chip rv" style="left:83px;top:275px;width:54px;--i:0">64</div>
+          <div class="t lb rv" style="left:152px;top:288px;--i:0">MOBILITY</div><div class="chip rv" style="left:230px;top:275px;width:143px;--i:1">Walking Stick</div>
+          <div class="chip rv" style="left:131px;top:320px;width:242px;--i:2">Requires&nbsp; Accompaniment</div>
+          <div class="a pace rv press" style="--i:3"><i class="glow"></i><div class="t" style="left:23px;top:20px;font:300 19.5px/1 var(--sans);color:#F2FCFE">Pace</div>
+            <svg class="f" width="354" height="177" viewBox="25 373 354 177"><path d="M53.5523 518.762H48.3238V471.706H53.5523V466.56H58.6977V461.498H74.9641V466.56H80.0266V471.706H85.1721V518.762H80.0266V523.908H74.9641V529.136H58.6977V523.908H53.5523V518.762ZM59.5277 517.932V522.995H74.0512V517.932H79.1967V472.619H74.0512V467.473H59.5277V472.619H54.4652V517.932H59.5277ZM92.7244 512.787H103.845V523.908H92.7244V512.787ZM118.286 518.762H113.057V471.706H118.286V466.56H123.431V461.498H139.698V466.56H144.76V471.706H149.906V482.91H143.93V472.619H138.785V467.473H124.261V472.619H119.199V492.205H123.431V487.142H139.698V492.205H144.76V497.35H149.906V518.762H144.76V523.908H139.698V529.136H123.431V523.908H118.286V518.762ZM124.261 517.932V522.995H138.785V517.932H143.93V498.263H138.785V493.118H124.261V498.263H119.199V517.932H124.261Z" fill="#EEEEEE"/><path d="M164.669 522V511.091H165.898V512.767H166.011C166.229 512.204 166.591 511.761 167.098 511.439C167.609 511.112 168.223 510.949 168.938 510.949C169.69 510.949 170.308 511.126 170.791 511.482C171.279 511.832 171.643 512.315 171.885 512.93H171.977C172.223 512.324 172.624 511.844 173.178 511.489C173.736 511.129 174.413 510.949 175.209 510.949C176.222 510.949 177.022 511.268 177.609 511.908C178.196 512.542 178.49 513.47 178.49 514.692V522H177.226V514.692C177.226 513.83 177.006 513.184 176.565 512.753C176.125 512.322 175.545 512.107 174.825 512.107C173.992 512.107 173.35 512.362 172.901 512.874C172.451 513.385 172.226 514.034 172.226 514.82V522H170.933V514.578C170.933 513.839 170.727 513.243 170.315 512.788C169.903 512.334 169.323 512.107 168.575 512.107C168.073 512.107 167.621 512.23 167.219 512.476C166.821 512.722 166.506 513.065 166.274 513.506C166.047 513.941 165.933 514.443 165.933 515.011V522H164.669ZM185.96 506.773L181.273 524.188H180.086L184.774 506.773H185.96ZM194.281 513.484L193.123 513.811C193.009 513.484 192.848 513.188 192.64 512.923C192.432 512.658 192.159 512.447 191.823 512.291C191.492 512.135 191.08 512.057 190.587 512.057C189.849 512.057 189.243 512.232 188.769 512.582C188.296 512.933 188.059 513.385 188.059 513.939C188.059 514.408 188.22 514.789 188.542 515.082C188.869 515.371 189.371 515.601 190.048 515.771L191.695 516.176C192.609 516.399 193.293 516.751 193.748 517.234C194.207 517.717 194.437 518.323 194.437 519.053C194.437 519.668 194.266 520.215 193.925 520.693C193.585 521.171 193.109 521.548 192.498 521.822C191.892 522.092 191.189 522.227 190.389 522.227C189.323 522.227 188.445 521.988 187.754 521.51C187.062 521.027 186.62 520.331 186.425 519.422L187.64 519.124C187.796 519.772 188.102 520.262 188.556 520.594C189.015 520.925 189.619 521.091 190.367 521.091C191.205 521.091 191.875 520.904 192.377 520.53C192.879 520.151 193.13 519.678 193.13 519.109C193.13 518.669 192.983 518.3 192.69 518.001C192.396 517.698 191.951 517.476 191.354 517.334L189.572 516.908C188.625 516.68 187.924 516.321 187.47 515.828C187.015 515.336 186.788 514.725 186.788 513.996C186.788 513.394 186.951 512.866 187.278 512.412C187.604 511.953 188.054 511.593 188.627 511.332C189.2 511.072 189.854 510.942 190.587 510.942C191.586 510.942 192.384 511.169 192.981 511.624C193.582 512.073 194.015 512.694 194.281 513.484Z" fill="#EEEEEE"/></svg>
+            <div class="slow">SLOW</div></div>
+          <div class="g a tile health rv press" style="--i:4"><div class="tt">Health<br>Condition</div>
+            <svg class="f" width="171" height="177" viewBox="25 560 171 177"><path d="M-325.125 467.426C-325.125 467.426 -298.061 454.244 -281.634 456.773C-265.206 459.303 -281.476 643.242 -233.687 724.67C-185.899 806.097 -133.349 779.81 -111.404 758.961C-89.4598 738.112 -15.9055 681.364 36.0889 695.945C149.907 754.865 155.101 623.384 183.506 631.349C211.91 639.315 213.624 736.902 289.206 715.516C364.788 694.129 396.241 674.449 466.955 505.717" stroke="#68B4B9" stroke-opacity=".54" stroke-width="2" fill="none" style="filter:blur(2px)"/>
+              <path d="M-325.125 467.426C-325.125 467.426 -298.061 454.244 -281.634 456.773C-265.206 459.303 -281.476 643.242 -233.687 724.67C-185.899 806.097 -133.349 779.81 -111.404 758.961C-89.4598 738.112 -15.9055 681.364 36.0889 695.945C149.907 754.865 155.101 623.384 183.506 631.349C211.91 639.315 213.624 736.902 289.206 715.516C364.788 694.129 396.241 674.449 466.955 505.717" stroke="#367882" stroke-opacity=".96" stroke-width="2" fill="none"/><circle cx="155" cy="662" r="5" fill="#E5FAFA"/></svg></div>
+          <div class="g a tile homeT rv press" style="--i:5"><div class="tt">Home</div><i class="ar"></i></div>
+          <div class="g a ec rv press" style="--i:6"><div class="tt">Emergency<br>Contact</div>
+            <div class="av yz" style="left:196px;top:10px;width:66px;height:66px">YZ</div><i class="plus" style="left:270px;top:10px;width:66px;height:66px"></i></div>
+        </div>
+        <!-- 02-3 Safe plan -->
+        <div class="pane" data-p="2">
+          <div class="g big" style="top:250px;height:690px"></div>
+          <div class="a rc rv press" style="--i:0" data-open="p03"><div class="ph"></div>
+            <div class="rec"><svg width="14" height="8" viewBox="50.5 286 13 6"><path d="M51.1665 291.5L54.6665 286.833L56.9998 289.75L58.7498 287.416L62.8332 291.5H51.1665Z" stroke="#18363F" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>Recommend</div>
+            <div class="t mn" style="left:16px">65 min</div><div class="t ml" style="left:17px">Estimated walk</div><i class="dv"></i>
+            <div class="t mn" style="left:194px">76 min</div><div class="t ml" style="left:193px">Rain or night</div><i class="hl"></i>
+            <div class="t fx">1.7km route&nbsp; ·&nbsp; 40m climb&nbsp; ·&nbsp; 0 steps<br>No river crossing</div>
+            <div class="t fx2">same height as home · 830m from the river</div>
+            <button class="go" aria-label="Open shelter"><svg width="58" height="58" viewBox="305 513 58 58"><path d="M333.357 534.25L340.833 541.726L333.357 549.202M340.833 541.726L326.949 541.726" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button></div>
+          <div class="g caut rv" style="--i:1"><div class="t h">ROUTE CAUTION</div><div class="t b">Low point near the village center</div>
+            <div class="t c">Do not enter floodwater. Confirm the route is passable before leaving.</div></div>
+          <div class="a fy rv" style="--i:2"><div class="t h">For you</div>
+            <div class="t it" style="top:56px"><i class="ck"><svg width="10" height="8" viewBox="52 780.6 9 7"><path d="M52.3943 784.375L53.5314 783.234L55.3984 785.069L59.5395 780.944L60.6847 782.085L55.3984 787.343L52.3943 784.375Z" fill="#0B2E9E"/></svg></i>No stairs on the route</div>
+            <div class="t it" style="top:87px"><i class="ck"><svg width="10" height="8" viewBox="52 780.6 9 7"><path d="M52.3943 784.375L53.5314 783.234L55.3984 785.069L59.5395 780.944L60.6847 782.085L55.3984 787.343L52.3943 784.375Z" fill="#0B2E9E"/></svg></i>Gentle climb: 40m in total</div>
+            <div class="t it" style="top:118px"><i class="ck"><svg width="10" height="8" viewBox="52 780.6 9 7"><path d="M52.3943 784.375L53.5314 783.234L55.3984 785.069L59.5395 780.944L60.6847 782.085L55.3984 787.343L52.3943 784.375Z" fill="#0B2E9E"/></svg></i>Doesn't cross the river</div>
+            <div class="t it" style="top:149px"><i class="ck w"><svg width="3" height="10" viewBox="54.9 872.4 2 8.6"><path d="M56.8005 872.484L56.6432 878.266H55.1674L55.0061 872.484H56.8005ZM55.9053 880.847C55.6392 880.847 55.4107 880.753 55.2199 880.565C55.029 880.374 54.9349 880.145 54.9376 879.879C54.9349 879.616 55.029 879.39 55.2199 879.202C55.4107 879.014 55.6392 878.92 55.9053 878.92C56.1607 878.92 56.3852 879.014 56.5787 879.202C56.7723 879.39 56.8704 879.616 56.8731 879.879C56.8704 880.057 56.8233 880.219 56.7319 880.367C56.6432 880.512 56.5263 880.629 56.3811 880.718C56.236 880.804 56.0774 880.847 55.9053 880.847Z" fill="#fff"/></svg></i>Needs a companion: YZ, 30min away</div></div>
+        </div>
+      </div></div>
+      <button class="pgBack" aria-label="Back"><svg viewBox="349 37 21 22"><path d="M359.916 56.4577L351.458 47.9993L359.916 39.541M351.458 47.9993H367.166" stroke="#F5EEE8" stroke-width="1.98" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+    </section>
+
+    <section class="pg" id="p03">
+      <div class="sc" id="p03sc"><div class="cv s03" id="s03" style="height:874px">
+        <div class="st"><div class="n">Jixian Primary School</div><div class="d">1.6km</div></div>
+        <div class="ov1">
+          <div class="sx" style="top:208px">Your recommended shelter, about 65 min on foot from home.</div>
+          <div class="a mapc rv" style="--i:0"><div class="ld">Loading the 3D map…</div><iframe id="p31map" title="Route to Jixian Primary School"></iframe>
+            <div class="ov" style="top:12px"><span class="cp">65 min · 1.7 km</span><span class="cp">40 m climb</span></div>
+            <div class="ov" style="bottom:12px"><span class="cp"><i style="background:#2F6BFF"></i>Home</span><span class="cp"><i style="background:#FF7A45"></i>School</span><span class="cp">Drag to turn</span></div></div>
+          <button class="g a ob vd rv" id="vdBtn" style="top:745px;--i:1"><span>‹</span>View detail<span>›</span></button>
+        </div>
+        <div class="ov2">
+          <div class="a cutc rv" style="--i:0"><div class="cap">Tap a room</div><svg id="cut" viewBox="0 0 352 240"></svg><div class="cap2">Sketch of the layout, to be checked on site</div></div>
+          <div id="rows"></div>
+        </div>
+      </div></div>
+      <button class="pgBack" aria-label="Back"><svg viewBox="349 37 21 22"><path d="M359.916 56.4577L351.458 47.9993L359.916 39.541M351.458 47.9993H367.166" stroke="#F5EEE8" stroke-width="1.98" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+      <div id="zone"><div class="gr"></div><div class="in"></div></div>
+    </section>
   </div>
+
   <div id="home"></div>
   <div id="cover"></div>
 </div>
 
 <script>
-const DATA = {"signs": [{"id": "01", "kw": ["cap on the mountain", "cloud on the mountain", "mountain top in cloud", "cloud covering the mountain", "peak in cloud", "mountain is wearing"], "f": "When rain is coming the mountain wears a cap; when it is not, cloud wraps its waist.", "why": "Cloud sitting on the peak can mean a lot of moisture over the mountains. Watch whether it keeps lowering and thickening.", "src": "China Weather Network; Ministry of Water Resources flash-flood material"}, {"id": "02", "kw": ["hook cloud", "hooked cloud", "hook shaped", "cirrus", "hooks"], "f": "Hook clouds in the sky, soaking rain on the ground.", "why": "Hooked cirrus often runs ahead of a warm front or a low. The weather may turn wet.", "src": "China Weather Network (Hubei); Guangdong Meteorological Service"}, {"id": "03", "kw": ["tower cloud", "towering cloud", "castle cloud", "castellanus", "pagoda", "turret"], "f": "Tower clouds early in the morning, pouring rain in the afternoon.", "why": "Castellanus clouds on a warm-season morning show unstable air at mid levels. If low-level convection grows, thunderstorms may follow.", "src": "Chinese Academy of Sciences outreach (interview with meteorologists)"}, {"id": "04", "kw": ["crossing", "two layers of cloud", "different directions", "opposite ways", "criss cross"], "f": "Clouds crossing clouds, rain pouring down.", "why": "Cloud layers moving in different directions show the wind changing with height, common near fronts or lows.", "src": "China Weather Network (Hubei)"}, {"id": "05", "kw": ["cotton", "fluffy clumps", "floccus", "puffs", "puffy"], "f": "Cotton-ball clouds, rain coming soon.", "why": "Floccus clouds mean the mid-level air may be unstable. With enough moisture and rising air they can grow into thunderstorms.", "src": "China Weather Network"}, {"id": "06", "kw": ["grey sky", "gray sky", "overcast", "grey cloth", "all grey", "all gray", "gloomy"], "f": "Grey cloth hanging in the sky, steady rain for days.", "why": "A grey, sheet-like sky is thick nimbostratus, which can bring widespread, long-lasting rain.", "src": "China Weather Network"}, {"id": "07", "kw": ["red sky in the morning", "morning red", "red dawn", "red this morning", "red sunrise"], "f": "Red sky in the morning, stay at home; red sky at night, travel far.", "why": "A red dawn may reflect cloud or moisture to the west. Read it together with how the clouds are moving.", "src": "Chinese Academy of Sciences outreach (interview with meteorologists)"}, {"id": "08", "kw": ["sunset", "dark cloud in the west", "setting sun", "sun went into cloud", "sun went behind"], "f": "When dark cloud swallows the setting sun, if it does not rain today it rains tomorrow.", "why": "Cloud in the west covering the sunset can mean a rain system is approaching.", "src": "China Weather Network (Tianjin)"}, {"id": "09", "kw": ["muggy", "humid", "stuffy", "sticky", "sultry", "cant breathe"], "f": "Extreme heat brings wind, extreme mugginess brings rain.", "why": "Lasting muggy heat can come with plenty of moisture and unstable air, but mugginess alone does not mean heavy rain.", "src": "China Weather Network (Tianjin)"}, {"id": "10", "kw": ["thunder", "rumbling", "rumble"], "f": "On a hot night, dull thunder rolling from east to west.", "why": "Steady, dull thunder from distant mountains at night can mean strong convection nearby. Watch for rain overnight.", "src": "Ministry of Water Resources (cited by China Weather Network)"}, {"id": "11", "kw": ["muddy", "turned yellow", "brown water", "changed colour", "changed color", "murky"], "f": "When clear water suddenly turns yellow, a flash flood is up above.", "why": "River water turning muddy all at once can mean rain, erosion or sediment upstream is entering the channel.", "src": "Chongqing Emergency Management Bureau · project phrasing"}, {"id": "12", "kw": ["water is rising", "rising fast", "branches", "logs", "sudden rise", "swelling"], "f": "When the stream suddenly rises, branches ride the water.", "why": "A sudden rise carrying brush and trees can mean a flood or debris flow is coming down from upstream.", "src": "China National Emergency Broadcasting · project phrasing"}, {"id": "13", "kw": ["stopped flowing", "dried up", "no water", "water dropped", "water went down"], "f": "When the stream suddenly stops, do not stand in the gully watching.", "why": "A stream drying up or dropping all at once can mean a collapse upstream has blocked it. The blockage may burst later.", "src": "China National Emergency Broadcasting · project phrasing"}, {"id": "14", "kw": ["roar", "roaring", "boulders", "rocks crashing", "booming"], "f": "When the gully roars, the river rises.", "why": "A roar unlike wind, rain or thunder, or boulders knocking together, can mean a flood or debris flow is forming or on its way.", "src": "China National Emergency Broadcasting · project phrasing"}, {"id": "15", "kw": ["crack", "falling rocks", "rockfall", "stones falling", "seeping", "soil falling"], "f": "More cracks on the slope, stones falling without stop.", "why": "New cracks widening, soil and stones falling, or unusual seepage can warn of a landslide or rockfall.", "src": "Emergency agencies geohazard material · project phrasing"}, {"id": "e1", "kw": ["swallows flying low", "swallow", "swallows"], "f": "Swallows flying low, rain is on the way.", "why": "Before rain the air is humid, small insects fly low with damp wings, and swallows follow them down to feed.", "src": "Folk weather saying · source to be verified"}, {"id": "e2", "kw": ["ants", "snake"], "f": "Ants move house and snakes cross the road: heavy rain is coming soon.", "why": "Rising humidity and falling pressure before rain make ants move their nests uphill, and snakes come out.", "src": "Folk weather saying · source to be verified"}, {"id": "e3", "kw": ["dragonfl"], "f": "Dragonflies flying low: if not rain, then cloud.", "why": "Like swallows, dragonflies chase the insects that fly low in damp air.", "src": "Folk weather saying · source to be verified"}, {"id": "e4", "kw": ["loach", "fish jumping", "fish at the surface", "fish coming up"], "f": "When loaches jump, rain arrives.", "why": "Before rain the pressure falls and the water holds less oxygen, so loaches and fish rise to the surface or jump.", "src": "Folk weather saying · source to be verified"}, {"id": "e5", "kw": ["frog", "toad", "croak"], "f": "When frogs croak loudly, heavy rain is coming.", "why": "In humid air frogs are more active and call much more.", "src": "Folk weather saying · source to be verified"}, {"id": "e6", "kw": ["hens", "chickens", "ducks", "coop", "roost"], "f": "Hens late to roost and ducks calling: wind and rain soon.", "why": "In muggy, humid weather poultry is restless and slow to go into the coop.", "src": "Folk weather saying · source to be verified"}, {"id": "f1", "kw": ["water jar", "jar is sweating", "water vat", "condensation"], "f": "When the water jar wears a skirt, heavy rain pours.", "why": "When the air is very humid, the cool outside of the jar collects a ring of water drops.", "src": "Folk weather saying · source to be verified"}, {"id": "f2", "kw": ["pillar stone", "stone base", "floor is damp", "wall is damp", "stones are damp"], "f": "A halo round the moon means wind; damp pillar stones mean rain.", "why": "The stone bases of pillars getting damp show very humid air and a higher chance of rain.", "src": "Su Xun, Bian Jian Lun (11th c.)"}, {"id": "f3", "kw": ["smoke", "chimney"], "f": "When the chimney gives no smoke, it is sure to be a rainy day.", "why": "With low pressure and damp air, smoke does not rise easily and hangs near the roof.", "src": "Folk weather saying · source to be verified"}, {"id": "f4", "kw": ["salt"], "f": "When the salt jar gets damp, heavy rain is hard to escape.", "why": "Salt absorbs moisture from the air. Damp salt shows very humid air.", "src": "Folk weather saying · source to be verified"}, {"id": "b1", "kw": ["halo", "ring around the sun", "ring around the moon", "ring round the"], "f": "A halo round the sun brings rain by midnight; a halo round the moon brings wind by noon.", "why": "The ring round the sun or moon is light bent by ice crystals in cirrostratus, which often comes ahead of a front.", "src": "Folk weather saying · source to be verified"}, {"id": "b2", "kw": ["rainbow in the west", "western rainbow", "morning rainbow"], "f": "Rainbow in the east, sunshine; rainbow in the west, rain.", "why": "A morning rainbow in the west means rain to the west, and weather systems usually move from west to east.", "src": "Folk weather saying · source to be verified"}, {"id": "thick", "kw": ["cloud getting thicker", "cloud getting lower", "clouds thickening"], "f": "Cloud gradually thickening and lowering", "why": "One cloud sign growing stronger over time.", "src": "Rule: persistence over time"}, {"id": "surge", "kw": ["stopped and then", "surged back", "came back all at once"], "f": "The stream stops and then surges", "why": "A blockage may have burst and the flood is coming down.", "src": "China National Emergency Broadcasting"}, {"id": "debris", "kw": ["debris flow", "mudslide", "rocks and trees", "mud and rocks"], "f": "The water rises fast, carrying mud, rocks and trees", "why": "A debris flow or flash flood has arrived.", "src": "China National Emergency Broadcasting"}, {"id": "quake", "kw": ["ground is shaking", "ground shaking", "house is shaking", "tremor"], "f": "Clear ground shaking, with the gully changing", "why": "A large debris flow or collapse is happening.", "src": "Chongqing Emergency Management Bureau"}, {"id": "r1", "kw": ["started raining", "starting to rain", "its raining", "drizzl", "light rain", "spitting"], "f": "A resident reports: it has started to rain", "why": "When it rains, the weather signs seen earlier become more trustworthy.", "src": "Resident rain report"}, {"id": "r2", "kw": ["heavy rain", "raining hard", "pouring", "lots of rain"], "f": "A resident reports: heavy rain", "why": "Heavy rain plus at least two different elders’ signs moves the alert from blue to yellow.", "src": "Resident rain report"}, {"id": "r3", "kw": ["downpour", "torrential", "see the road", "buckets", "cloudburst"], "f": "A resident reports: a downpour, too heavy to see the road", "why": "A downpour on its own makes yellow; together with a river sign it makes red.", "src": "Resident rain report"}], "single": {"01": 1, "02": 1, "03": 1, "04": 1, "05": 1, "06": 1, "07": 1, "08": 1, "09": 1, "10": 1, "11": 3, "12": 3, "13": 3, "14": 4, "15": 3, "thick": 1, "surge": 0, "debris": 4, "quake": 4, "e1": 1, "e2": 1, "e3": 1, "e4": 1, "e5": 1, "e6": 1, "f1": 1, "f2": 1, "f3": 1, "f4": 1, "b1": 1, "b2": 1, "r1": 1, "r2": 1, "r3": 1}, "rules": [{"lv": 1, "ids": ["01"]}, {"lv": 1, "ids": ["02"]}, {"lv": 1, "ids": ["05"]}, {"lv": 1, "ids": ["07"]}, {"lv": 2, "ids": ["03", "09"]}, {"lv": 2, "ids": ["02", "thick"]}, {"lv": 2, "ids": ["04", "06"]}, {"lv": 2, "ids": ["10"]}, {"lv": 3, "ids": ["11"]}, {"lv": 3, "ids": ["12"]}, {"lv": 3, "ids": ["13"]}, {"lv": 3, "ids": ["15"]}, {"lv": 4, "ids": ["14"]}, {"lv": 4, "ids": ["13", "surge"]}, {"lv": 4, "ids": ["debris"]}, {"lv": 4, "ids": ["quake"]}, {"lv": 2, "ids": ["e1", "e2"]}, {"lv": 2, "ids": ["e3", "e4"]}, {"lv": 2, "ids": ["f1", "09"]}, {"lv": 2, "ids": ["b1", "06"]}, {"lv": 2, "ids": ["f2", "f4"]}], "lv": [{"k": "—", "name": "No signs yet", "act": "Keep an eye on the sky, the light and the gullies for the signs the elders talk about.", "mid": "#9b93bd", "halo": "#d4cfe6", "txt": "#6b6585"}, {"k": "Blue", "name": "Weather signs seen", "act": "Mountain weather may be changing. Start watching the clouds and the weather.", "mid": "#2f6bff", "halo": "#8fb3ff", "txt": "#2f6bff"}, {"k": "Yellow", "name": "Rain risk rising", "act": "The weather may be heading for heavy rain. Get ready to leave; keep away from the river, gullies and low ground.", "mid": "#ffb800", "halo": "#ffdd55", "txt": "#c48a00"}, {"k": "Orange", "name": "Upstream water abnormal", "act": "Leave the river channel, gullies and unstable slopes now and move to a safe place.", "mid": "#ff5a0a", "halo": "#ffb489", "txt": "#ff5a0a"}, {"k": "Red", "name": "Disaster happening or imminent", "act": "Evacuate now to high ground on either side of the valley. Do not stop to watch, do not go back for belongings.", "mid": "#ff1450", "halo": "#ff92b2", "txt": "#ff1450"}], "act": ["Recorded", "Watch", "Get ready", "Leave the riverbed", "Evacuate now"], "names": {"01": "Cap on the mountain", "02": "Hook clouds", "03": "Tower clouds at dawn", "04": "Clouds crossing clouds", "05": "Cotton-ball clouds", "06": "Grey cloth across the sky", "07": "Red sky at morning", "08": "Dark cloud meets the sunset", "09": "Muggy heat", "10": "Night thunder", "11": "Clear water turns yellow", "12": "Stream suddenly rises", "13": "Stream suddenly stops", "14": "Roar of a flash flood", "15": "Cracks on the slope", "thick": "Cloud thickening", "surge": "Stops, then surges", "debris": "Rocks and trees in the flow", "quake": "The ground is shaking", "e1": "Swallows flying low", "e2": "Ants moving house", "e3": "Dragonflies flying low", "e4": "Loaches jumping", "e5": "Frogs croaking", "e6": "Hens late to roost", "f1": "Water jar sweating", "f2": "Damp pillar stones", "f3": "Chimney smoke stays low", "f4": "Salt getting damp", "b1": "Halo round the sun", "b2": "Rainbow in the west", "r1": "Rain starting", "r2": "Heavy rain", "r3": "Downpour"}, "kind": {"01": "sky", "02": "sky", "03": "sky", "04": "sky", "05": "sky", "06": "sky", "07": "sky", "08": "sky", "b1": "sky", "b2": "sky", "thick": "sky", "10": "sound", "14": "sound", "e1": "animal", "e2": "animal", "e3": "animal", "e4": "animal", "e5": "animal", "e6": "animal", "09": "home", "f1": "home", "f2": "home", "f3": "home", "f4": "home", "11": "water", "12": "water", "13": "water", "surge": "water", "debris": "water", "15": "ground", "quake": "ground", "r1": "rain", "r2": "rain", "r3": "rain"}, "role": {"01": "p", "02": "p", "03": "p", "04": "p", "05": "p", "06": "p", "07": "p", "08": "p", "b1": "p", "b2": "p", "thick": "p", "10": "p", "14": "h", "e1": "p", "e2": "p", "e3": "p", "e4": "p", "e5": "p", "e6": "p", "09": "p", "f1": "p", "f2": "p", "f3": "p", "f4": "p", "11": "h", "12": "h", "13": "h", "surge": "h", "debris": "h", "15": "h", "quake": "h", "r1": "r", "r2": "r", "r3": "r"}, "kinds": ["water", "ground", "sound", "rain", "sky", "animal", "home"], "ui": {"lang": "en", "speech": "en-US", "title": "Be Alert · Shenjia'an", "mapTitle": "Shenjia'an village 3D", "locTitle": "Back to my location", "cfTag": "Unverified · community observation", "txPh": "Describe what you notice…", "mLoc": "Location", "mTime": "Time", "photo": "+ Add a photo", "demoTag": "Demo mode · a sample observation is filled in", "cancel1": "Slide up to cancel", "cancel2": "Release to cancel", "sample": "Early this morning, tower clouds were stacking up over the ridge.", "q": ["“", "”"], "recorded": "Recorded", "unverified": "Community observation · unverified", "nomatch": "No elders' saying matched yet", "nomatchWhy": "This observation is on the map. When neighbours report similar things, the rule engine weighs them together.", "precChip": "Sign counted", "precSub": "A weather sign on its own only makes blue", "rainChip": "Rain counted", "rainSub": "Rain makes the weather signs more trustworthy", "villageNow": "Village now: ", "obsN": "{n} observations", "toReach": "{k} needs ", "needRain": "heavy rain", "needSigns": "{n} more different sign(s)", "yours": "You said: ", "pTitle": "Village alert", "lib": "Sayings", "back": "Back", "figOf": "observations", "all": "All", "rainT": "Rainfall", "rainPast": "past 24 h", "rainNext": "next 12 h", "rainSrc": "Open-Meteo model data, not a rain gauge", "rainWait": "Getting rainfall…", "rainFail": "No rainfall data; using residents' reports only", "rainSim": "Demo: simulate rain", "sim": ["None", "Rain", "Heavy", "Downpour"], "rainLv": ["no rain", "rain", "heavy rain", "downpour"], "how": "How it is decided", "c1": "Any weather sign from the elders' sayings, or rain starts", "c2": "Heavy rain (≥ 25 mm in 24 h) plus 2 different signs; or a downpour (≥ 50 mm in 24 h, or forecast in 12 h)", "c3": "River or slope sign: muddy water, the stream rising or stopping, cracks on the slope", "c4": "Flash-flood roar, debris flow, ground shaking; or a river sign plus a downpour", "note": "A rule engine, not AI. Rain grades follow China's GB/T 28592-2012; 50 mm in 12 h is the threshold for a rainstorm blue warning.", "demoData": "Demo data: observations from 3 other households", "libN": "{n} in all", "roleP": "Sign · blue on its own", "roleH": "Hazard · {k} at once", "roleR": "Rain", "strong": "signs stacking up", "lvSuffix": "", "kinds": {"water": "River", "ground": "Ground", "sound": "Sound", "rain": "Rain", "sky": "Sky", "animal": "Animals", "home": "At home"}, "act": ["Recorded", "Watch", "Get ready", "Leave the riverbed", "Evacuate now"], "mm": "mm", "ago": "{m} min ago", "who": "Neighbour"}, "seeds": [["06", "A", 125], ["e2", "B", 70], ["09", "C", 35]], "version": "v10"};
+const DATA = {"signs": [{"id": "01", "kw": ["cap on the mountain", "cloud on the mountain", "mountain top in cloud", "cloud covering the mountain", "peak in cloud", "mountain is wearing"], "f": "When rain is coming the mountain wears a cap; when it is not, cloud wraps its waist.", "why": "Cloud sitting on the peak can mean a lot of moisture over the mountains. Watch whether it keeps lowering and thickening.", "src": "China Weather Network; Ministry of Water Resources flash-flood material"}, {"id": "02", "kw": ["hook cloud", "hooked cloud", "hook shaped", "cirrus", "hooks"], "f": "Hook clouds in the sky, soaking rain on the ground.", "why": "Hooked cirrus often runs ahead of a warm front or a low. The weather may turn wet.", "src": "China Weather Network (Hubei); Guangdong Meteorological Service"}, {"id": "03", "kw": ["tower cloud", "towering cloud", "castle cloud", "castellanus", "pagoda", "turret"], "f": "Tower clouds early in the morning, pouring rain in the afternoon.", "why": "Castellanus clouds on a warm-season morning show unstable air at mid levels. If low-level convection grows, thunderstorms may follow.", "src": "Chinese Academy of Sciences outreach (interview with meteorologists)"}, {"id": "04", "kw": ["crossing", "two layers of cloud", "different directions", "opposite ways", "criss cross"], "f": "Clouds crossing clouds, rain pouring down.", "why": "Cloud layers moving in different directions show the wind changing with height, common near fronts or lows.", "src": "China Weather Network (Hubei)"}, {"id": "05", "kw": ["cotton", "fluffy clumps", "floccus", "puffs", "puffy"], "f": "Cotton-ball clouds, rain coming soon.", "why": "Floccus clouds mean the mid-level air may be unstable. With enough moisture and rising air they can grow into thunderstorms.", "src": "China Weather Network"}, {"id": "06", "kw": ["grey sky", "gray sky", "overcast", "grey cloth", "all grey", "all gray", "gloomy"], "f": "Grey cloth hanging in the sky, steady rain for days.", "why": "A grey, sheet-like sky is thick nimbostratus, which can bring widespread, long-lasting rain.", "src": "China Weather Network"}, {"id": "07", "kw": ["red sky in the morning", "morning red", "red dawn", "red this morning", "red sunrise"], "f": "Red sky in the morning, stay at home; red sky at night, travel far.", "why": "A red dawn may reflect cloud or moisture to the west. Read it together with how the clouds are moving.", "src": "Chinese Academy of Sciences outreach (interview with meteorologists)"}, {"id": "08", "kw": ["sunset", "dark cloud in the west", "setting sun", "sun went into cloud", "sun went behind"], "f": "When dark cloud swallows the setting sun, if it does not rain today it rains tomorrow.", "why": "Cloud in the west covering the sunset can mean a rain system is approaching.", "src": "China Weather Network (Tianjin)"}, {"id": "09", "kw": ["muggy", "humid", "stuffy", "sticky", "sultry", "cant breathe"], "f": "Extreme heat brings wind, extreme mugginess brings rain.", "why": "Lasting muggy heat can come with plenty of moisture and unstable air, but mugginess alone does not mean heavy rain.", "src": "China Weather Network (Tianjin)"}, {"id": "10", "kw": ["thunder", "rumbling", "rumble"], "f": "On a hot night, dull thunder rolling from east to west.", "why": "Steady, dull thunder from distant mountains at night can mean strong convection nearby. Watch for rain overnight.", "src": "Ministry of Water Resources (cited by China Weather Network)"}, {"id": "11", "kw": ["muddy", "turned yellow", "brown water", "changed colour", "changed color", "murky"], "f": "When clear water suddenly turns yellow, a flash flood is up above.", "why": "River water turning muddy all at once can mean rain, erosion or sediment upstream is entering the channel.", "src": "Chongqing Emergency Management Bureau · project phrasing"}, {"id": "12", "kw": ["water is rising", "rising fast", "branches", "logs", "sudden rise", "swelling"], "f": "When the stream suddenly rises, branches ride the water.", "why": "A sudden rise carrying brush and trees can mean a flood or debris flow is coming down from upstream.", "src": "China National Emergency Broadcasting · project phrasing"}, {"id": "13", "kw": ["stopped flowing", "dried up", "no water", "water dropped", "water went down"], "f": "When the stream suddenly stops, do not stand in the gully watching.", "why": "A stream drying up or dropping all at once can mean a collapse upstream has blocked it. The blockage may burst later.", "src": "China National Emergency Broadcasting · project phrasing"}, {"id": "14", "kw": ["roar", "roaring", "boulders", "rocks crashing", "booming"], "f": "When the gully roars, the river rises.", "why": "A roar unlike wind, rain or thunder, or boulders knocking together, can mean a flood or debris flow is forming or on its way.", "src": "China National Emergency Broadcasting · project phrasing"}, {"id": "15", "kw": ["crack", "falling rocks", "rockfall", "stones falling", "seeping", "soil falling"], "f": "More cracks on the slope, stones falling without stop.", "why": "New cracks widening, soil and stones falling, or unusual seepage can warn of a landslide or rockfall.", "src": "Emergency agencies geohazard material · project phrasing"}, {"id": "e1", "kw": ["swallows flying low", "swallow", "swallows"], "f": "Swallows flying low, rain is on the way.", "why": "Before rain the air is humid, small insects fly low with damp wings, and swallows follow them down to feed.", "src": "Folk weather saying · source to be verified"}, {"id": "e2", "kw": ["ants", "snake"], "f": "Ants move house and snakes cross the road: heavy rain is coming soon.", "why": "Rising humidity and falling pressure before rain make ants move their nests uphill, and snakes come out.", "src": "Folk weather saying · source to be verified"}, {"id": "e3", "kw": ["dragonfl"], "f": "Dragonflies flying low: if not rain, then cloud.", "why": "Like swallows, dragonflies chase the insects that fly low in damp air.", "src": "Folk weather saying · source to be verified"}, {"id": "e4", "kw": ["loach", "fish jumping", "fish at the surface", "fish coming up"], "f": "When loaches jump, rain arrives.", "why": "Before rain the pressure falls and the water holds less oxygen, so loaches and fish rise to the surface or jump.", "src": "Folk weather saying · source to be verified"}, {"id": "e5", "kw": ["frog", "toad", "croak"], "f": "When frogs croak loudly, heavy rain is coming.", "why": "In humid air frogs are more active and call much more.", "src": "Folk weather saying · source to be verified"}, {"id": "e6", "kw": ["hens", "chickens", "ducks", "coop", "roost"], "f": "Hens late to roost and ducks calling: wind and rain soon.", "why": "In muggy, humid weather poultry is restless and slow to go into the coop.", "src": "Folk weather saying · source to be verified"}, {"id": "f1", "kw": ["water jar", "jar is sweating", "water vat", "condensation"], "f": "When the water jar wears a skirt, heavy rain pours.", "why": "When the air is very humid, the cool outside of the jar collects a ring of water drops.", "src": "Folk weather saying · source to be verified"}, {"id": "f2", "kw": ["pillar stone", "stone base", "floor is damp", "wall is damp", "stones are damp"], "f": "A halo round the moon means wind; damp pillar stones mean rain.", "why": "The stone bases of pillars getting damp show very humid air and a higher chance of rain.", "src": "Su Xun, Bian Jian Lun (11th c.)"}, {"id": "f3", "kw": ["smoke", "chimney"], "f": "When the chimney gives no smoke, it is sure to be a rainy day.", "why": "With low pressure and damp air, smoke does not rise easily and hangs near the roof.", "src": "Folk weather saying · source to be verified"}, {"id": "f4", "kw": ["salt"], "f": "When the salt jar gets damp, heavy rain is hard to escape.", "why": "Salt absorbs moisture from the air. Damp salt shows very humid air.", "src": "Folk weather saying · source to be verified"}, {"id": "b1", "kw": ["halo", "ring around the sun", "ring around the moon", "ring round the"], "f": "A halo round the sun brings rain by midnight; a halo round the moon brings wind by noon.", "why": "The ring round the sun or moon is light bent by ice crystals in cirrostratus, which often comes ahead of a front.", "src": "Folk weather saying · source to be verified"}, {"id": "b2", "kw": ["rainbow in the west", "western rainbow", "morning rainbow"], "f": "Rainbow in the east, sunshine; rainbow in the west, rain.", "why": "A morning rainbow in the west means rain to the west, and weather systems usually move from west to east.", "src": "Folk weather saying · source to be verified"}, {"id": "thick", "kw": ["cloud getting thicker", "cloud getting lower", "clouds thickening"], "f": "Cloud gradually thickening and lowering", "why": "One cloud sign growing stronger over time.", "src": "Rule: persistence over time"}, {"id": "surge", "kw": ["stopped and then", "surged back", "came back all at once"], "f": "The stream stops and then surges", "why": "A blockage may have burst and the flood is coming down.", "src": "China National Emergency Broadcasting"}, {"id": "debris", "kw": ["debris flow", "mudslide", "rocks and trees", "mud and rocks"], "f": "The water rises fast, carrying mud, rocks and trees", "why": "A debris flow or flash flood has arrived.", "src": "China National Emergency Broadcasting"}, {"id": "quake", "kw": ["ground is shaking", "ground shaking", "house is shaking", "tremor"], "f": "Clear ground shaking, with the gully changing", "why": "A large debris flow or collapse is happening.", "src": "Chongqing Emergency Management Bureau"}, {"id": "r1", "kw": ["started raining", "starting to rain", "its raining", "drizzl", "light rain", "spitting"], "f": "A resident reports: it has started to rain", "why": "When it rains, the weather signs seen earlier become more trustworthy.", "src": "Resident rain report"}, {"id": "r2", "kw": ["heavy rain", "raining hard", "pouring", "lots of rain"], "f": "A resident reports: heavy rain", "why": "Heavy rain plus at least two different elders’ signs moves the alert from blue to yellow.", "src": "Resident rain report"}, {"id": "r3", "kw": ["downpour", "torrential", "see the road", "buckets", "cloudburst"], "f": "A resident reports: a downpour, too heavy to see the road", "why": "A downpour on its own makes yellow; together with a river sign it makes red.", "src": "Resident rain report"}], "single": {"01": 1, "02": 1, "03": 1, "04": 1, "05": 1, "06": 1, "07": 1, "08": 1, "09": 1, "10": 1, "11": 3, "12": 3, "13": 3, "14": 4, "15": 3, "thick": 1, "surge": 0, "debris": 4, "quake": 4, "e1": 1, "e2": 1, "e3": 1, "e4": 1, "e5": 1, "e6": 1, "f1": 1, "f2": 1, "f3": 1, "f4": 1, "b1": 1, "b2": 1, "r1": 1, "r2": 1, "r3": 1}, "rules": [{"lv": 1, "ids": ["01"]}, {"lv": 1, "ids": ["02"]}, {"lv": 1, "ids": ["05"]}, {"lv": 1, "ids": ["07"]}, {"lv": 2, "ids": ["03", "09"]}, {"lv": 2, "ids": ["02", "thick"]}, {"lv": 2, "ids": ["04", "06"]}, {"lv": 2, "ids": ["10"]}, {"lv": 3, "ids": ["11"]}, {"lv": 3, "ids": ["12"]}, {"lv": 3, "ids": ["13"]}, {"lv": 3, "ids": ["15"]}, {"lv": 4, "ids": ["14"]}, {"lv": 4, "ids": ["13", "surge"]}, {"lv": 4, "ids": ["debris"]}, {"lv": 4, "ids": ["quake"]}, {"lv": 2, "ids": ["e1", "e2"]}, {"lv": 2, "ids": ["e3", "e4"]}, {"lv": 2, "ids": ["f1", "09"]}, {"lv": 2, "ids": ["b1", "06"]}, {"lv": 2, "ids": ["f2", "f4"]}], "lv": [{"k": "—", "name": "No signs yet", "act": "Keep an eye on the sky, the light and the gullies for the signs the elders talk about.", "mid": "#9b93bd", "halo": "#d4cfe6", "txt": "#6b6585"}, {"k": "Blue", "name": "Weather signs seen", "act": "Mountain weather may be changing. Start watching the clouds and the weather.", "mid": "#2f6bff", "halo": "#8fb3ff", "txt": "#2f6bff"}, {"k": "Yellow", "name": "Rain risk rising", "act": "The weather may be heading for heavy rain. Get ready to leave; keep away from the river, gullies and low ground.", "mid": "#ffb800", "halo": "#ffdd55", "txt": "#c48a00"}, {"k": "Orange", "name": "Upstream water abnormal", "act": "Leave the river channel, gullies and unstable slopes now and move to a safe place.", "mid": "#ff5a0a", "halo": "#ffb489", "txt": "#ff5a0a"}, {"k": "Red", "name": "Disaster happening or imminent", "act": "Evacuate now to high ground on either side of the valley. Do not stop to watch, do not go back for belongings.", "mid": "#ff1450", "halo": "#ff92b2", "txt": "#ff1450"}], "act": ["Recorded", "Watch", "Get ready", "Leave the riverbed", "Evacuate now"], "names": {"01": "Cap on the mountain", "02": "Hook clouds", "03": "Tower clouds at dawn", "04": "Clouds crossing clouds", "05": "Cotton-ball clouds", "06": "Grey cloth across the sky", "07": "Red sky at morning", "08": "Dark cloud meets the sunset", "09": "Muggy heat", "10": "Night thunder", "11": "Clear water turns yellow", "12": "Stream suddenly rises", "13": "Stream suddenly stops", "14": "Roar of a flash flood", "15": "Cracks on the slope", "thick": "Cloud thickening", "surge": "Stops, then surges", "debris": "Rocks and trees in the flow", "quake": "The ground is shaking", "e1": "Swallows flying low", "e2": "Ants moving house", "e3": "Dragonflies flying low", "e4": "Loaches jumping", "e5": "Frogs croaking", "e6": "Hens late to roost", "f1": "Water jar sweating", "f2": "Damp pillar stones", "f3": "Chimney smoke stays low", "f4": "Salt getting damp", "b1": "Halo round the sun", "b2": "Rainbow in the west", "r1": "Rain starting", "r2": "Heavy rain", "r3": "Downpour"}, "kind": {"01": "sky", "02": "sky", "03": "sky", "04": "sky", "05": "sky", "06": "sky", "07": "sky", "08": "sky", "b1": "sky", "b2": "sky", "thick": "sky", "10": "sound", "14": "sound", "e1": "animal", "e2": "animal", "e3": "animal", "e4": "animal", "e5": "animal", "e6": "animal", "09": "home", "f1": "home", "f2": "home", "f3": "home", "f4": "home", "11": "water", "12": "water", "13": "water", "surge": "water", "debris": "water", "15": "ground", "quake": "ground", "r1": "rain", "r2": "rain", "r3": "rain"}, "role": {"01": "p", "02": "p", "03": "p", "04": "p", "05": "p", "06": "p", "07": "p", "08": "p", "b1": "p", "b2": "p", "thick": "p", "10": "p", "14": "h", "e1": "p", "e2": "p", "e3": "p", "e4": "p", "e5": "p", "e6": "p", "09": "p", "f1": "p", "f2": "p", "f3": "p", "f4": "p", "11": "h", "12": "h", "13": "h", "surge": "h", "debris": "h", "15": "h", "quake": "h", "r1": "r", "r2": "r", "r3": "r"}, "kinds": ["water", "ground", "sound", "rain", "sky", "animal", "home"], "ui": {"lang": "en", "speech": "en-US", "title": "Be Alert · Shenjia'an", "mapTitle": "Shenjia'an village 3D", "locTitle": "Back to my location", "cfTag": "Unverified · community observation", "txPh": "Describe what you notice…", "mLoc": "Location", "mTime": "Time", "photo": "+ Add a photo", "demoTag": "Demo mode · a sample observation is filled in", "cancel1": "Slide up to cancel", "cancel2": "Release to cancel", "sample": "Early this morning, tower clouds were stacking up over the ridge.", "q": ["“", "”"], "recorded": "Recorded", "unverified": "Community observation · unverified", "nomatch": "No elders' saying matched yet", "nomatchWhy": "This observation is on the map. When neighbours report similar things, the rule engine weighs them together.", "precChip": "Sign counted", "precSub": "A weather sign on its own only makes blue", "rainChip": "Rain counted", "rainSub": "Rain makes the weather signs more trustworthy", "villageNow": "Village now: ", "obsN": "{n} observations", "toReach": "{k} needs ", "needRain": "heavy rain", "needSigns": "{n} more different sign(s)", "yours": "You said: ", "pTitle": "Village alert", "lib": "Sayings", "back": "Back", "figOf": "observations", "all": "All", "rainT": "Rainfall", "rainPast": "past 24 h", "rainNext": "next 12 h", "rainSrc": "Open-Meteo model data, not a rain gauge", "rainWait": "Getting rainfall…", "rainFail": "No rainfall data; using residents' reports only", "rainSim": "Demo: simulate rain", "sim": ["None", "Rain", "Heavy", "Downpour"], "rainLv": ["no rain", "rain", "heavy rain", "downpour"], "how": "How it is decided", "c1": "Any weather sign from the elders' sayings, or rain starts", "c2": "Heavy rain (≥ 25 mm in 24 h) plus 2 different signs; or a downpour (≥ 50 mm in 24 h, or forecast in 12 h)", "c3": "River or slope sign: muddy water, the stream rising or stopping, cracks on the slope", "c4": "Flash-flood roar, debris flow, ground shaking; or a river sign plus a downpour", "note": "A rule engine, not AI. Rain grades follow China's GB/T 28592-2012; 50 mm in 12 h is the threshold for a rainstorm blue warning.", "demoData": "Demo data: observations from 3 other households", "libN": "{n} in all", "roleP": "Sign · blue on its own", "roleH": "Hazard · {k} at once", "roleR": "Rain", "strong": "signs stacking up", "lvSuffix": "", "kinds": {"water": "River", "ground": "Ground", "sound": "Sound", "rain": "Rain", "sky": "Sky", "animal": "Animals", "home": "At home"}, "act": ["Recorded", "Watch", "Get ready", "Leave the riverbed", "Evacuate now"], "mm": "mm", "ago": "{m} min ago", "who": "Neighbour"}, "seeds": [["06", "A", 125], ["e2", "B", 70], ["09", "C", 35]], "version": "v11"};
 const $ = s => document.querySelector(s);
 const stage = $('#stage'), body = document.body;
 const Q = new URLSearchParams(location.search);
@@ -1007,97 +1157,188 @@ if (Q.has('demo')) DATA.seeds.forEach(([id, who, ago], i) => {
 village();
 
 
-/* ---------------------------------------------------------- 02 / 03 pages */
-const NAV = [];   // stack of open page ids
-function showPg(id, how){
-  const el = $('#' + id); el.classList.remove('under'); el.classList.add('on');
-  if (id === 'p31' && !$('#p31map').src){ $('#p31map').src = 'map3d.html?focus=school&bg=none&spin=0'; $('#p31map').onload = () => setTimeout(() => $('#p31map').classList.add('on'), 2200); }
-  if (id === 'p32') drawCut();
-}
-function push(id){
-  const top = NAV[NAV.length - 1]; if (top === id) return;
-  if (top) $('#' + top).classList.add('under');
-  NAV.push(id); showPg(id);
-}
-function tab(id){   // the three 02 tabs swap in place
-  const top = NAV.pop(); if (top) $('#' + top).classList.remove('on'); NAV.push(id); showPg(id);
-}
-function back(){
-  const top = NAV.pop(); if (!top) return; $('#' + top).classList.remove('on', 'under');
-  if (top === 'p32') closeZone();
-  const prev = NAV[NAV.length - 1]; if (prev) $('#' + prev).classList.remove('under');
-}
-document.querySelectorAll('#pages [data-go]').forEach(b => b.onclick = () => tab(b.dataset.go));
-document.querySelectorAll('#pages [data-push]').forEach(b => b.onclick = () => push(b.dataset.push));
-document.querySelectorAll('#pages .back').forEach(b => b.onclick = back);
-$('#famBtn').addEventListener('click', () => { if (!body.classList.contains('focus')) push('p22'); });
-$('#tentBtn').addEventListener('click', () => { if (!body.classList.contains('focus')) push('p31'); });
 
-/* 03-2: a cutaway of the school. A sketch: there is no survey or floor plan of 集贤小学 yet, so every room is a
-   planned use to be confirmed on site. Isometric, ground floor with the roof lifted off. Units are metres-ish blocks. */
+/* ---------------------------------------------------------- 02 / 03 pages: open from where you tapped, slide between tabs, swipe back */
+const EASE = 'cubic-bezier(.32,.72,0,1)';
+const PG = { stack: [] };   // [{id, from: rect in stage px}]
+function rectOf(el){ const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: (r.left - s.left) / S, y: (r.top - s.top) / S, w: r.width / S, h: r.height / S }; }
+function clipFor(r, rad){ return `inset(${r.y.toFixed(1)}px ${(402 - r.x - r.w).toFixed(1)}px ${(H - r.y - r.h).toFixed(1)}px ${r.x.toFixed(1)}px round ${rad}px)`; }
+function openPage(id, fromEl, after){
+  const pg = $('#' + id), from = fromEl ? rectOf(fromEl) : { x: 380, y: H / 2 - 40, w: 22, h: 80 };
+  const under = PG.stack.length ? $('#' + PG.stack[PG.stack.length - 1].id) : null;
+  PG.stack.push({ id, from }); pg.classList.add('on'); pg.style.zIndex = 10 + PG.stack.length;
+  pg.animate([{ clipPath: clipFor(from, 24) }, { clipPath: clipFor({ x: 0, y: 0, w: 402, h: H }, 0) }], { duration: 620, easing: EASE });
+  pg.querySelector('.cv').animate([{ transform: `translate(${(from.x + from.w / 2 - 201) * .35}px, ${(from.y + from.h / 2 - H / 2) * .35}px) scale(.9)`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 620, easing: EASE });
+  if (under) under.animate([{ transform: 'none' }, { transform: 'scale(.94)' }], { duration: 620, easing: EASE, fill: 'forwards' });
+  else ['#mapWrap', '#overlay'].forEach(q => $(q).animate([{ transform: 'none' }, { transform: 'scale(.94)' }], { duration: 620, easing: EASE, fill: 'forwards' }));
+  after && after();
+}
+function closePage(){
+  const top = PG.stack.pop(); if (!top) return; const pg = $('#' + top.id);
+  const under = PG.stack.length ? $('#' + PG.stack[PG.stack.length - 1].id) : null;
+  const a = pg.animate([{ clipPath: clipFor({ x: 0, y: 0, w: 402, h: H }, 0), transform: pg.style.transform || 'none' }, { clipPath: clipFor(top.from, 24), transform: 'none' }], { duration: 520, easing: EASE, fill: 'forwards' });
+  pg.style.transform = '';
+  pg.querySelector('.cv').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease', fill: 'forwards' }).onfinish = e => e.target.cancel();
+  a.onfinish = () => { pg.classList.remove('on'); a.cancel(); if (top.id === 'p03'){ $('#s03').classList.remove('det'); closeZone(); } };
+  const rev = el => el.getAnimations().forEach(x => { x.reverse(); x.onfinish = () => x.cancel(); });
+  if (under) rev(under); else ['#mapWrap', '#overlay'].forEach(q => rev($(q)));
+}
+document.querySelectorAll('.pgBack').forEach(b => b.onclick = closePage);
+
+/* tabs: the pill slides, the panes slide in the direction you moved, their cards rise in one by one */
+let TAB = 1;
+function setTab(i, anim){
+  const prev = TAB; TAB = i;
+  $('#p02 .pill').style.transform = `translateX(${i * 122}px)`;
+  document.querySelectorAll('#p02 .tabs button').forEach(b => b.classList.toggle('on', +b.dataset.t === i));
+  document.querySelectorAll('#p02 .pane').forEach(p => {
+    const k = +p.dataset.p; p.classList.toggle('off', k !== i); p.classList.remove('show');
+    p.style.transform = k === i ? 'none' : `translateX(${(k < i ? -1 : 1) * 60}px)`;
+    if (k === i){ if (anim){ p.style.transition = 'none'; p.style.transform = `translateX(${(i > prev ? 1 : -1) * 60}px)`; p.offsetWidth; p.style.transition = ''; p.style.transform = 'none'; }
+      requestAnimationFrame(() => p.classList.add('show')); }
+  });
+  $('#p02 .cv').style.height = [720, 900, 960][i] + 'px';
+  if (anim) $('#p02sc').scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('#p02 .tabs button').forEach(b => b.onclick = () => +b.dataset.t !== TAB && setTab(+b.dataset.t, true));
+$('#famBtn').addEventListener('click', () => { if (body.classList.contains('focus')) return; setTab(1, false); openPage('p02', $('#famBtn')); });
+$('#tentBtn').addEventListener('click', () => { if (body.classList.contains('focus')) return; openPage('p03', $('#tentBtn'), loadP31); });
+document.querySelectorAll('#p02 [data-open="p03"]').forEach(el => el.onclick = () => openPage('p03', el, loadP31));
+
+/* gestures on the pages: swipe sideways between tabs; drag from the left edge to go back */
+(() => {
+  let g = null;
+  $('#pages').addEventListener('pointerdown', e => {
+    const top = PG.stack[PG.stack.length - 1]; if (!top || e.target.closest('#zone')) return;
+    const sr = stage.getBoundingClientRect(), x = (e.clientX - sr.left) / S;
+    g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, edge: x < 26, pg: $('#' + top.id), dir: null };
+  });
+  addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return;
+    const dx = (e.clientX - g.x0) / S, dy = (e.clientY - g.y0) / S;
+    if (!g.dir && Math.hypot(dx, dy) > 8) g.dir = Math.abs(dx) > Math.abs(dy) * 1.3 ? 'x' : 'y';
+    if (g.dir === 'x' && g.edge && dx > 0){ g.pg.style.transition = 'none'; g.pg.style.transform = `translateX(${dx}px)`; }
+  });
+  addEventListener('pointerup', e => {
+    if (!g || e.pointerId !== g.id) return; const dx = (e.clientX - g.x0) / S, gg = g; g = null;
+    if (gg.dir !== 'x') return;
+    if (gg.edge){ if (dx > 110) closePage(); else { gg.pg.style.transition = 'transform .4s ' + EASE; gg.pg.style.transform = ''; } return; }
+    if (gg.pg.id === 'p02' && Math.abs(dx) > 50){ const n = Math.max(0, Math.min(2, TAB + (dx < 0 ? 1 : -1))); if (n !== TAB) setTab(n, true); }
+  });
+})();
+
+/* 03: the route map loads the first time the page opens; View detail swaps the map for the school and its supplies */
+function loadP31(){
+  $('#s03').classList.add('show');
+  const f = $('#p31map'); if (f.src) return;
+  f.onload = () => setTimeout(() => f.classList.add('on'), 1800);
+  f.src = 'map3d.html?focus=school&bg=E6EDE0&spin=0';
+  $('#s03').classList.add('show');
+}
+$('#vdBtn').onclick = () => { drawCut(); $('#s03').classList.add('det'); $('#s03').style.height = (520 + SUP.length * 104 + 30) + 'px'; $('#p03sc').scrollTo({ top: 0 }); };
+document.querySelector('#p03 .pgBack').onclick = () => { const s = $('#s03'); if (s.classList.contains('det')){ closeZone(); s.classList.remove('det'); s.style.height = '874px'; $('#p03sc').scrollTo({ top: 0, behavior: 'smooth' }); } else closePage(); };
+
+/* supplies. Quantities are sized for the 120 sleeping places: Sphere Handbook 2018 minimums, 3 days of stock.
+   Where a number is not set by a standard it says so. */
 const SPH = 'Sphere Handbook 2018';
+const SUP = [
+  { k: 'Restrooms', n: '6', u: 'toilets', z: 'toilet', why: `${SPH}: at most 20 people per toilet. 120 people need 6.` },
+  { k: 'Drinking Water', n: '60', u: 'barrels', z: 'water', why: 'Drinking water for 3 days: 120 people × 3 L × 3 days = 1,080 L, which is 57 barrels of 18.9 L. Rounded up to 60.' },
+  { k: 'Sleeping', n: '120', u: 'places', z: 'rest', why: `${SPH}: at least 3.5 m² of covered space per person, so 120 places need about 420 m², roughly six classrooms.` },
+  { k: 'Blankets', n: '120', u: 'one each', z: 'rest', why: 'One blanket for every sleeping place.' },
+  { k: 'Sleeping Mats', n: '120', u: 'one each', z: 'rest', why: 'One mat for every sleeping place, so nobody sleeps on the bare floor.' },
+  { k: 'Meals', n: '1,080', u: '3 days', z: 'reg', why: '3 meals a day for 3 days for 120 people. Handed out at registration.' },
+  { k: 'First-aid Kits', n: '—', u: 'to confirm', z: 'med', why: 'Kept at the medical point. No standard number; ask the village doctor.' },
+];
+function rowsHTML(){
+  return SUP.map((s, i) => `<button class="g a ob rv" style="top:${520 + i * 104}px;width:234px;--i:${i + 1}" data-sup="${i}"><span class="l">${s.k}</span></button>
+    <div class="g nb rv" style="top:${520 + i * 104}px;--i:${i + 1}"><b>${s.n}</b><span>${s.u}</span></div>`).join('');
+}
+$('#rows').innerHTML = rowsHTML();
+document.querySelectorAll('#rows [data-sup]').forEach(b => b.onclick = () => openSup(+b.dataset.sup));
+
+/* the school, cut open. A sketch: there is no survey or floor plan of 集贤小学 yet, so every room is a planned use. */
 const ZONES = {
-  entrance: { t: 'Entrance', x: [3, 6], y: [12.6, 14], sub: 'Main gate', p: 'Where you come in. Follow the route line from home; someone at the gate points you to registration.',
-    li: [['Signs to registration', null], ['Torches for arrivals at night', null]] },
-  reg: { t: 'Registration', x: [2, 5], y: [1, 5], sub: 'First room inside', p: 'Give your name, your household and anyone still missing. Tell staff if you need medicine or help walking.',
-    li: [['Register of arrivals', null], ['Phone charging', null]] },
-  med: { t: 'Medical Point', x: [5, 8], y: [1, 5], sub: 'Next to registration', p: 'First aid and medicines. Tell staff about long-term conditions such as high blood pressure or diabetes.',
-    li: [['First-aid kits', null], ['Blood pressure monitor', null], ['Village doctor on call', null]] },
-  toilet: { t: 'Toilets', x: [8, 10], y: [1, 5], sub: 'Ground floor', p: 'Keep them clean and lit at night.',
-    li: [['Toilets', '4'], ['Accessible toilet', null]], std: () => ['warn', `${SPH}: at most 20 people per toilet. 120 people need 6, so 2 are missing.`] },
-  water: { t: 'Drinking Water', x: [10, 11.6], y: [1, 5], sub: 'By the toilets', p: 'Drinking water for everyone in the shelter.',
-    li: [['Water barrels', '16'], ['Cups', null]], std: () => ['warn', `If a barrel is the usual 18.9 L, 16 barrels hold about 300 L. ${SPH}: 2.5–3 L of drinking water per person a day, so 120 people need 300–360 L a day. That is about one day.`] },
-  rest: { t: 'Rest Area', x: [11.6, 15.6], y: [1, 5], sub: 'Classrooms', p: 'Classrooms used as sleeping rooms.',
-    li: [['Sleeping places', '120'], ['Blankets', null], ['Mats', null]], std: () => ['', `${SPH}: at least 3.5 m² of covered space per person, so 120 people need about 420 m², roughly six 70 m² classrooms.`] },
-  family: { t: 'Family Area', x: [15.6, 18], y: [1, 5], sub: 'Quietest room', p: 'For families with children, older people and anyone who needs company. People from the same household stay together.',
-    li: [['Chairs with backs', null], ['Mats and blankets', null]] },
+  entrance: { t: 'Entrance', sub: 'Main gate', p: 'Where you come in. Follow the route from home; someone at the gate points you to registration.', li: [['Signs to registration', null], ['Torches for night arrivals', null]] },
+  reg: { t: 'Registration', sub: 'First room inside', p: 'Give your name, your household and anyone still missing. Meals are handed out here.', li: [['Meals', '1,080']] },
+  med: { t: 'Medical Point', sub: 'Next to registration', p: 'First aid and medicines. Tell staff about long-term conditions such as high blood pressure or diabetes.', li: [['First-aid kits', null], ['Village doctor on call', null]] },
+  toilet: { t: 'Toilets', sub: 'Ground floor', p: 'Kept clean and lit at night.', li: [['Toilets', '6'], ['Accessible toilet', null]] },
+  water: { t: 'Drinking Water', sub: 'By the toilets', p: 'Drinking water for everyone in the shelter.', li: [['Water barrels (18.9 L)', '60']] },
+  rest: { t: 'Rest Area', sub: 'Classrooms', p: 'Classrooms used as sleeping rooms.', li: [['Sleeping places', '120'], ['Blankets', '120'], ['Sleeping mats', '120']] },
+  family: { t: 'Family Area', sub: 'Quietest room', p: 'For families with children, older people and anyone who needs company. A household stays together.', li: [['Chairs with backs', null]] },
 };
-const ZK = ['reg', 'med', 'toilet', 'water', 'rest', 'family', 'entrance'];
-function iso(x, y, z){ const s = 12, c = .866; return [201 + (x - y) * c * s - 31, 40 + (x + y) * .5 * s - z * s]; }
-const pts = a => a.map(p => iso(...p).map(v => v.toFixed(1)).join(',')).join(' ');
+function iso(x, y, z){ const s = 11.2, c = .866; return [176 + (x - y) * c * s - 32, 30 + (x + y) * .5 * s - z * s]; }
+const P = a => a.map(p => iso(...p).map(v => v.toFixed(1)).join(',')).join(' ');
+function box(x0, x1, y0, y1, z0, z1, c){   // top + the two faces that look at us
+  return `<polygon points="${P([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]])}" fill="${c[1]}"/>` +
+         `<polygon points="${P([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]])}" fill="${c[2]}"/>` +
+         `<polygon points="${P([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]])}" fill="${c[0]}"/>`;
+}
+const WALL = ['#FFFFFF', '#EFE9E4', '#E0D8D1'];
 let cutDone = false;
 function drawCut(){
   if (cutDone) return; cutDone = true;
-  const H = 2.2, g = [];
-  const quad = (x0, x1, y0, y1, z, fill, op, cls) => `<polygon class="${cls || ''}" points="${pts([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]])}" fill="${fill}" fill-opacity="${op}"/>`;
-  const wallX = (x0, x1, y, h, fill, op) => `<polygon points="${pts([[x0, y, 0], [x1, y, 0], [x1, y, h], [x0, y, h]])}" fill="${fill}" fill-opacity="${op}"/>`;
-  const wallY = (x, y0, y1, h, fill, op) => `<polygon points="${pts([[x, y0, 0], [x, y1, 0], [x, y1, h], [x, y0, h]])}" fill="${fill}" fill-opacity="${op}"/>`;
-  // site slab and yard
-  g.push(`<polygon points="${pts([[0, 14, 0], [20, 14, 0], [20, 14, -.6], [0, 14, -.6]])}" fill="#fff" fill-opacity=".22"/>`);
-  g.push(`<polygon points="${pts([[20, 0, 0], [20, 14, 0], [20, 14, -.6], [20, 0, -.6]])}" fill="#fff" fill-opacity=".14"/>`);
-  g.push(quad(0, 20, 0, 14, 0, '#fff', .28));
-  g.push(quad(4, 16, 7, 12, .02, '#fff', .18));                     // playground
-  g.push(`<polygon points="${pts([[3.9, 5, .03], [5.1, 5, .03], [5.1, 13, .03], [3.9, 13, .03]])}" fill="#fff" fill-opacity=".35"/>`);   // path gate → door
-  // building: back and left walls full height (cut open), partitions half height, front wall low
-  g.push(wallX(2, 18, 1, H, '#fff', .55)); g.push(wallY(2, 1, 5, H, '#fff', .4));
-  ZK.slice(0, 6).forEach(k => { const Z = ZONES[k];
-    g.push(`<g class="z" data-z="${k}">${quad(Z.x[0] + .08, Z.x[1] - .08, Z.y[0] + .08, Z.y[1] - .08, .04, '#FFE3E8', .92, 'fl')}</g>`); });
-  [5, 8, 10, 11.6, 15.6].forEach(x => g.push(wallY(x, 1, 5, H * .45, '#fff', .5)));
-  g.push(wallY(18, 1, 5, H * .3, '#fff', .45));
-  g.push(wallX(2, 3.7, 5, .55, '#fff', .7)); g.push(wallX(5.3, 18, 5, .55, '#fff', .7));        // front wall, door at the lobby
-  // gate
-  const E = ZONES.entrance;
-  g.push(`<g class="z" data-z="entrance">${quad(E.x[0], E.x[1], E.y[0], E.y[1], .05, '#FFE3E8', .92, 'fl')}</g>`);
-  [[3, 13.3], [6, 13.3]].forEach(([x, y]) => g.push(`<polygon points="${pts([[x - .2, y, 0], [x + .2, y, 0], [x + .2, y, 1.6], [x - .2, y, 1.6]])}" fill="#fff" fill-opacity=".85"/>`));
-  // markers and labels
-  ZK.forEach((k, i) => { const Z = ZONES[k], cx = (Z.x[0] + Z.x[1]) / 2, cy = (Z.y[0] + Z.y[1]) / 2, [px, py] = iso(cx, cy, .05);
-    const short = { reg: 'Reg.', med: 'Medical', toilet: 'WC', water: 'Water', rest: 'Rest', family: 'Family', entrance: 'Entrance' }[k];
-    g.push(`<g class="z" data-z="${k}"><circle class="mk" cx="${px.toFixed(1)}" cy="${(py - 4).toFixed(1)}" r="4.2"/><text x="${px.toFixed(1)}" y="${(py + 8).toFixed(1)}" text-anchor="middle">${short}</text>
-      <polygon points="${pts([[Z.x[0], Z.y[0], 0], [Z.x[1], Z.y[0], 0], [Z.x[1], Z.y[1], 0], [Z.x[0], Z.y[1], 0]])}" fill="transparent"/></g>`); });
+  const g = [], Hh = 2.3;
+  // ground
+  g.push(box(0, 20, 0, 14, -.7, 0, ['#CFE6B0', '#AFCB8E', '#9EBC7E']));
+  g.push(`<polygon points="${P([[0, 6, 0], [20, 6, 0], [20, 14, 0], [0, 14, 0]])}" fill="#EEE8DE"/>`);
+  g.push(`<polygon points="${P([[9, 7.4, 0], [18.4, 7.4, 0], [18.4, 12.8, 0], [9, 12.8, 0]])}" fill="#E7C7A2"/>`);
+  g.push(`<polygon points="${P([[9.5, 7.9, 0], [17.9, 7.9, 0], [17.9, 12.3, 0], [9.5, 12.3, 0]])}" fill="none" stroke="#fff" stroke-width="1"/>`);
+  g.push(`<polygon points="${P([[3.6, 5.4, 0], [5.4, 5.4, 0], [5.4, 14, 0], [3.6, 14, 0]])}" fill="#F7F3EC"/>`);
+  // building floor
+  g.push(box(1.5, 18.5, .6, 5.4, 0, .18, ['#FFFFFF', '#E9E2DB', '#DAD1C9']));
+  const R = { reg: [1.5, 5, '#D7E6FF'], med: [5, 8, '#FFDCDC'], toilet: [8, 10, '#D5F0F3'], water: [10, 11.6, '#CFE7FF'], rest: [11.6, 15.8, '#FFF0C7'], family: [15.8, 18.5, '#E8DEFB'] };
+  // back and left walls (full height, the cut-open side faces us)
+  g.push(box(1.5, 18.5, .6, .85, .18, Hh, WALL)); g.push(box(1.5, 1.75, .6, 5.4, .18, Hh, WALL));
+  Object.entries(R).forEach(([k, [x0, x1, c]]) => {
+    let f = `<polygon class="fl" points="${P([[x0 + .1, .9, .19], [x1 - .1, .9, .19], [x1 - .1, 5.25, .19], [x0 + .1, 5.25, .19]])}" fill="${c}"/>`;
+    // a little furniture so each room reads
+    if (k === 'reg') f += box(2.4, 4.4, 2.2, 2.9, .19, .75, ['#C9A67E', '#B08B63', '#9C7854']);
+    if (k === 'med') { f += box(5.6, 6.6, 1.3, 3.4, .19, .55, ['#FFFFFF', '#E7E2DE', '#D9D2CC']);
+      const [mx, my] = iso(7, 4.2, .2); f += `<path d="M${mx - 4} ${my}h8M${mx} ${my - 2.4}v4.8" stroke="#E5484D" stroke-width="2.2" stroke-linecap="round"/>`; }
+    if (k === 'toilet') [2.2, 3.5].forEach(y => f += box(8.1, 9.9, y, y + .12, .19, 1.1, WALL));
+    if (k === 'water') [[10.5, 1.8], [10.9, 3.2], [10.5, 4.4]].forEach(([x, y]) => { const [cx, cy] = iso(x, y, .9); f += `<rect x="${(cx - 3.2).toFixed(1)}" y="${cy.toFixed(1)}" width="6.4" height="7" rx="1.4" fill="#5AA8E8"/><ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="3.2" ry="1.5" fill="#8CC6F3"/>`; });
+    if (k === 'rest') for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const x = 12.1 + i * 1.25, y = 1.3 + j * 2; f += box(x, x + .9, y, y + 1.6, .19, .42, ['#FFFFFF', '#E9E3DD', '#DAD2CB']) + box(x + .1, x + .8, y + .08, y + .4, .42, .52, ['#9DB8E8', '#86A3D6', '#7893C6']); }
+    if (k === 'family') { const [cx, cy] = iso(17.1, 3.1, .2); f += `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="14" ry="7" fill="#C9B6F2"/>`; f += box(16.2, 18.1, 1.1, 1.6, .19, .7, ['#B9A2E8', '#A28AD8', '#937BC9']); }
+    g.push(`<g class="z" data-z="${k}">${f}</g>`);
+  });
+  [5, 8, 10, 11.6, 15.8].forEach(x => g.push(box(x - .1, x + .1, .85, 5.2, .18, Hh * .5, WALL)));
+  g.push(box(18.25, 18.5, .85, 5.4, .18, Hh * .4, WALL));
+  g.push(box(1.75, 3.6, 5.2, 5.4, .18, .6, WALL)); g.push(box(5.4, 18.5, 5.2, 5.4, .18, .6, WALL));     // low front wall, the door at the lobby
+  // gate, trees
+  g.push(`<g class="z" data-z="entrance"><polygon class="fl" points="${P([[3.2, 13, .01], [5.8, 13, .01], [5.8, 14, .01], [3.2, 14, .01]])}" fill="#FFD9C2"/>` +
+    box(2.9, 3.3, 13.1, 13.5, 0, 1.7, WALL) + box(5.7, 6.1, 13.1, 13.5, 0, 1.7, WALL) + box(2.9, 6.1, 13.1, 13.5, 1.5, 1.75, ['#FF7A45', '#E7663A', '#D85C33']) + '</g>');
+  [[.9, 8], [1.2, 11.6], [19.2, 7], [19, 12.8], [7.6, 13.2]].forEach(([x, y]) => { const [cx, cy] = iso(x, y, 0);
+    g.push(`<ellipse cx="${cx.toFixed(1)}" cy="${(cy + 1).toFixed(1)}" rx="7" ry="3" fill="rgba(60,90,40,.2)"/><circle cx="${cx.toFixed(1)}" cy="${(cy - 9).toFixed(1)}" r="8" fill="#7DBB6A"/><circle cx="${(cx - 2.5).toFixed(1)}" cy="${(cy - 11.5).toFixed(1)}" r="4" fill="#97CE84"/>`); });
+  // labels
+  const LBL = { reg: [3.2, 3, 'Registration'], med: [6.5, 3, 'Medical'], toilet: [9, 3, 'Toilets'], water: [10.8, 3, 'Water'], rest: [13.7, 3, 'Rest Area'], family: [17.1, 3, 'Family'], entrance: [4.5, 13.5, 'Entrance'] };
+  const order = ['reg', 'med', 'toilet', 'water', 'rest', 'family', 'entrance'], lift = { reg: 4.6, med: 2.7, toilet: 5.4, water: 3.5, rest: 4.4, family: 2.9, entrance: 2.6 };
+  order.forEach(k => { const [x, y, t] = LBL[k], [px, py] = iso(x, y, lift[k]), [bx, by] = iso(x, y, .3), w = t.length * 5.1 + 12;
+    g.push(`<g class="z tag" data-z="${k}"><line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#fff" stroke-width="1.2"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="2.2" fill="#fff"/>
+      <rect x="${(px - w / 2).toFixed(1)}" y="${(py - 15).toFixed(1)}" width="${w.toFixed(1)}" height="15" rx="7.5"/><text x="${px.toFixed(1)}" y="${(py - 4.6).toFixed(1)}" text-anchor="middle">${t}</text></g>`); });
   const svg = $('#cut'); svg.innerHTML = g.join('');
   svg.querySelectorAll('.z').forEach(el => el.addEventListener('click', () => openZone(el.dataset.z)));
 }
+function sheet(h){ $('#zone .in').innerHTML = `<div class="x" id="zx">×</div>` + h; $('#zone').classList.add('on'); $('#zx').onclick = closeZone; }
+function hi(k){ const c = $('#cut'); c.classList.toggle('sel', !!k); c.querySelectorAll('.z').forEach(el => el.classList.toggle('on', el.dataset.z === k)); }
 function openZone(k){
-  drawCut(); const Z = ZONES[k], cut = $('#cut');
-  cut.classList.add('sel'); cut.querySelectorAll('.z').forEach(el => el.classList.toggle('on', el.dataset.z === k));
-  let h = `<div class="x" id="zx">×</div><h3>${Z.t}</h3><div class="sub">${Z.sub} · planned use</div><p>${Z.p}</p><ul>`;
-  Z.li.forEach(([n, v]) => { h += `<li><span>${n}</span>${v ? `<b>${v}</b>` : '<b class="tbc">to confirm</b>'}</li>`; });
-  h += '</ul>'; if (Z.std){ const [c, t] = Z.std(); h += `<div class="std ${c}">${t}</div>`; }
-  h += `<div class="note">Layout is a sketch. Rooms and amounts to be confirmed with the school and the village committee.</div>`;
-  $('#zone .in').innerHTML = h; $('#zone').classList.add('on'); $('#zx').onclick = closeZone;
+  drawCut(); const Z = ZONES[k]; hi(k);
+  sheet(`<h3>${Z.t}</h3><div class="sub">${Z.sub} · planned use</div><p>${Z.p}</p><ul>` +
+    Z.li.map(([n, v]) => `<li><span>${n}</span>${v ? `<b>${v}</b>` : '<b class="tbc">to confirm</b>'}</li>`).join('') + '</ul>');
 }
-function closeZone(){ $('#zone').classList.remove('on'); const c = $('#cut'); c.classList.remove('sel'); c.querySelectorAll('.z').forEach(el => el.classList.remove('on')); }
-document.querySelectorAll('#p32 [data-zone]').forEach(b => b.onclick = () => openZone(b.dataset.zone));
+function openSup(i){
+  const s = SUP[i]; hi(s.z);
+  sheet(`<h3>${s.k}</h3><div class="sub">${ZONES[s.z].t}</div><ul><li><span>Amount</span><b>${s.n} ${s.u === 'to confirm' ? '' : s.u}</b></li></ul><div class="std">${s.why}</div>`);
+}
+function closeZone(){ $('#zone').classList.remove('on'); hi(null); }
+(() => {   // drag the sheet down to close it
+  let y0 = null; const z = $('#zone');
+  z.addEventListener('pointerdown', e => { y0 = e.clientY; z.style.transition = 'none'; });
+  addEventListener('pointermove', e => { if (y0 === null) return; const d = Math.max(0, (e.clientY - y0) / S); z.style.transform = `translateY(${d}px)`; });
+  addEventListener('pointerup', e => { if (y0 === null) return; const d = (e.clientY - y0) / S; y0 = null; z.style.transition = ''; z.style.transform = ''; if (d > 70) closeZone(); });
+})();
+function push(id){ id === 'p03' || id === 'p31' ? openPage('p03', null, loadP31) : (setTab(1, false), openPage('p02', null)); }
+function back(){ closePage(); }
 
 /* ---------------------------------------------------------- boot */
 addEventListener('resize', layout); layout();

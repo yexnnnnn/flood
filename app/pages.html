@@ -1,0 +1,406 @@
+<!--CSS-->
+/* ================= 02 (Myself / Family / Safe plan) and 03 (shelter) pages ==================================
+   Rebuilt in HTML from the Figma frames 02-1, 02-2, 02-3, 03-1, 03-2 (positions and colours from the SVG exports),
+   so text stays sharp on phones and the pages scroll. No phone frame: on a phone the page fills the screen. */
+#pages{position:absolute;inset:0;z-index:35;pointer-events:none}
+.pg{position:absolute;left:0;top:0;width:402px;height:var(--H,874px);overflow:hidden;visibility:hidden;pointer-events:none;will-change:clip-path,transform}
+.pg.on{visibility:visible;pointer-events:auto}
+.pg .sc{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
+.pg .sc::-webkit-scrollbar{display:none}
+.pg .cv{position:relative;width:402px}
+.pg .a{position:absolute}
+.pg svg.f{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.pg .t{position:absolute;white-space:nowrap;font-family:var(--sans)}
+/* backgrounds: the frames' own gradients */
+#p02{background:radial-gradient(144.7px 358.3px at 72.4px 218.5px,rgba(249,185,231,.59),rgba(249,185,231,0)),
+  linear-gradient(180deg,#F9B9E7 0,#F56BA7 calc(var(--H,874px) * .24),#9F617F calc(var(--H,874px) * .54),#374A31 calc(var(--H,874px) * .82),#DFE5DC var(--H,874px))}
+#p03{background:radial-gradient(293.2px 637.4px at 201px 236.6px,rgba(86,39,44,.46) 0,rgba(105,48,54,.46) 13.2%,rgba(188,85,96,.46) 71.6%),
+  radial-gradient(273.4px 479.3px at 201px 752.8px,rgba(239,236,166,.13),rgba(248,189,120,.065) 58.7%,rgba(247,164,95,0)),
+  radial-gradient(262.8px 526.8px at 201px 367.1px,#FF3F9A 0,rgba(236,5,85,.7) 48%,rgba(231,21,85,0)),
+  linear-gradient(180deg,#E98161 0,#E44538 27%,#F21E4D 51%,#EDA065 73%,#DDE59B 100%)}
+.pgBack{position:absolute;left:330px;top:24px;width:52px;height:52px;border:0;background:none;cursor:pointer;z-index:5;display:grid;place-items:center}
+.pgBack svg{width:22px;height:22px}
+/* glass, as in the frames: backdrop blur + a translucent fill + a white hairline (no container opacity, so the blur survives) */
+.g{position:absolute;-webkit-backdrop-filter:blur(var(--b,10px));backdrop-filter:blur(var(--b,10px));box-shadow:inset 0 0 0 1px rgba(255,255,255,var(--e,.6))}
+/* header: name and the three tabs; the white pill slides between them */
+.nm{position:absolute;left:0;right:0;top:99px;text-align:center;font:500 24.5px/26px 'Roboto Slab',serif;letter-spacing:1.6px;color:#293D32}
+.tabs{position:absolute;left:22px;top:151px;width:358px;height:47px}
+.tabs .pill{position:absolute;left:0;top:0;width:114px;height:47px;border-radius:23.5px;background:rgba(250,253,253,.92);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),inset 0 2px 6px rgba(255,255,255,.7),0 6px 16px -8px rgba(80,30,60,.35);transition:transform .55s cubic-bezier(.34,1.3,.5,1)}
+.tabs button{position:absolute;top:0;width:114px;height:47px;border:0;background:none;cursor:pointer;font:400 14px/47px var(--sans);letter-spacing:.3px;color:#455C66;transition:color .3s}
+.tabs button.on{color:#293D32}
+/* the three tab panes slide sideways; their cards rise in one after another */
+.pane{position:absolute;left:0;top:0;width:402px;transition:transform .55s cubic-bezier(.32,.72,0,1),opacity .4s ease}
+.pane.off{opacity:0;pointer-events:none}
+.rv{opacity:0;transform:translateY(18px) scale(.985)}
+.show .rv{animation:rv .62s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 55ms + 60ms)}
+@keyframes rv{to{opacity:1;transform:none}}
+.press{transition:transform .25s cubic-bezier(.34,1.56,.64,1)} .press:active{transform:scale(.97)}
+/* 02-1 Myself */
+.big{left:13px;width:378px;border-radius:33px;--b:15px;--e:.62;background:linear-gradient(180deg,rgba(247,250,252,.1),rgba(222,232,233,.07));box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 6px 18px rgba(41,59,61,.1)}
+.lb{font:400 13px/1 var(--sans);letter-spacing:.4px;color:#31494E}
+.chip{position:absolute;height:35px;border-radius:17.5px;background:rgba(249,251,252,.69);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);font:600 16px/35px var(--sans);color:#2B2B2B;text-align:center}
+.pace{left:25px;top:373px;width:354px;height:177px;border-radius:30px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(74,99,124,.9) 0,rgba(38,59,83,.97) 10.6%,rgba(40,70,90,.95) 76%,rgba(98,146,158,.86) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -3px 13px rgba(204,250,255,.29),0 6px 15px rgba(20,45,59,.2)}
+.pace .glow{position:absolute;left:-89px;top:2px;width:220px;height:210px;border-radius:50%;opacity:.56;filter:blur(20px);
+  background:radial-gradient(closest-side,#8BD4D9,rgba(70,138,156,.85) 35%,rgba(70,138,156,0))}
+.slow{position:absolute;left:233px;top:123px;width:96px;height:35px;border-radius:17.5px;background:rgba(202,232,236,.37);font:700 15px/35px var(--sans);color:#fff;text-align:center;letter-spacing:.3px}
+.tile{top:560px;width:171px;height:177px;border-radius:30px;overflow:hidden}
+.tile .tt{position:absolute;left:17px;top:17px;font:300 19.5px/23px var(--sans);color:#27434B;white-space:normal}
+.health{left:25px;background:rgba(222,237,239,.73);--e:.64;box-shadow:inset 0 0 0 1px rgba(255,255,255,.64),0 4px 12px rgba(36,60,71,.08)}
+.homeT{left:208px;background:rgba(232,232,231,.7) url(assets/pages/02-1.jpg) -105px -8.7px/352px 195.5px no-repeat;--e:.58}
+.homeT .ar{position:absolute;left:65px;top:77px;width:41px;height:41px;border-radius:50%;background:rgba(143,168,172,.17);border:1px dashed rgba(84,116,123,.5)}
+.homeT .ar::before{content:'';position:absolute;left:14.2px;top:14.2px;width:12.6px;height:12.6px;border-radius:50%;background:rgba(255,255,255,.7)}
+.homeT .ar::after{content:'';position:absolute;left:18.3px;top:18.3px;width:4.4px;height:4.4px;border-radius:50%;background:#4E6C63;box-shadow:0 0 0 .9px #fff}
+.ec{left:25px;top:747px;width:354px;height:86px;border-radius:30px;background:rgba(240,246,248,.56);--b:7.5px;--e:.64;box-shadow:inset 0 0 0 1px rgba(255,255,255,.64),0 4px 11px rgba(36,60,71,.085)}
+.ec .tt{position:absolute;left:21px;top:16px;font:italic 300 19.5px/23px var(--sans);color:#31494E}
+.av{position:absolute;border-radius:50%;display:grid;place-items:center;font:300 23px/1 var(--sans);color:#EEEEEE;letter-spacing:.5px}
+.av.yz{background:radial-gradient(circle,#181621 0,#03308D 21.6%,#2B69C5 49.5%,#BCACE4 94.2%);opacity:.9}
+.av.iw{background:radial-gradient(circle,#131F1B,#497566);opacity:.9}
+.plus{position:absolute;border-radius:50%;background:rgba(252,254,255,.92);box-shadow:0 0 6px 2px rgba(252,254,255,.5)}
+.plus::before,.plus::after{content:'';position:absolute;left:50%;top:50%;background:#414141}
+.plus::before{width:22px;height:2px;margin:-1px 0 0 -11px}.plus::after{width:2px;height:22px;margin:-11px 0 0 -1px}
+/* 02-2 Family */
+.fm{left:24px;width:354px;height:163px;border-radius:32px;--b:10px;--e:.82}
+.fm.a1{background:linear-gradient(180deg,rgba(243,249,251,.49),rgba(217,232,236,.4)),rgba(235,245,249,.7)}
+.fm.a2{background:linear-gradient(180deg,rgba(250,246,249,.49),rgba(238,224,233,.4)),rgba(248,238,246,.7)}
+.fm .role{position:absolute;left:105px;top:36px;font:400 16px/20px var(--sans)}
+.fm hr{position:absolute;left:22px;top:95px;width:310px;margin:0;border:0;height:1px;background:rgba(83,108,116,.2)}
+.fm .k{position:absolute;top:109px;font:400 11px/1 var(--sans);color:#4F5D63}
+.fm .v{position:absolute;top:128px;font:500 20px/1 var(--sans);color:#141417}
+.add{left:24px;top:615px;width:227px;height:58px;border-radius:29px;background:rgba(250,252,253,.94);box-shadow:inset 0 0 0 1px rgba(255,255,255,.76),0 4px 12px rgba(36,60,71,.08);
+  font:600 16px/58px var(--sans);color:#141417;padding-left:60px;box-sizing:border-box}
+.add .plus{left:11px;top:13px;width:32px;height:32px;background:rgba(228,238,240,.8);box-shadow:none}
+.add .plus::before{width:11px;height:1px;margin:-.5px 0 0 -5.5px}.add .plus::after{width:1px;height:11px;margin:-5.5px 0 0 -.5px}
+/* 02-3 Safe plan */
+.rc{left:25px;top:262px;width:354px;height:325px;border-radius:31px;background:rgba(251,252,251,.89);overflow:hidden;box-shadow:0 6px 18px rgba(41,59,61,.12)}
+.rc .ph{position:absolute;left:0;top:0;width:354px;height:168px;background:url(assets/pages/02-3.jpg) -1149px -145px/2199px 713px no-repeat}
+.rec{position:absolute;left:14px;top:13px;height:26px;padding:0 11px 0 8px;border-radius:13px;background:#F6FAF1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.68);
+  display:flex;align-items:center;gap:5px;font:600 11.5px/1 var(--sans);color:#2B2B2B}
+.rc .mn{position:absolute;top:184px;font:400 31px/1 'Roboto Slab',serif;color:#18363F}
+.rc .ml{position:absolute;top:220px;font:400 12.5px/1 var(--sans);color:#42575E}
+.rc .dv{position:absolute;left:176.5px;top:188px;width:1px;height:34px;background:rgba(39,72,82,.17)}
+.rc .hl{position:absolute;left:16px;top:241px;width:322px;height:1px;background:rgba(39,72,82,.17)}
+.rc .fx{position:absolute;left:17px;top:253px;font:600 12.5px/17px var(--sans);color:#18363F}
+.rc .fx2{position:absolute;left:17px;top:293px;font:400 12px/1 var(--sans);color:#42575E}
+.go{position:absolute;left:280px;top:251px;width:58px;height:58px;border-radius:50%;background:#FB7C4E;box-shadow:0 0 0 6px rgba(251,124,78,.16),0 8px 20px -6px rgba(251,124,78,.8);border:0;cursor:pointer}
+.caut{left:25px;top:597px;width:354px;height:111px;border-radius:22px;background:rgba(240,246,248,.34);--b:12px;--e:.64;color:#fff}
+.caut .h{position:absolute;left:19px;top:21px;font:600 10px/1 var(--sans);letter-spacing:1.6px;opacity:.92}
+.caut .b{position:absolute;left:19px;top:39px;font:600 14px/1.2 var(--sans)}
+.caut .c{position:absolute;left:19px;top:60px;width:315px;white-space:normal;font:400 12.5px/17px var(--sans);opacity:.88}
+.fy{left:25px;top:718px;width:354px;height:200px;border-radius:24px;background:rgba(239,248,247,.95);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.fy .h{position:absolute;left:21px;top:22px;font:400 20px/1 'Roboto Slab',serif;color:#141417}
+.fy .it{position:absolute;left:21px;display:flex;align-items:center;gap:13px;font:400 13.5px/1 var(--sans);color:#141417}
+.fy .ck{width:20px;height:20px;border-radius:50%;background:#DDF59A;display:grid;place-items:center}
+.fy .ck.w{background:rgba(255,122,69,.9)}
+/* 03 shelter: shared header, two states (overview with the route map, detail with the school and supplies) */
+.st{position:absolute;left:31px;top:120px;color:#FFF9ED}
+.st .n{font:300 29.5px/34px var(--sans)} .st .d{font:500 38px/44px var(--sans);letter-spacing:-.3px}
+.sx{position:absolute;left:32px;width:340px;font:300 13.5px/17px var(--sans);color:#FFF1DC;white-space:normal}
+.mapc{left:25px;top:252px;width:352px;height:472px;border-radius:30px;overflow:hidden;background:#E6EDE0;isolation:isolate;transform:translateZ(0);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 14px 34px -14px rgba(90,20,40,.55)}
+.mapc iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity 1s ease}
+.mapc iframe.on{opacity:1}
+.mapc .ld{position:absolute;inset:0;display:grid;place-items:center;font:400 12px/1 var(--sans);color:#6b7d73}
+.mapc .ov{position:absolute;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.mapc .cp{height:28px;padding:0 11px;border-radius:14px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  display:flex;align-items:center;gap:6px;font:500 12px/1 var(--sans);color:#293D32;box-shadow:0 2px 8px rgba(30,50,40,.12)}
+.mapc .cp i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.ob{left:25px;width:354px;height:90px;border-radius:45px;border:0;cursor:pointer;--b:6px;--e:.4;
+  background:linear-gradient(180deg,rgba(255,218,186,.28),rgba(255,180,144,.19) 55%,rgba(253,239,187,.37));box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 4px 12px rgba(120,20,40,.12)}
+.ob .l{position:absolute;left:35px;top:0;font:600 19.5px/90px var(--sans);color:#FFF9ED}
+.vd{display:flex;align-items:center;justify-content:space-between;padding:0 44px;font:600 20.5px/90px var(--sans);color:#FFF9ED;box-sizing:border-box}
+.vd span{font:300 19px/1 var(--sans);color:#FFFDE9}
+.nb{position:absolute;left:274px;width:105px;height:90px;border-radius:45px;--b:6px;--e:.4;background:rgba(255,243,184,.16);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#FFFDEF}
+.nb b{font:300 21px/1 ui-monospace,Menlo,'Roboto Mono',monospace} .nb span{font:400 11px/1 var(--sans);opacity:.85}
+.s03 .ov1,.s03 .ov2{transition:opacity .45s ease,transform .6s cubic-bezier(.32,.72,0,1)}
+.s03.det .ov1{opacity:0;transform:translateY(-24px) scale(.97);pointer-events:none}
+.s03:not(.det) .ov2{opacity:0;pointer-events:none}
+.s03:not(.det) .ov2 .rv{animation:none}
+.s03.det .ov2 .rv{animation:rv .62s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 55ms + 120ms)}
+/* the school, cut open */
+.cutc{left:25px;top:212px;width:352px;height:286px;border-radius:30px;background:rgba(255,249,245,.9);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 14px 34px -14px rgba(90,20,40,.5)}
+.cutc .cap{position:absolute;left:18px;top:16px;font:500 13px/1 var(--sans);color:#5a2a36}
+.cutc .cap2{position:absolute;left:18px;bottom:14px;font:400 10.5px/1 var(--sans);color:#9a6a72}
+#cut{position:absolute;left:0;top:26px;width:352px;height:240px}
+#cut .z{cursor:pointer} #cut .z .fl{transition:filter .25s ease}
+#cut.sel .z:not(.on) .fl{filter:saturate(.25) brightness(1.04)}
+#cut .tag rect{fill:#fff;filter:drop-shadow(0 1px 2px rgba(80,30,40,.25))}
+#cut .tag text{font:600 8.8px/1 var(--sans);fill:#4a2630}
+#cut .z.on .tag rect{fill:#FF7A45} #cut .z.on .tag text{fill:#fff}
+/* bottom sheet for a room or a supply */
+#zone{position:absolute;left:12px;right:12px;bottom:12px;z-index:6;border-radius:30px;background:rgba(255,247,243,.9);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 -10px 40px -10px rgba(90,20,40,.45);transform:translateY(calc(100% + 30px));transition:transform .55s cubic-bezier(.32,.72,0,1);
+  color:#3a2228;font-family:var(--sans);touch-action:none}
+#zone.on{transform:none}
+#zone .gr{width:36px;height:5px;margin:8px auto 0;border-radius:3px;background:rgba(90,42,54,.18)}
+#zone .in{padding:10px 22px 22px}
+#zone h3{margin:0;font:500 21px/1.2 var(--sans)} #zone .sub{margin-top:4px;font-size:12.5px;color:#9a5a66}
+#zone p{margin:10px 0 0;font-size:14.5px;line-height:1.55}
+#zone ul{margin:12px 0 0;padding:0;list-style:none}
+#zone li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid rgba(90,42,54,.1);font-size:14.5px}
+#zone li b{font-weight:600;white-space:nowrap} #zone li b.tbc{font-weight:400;color:#9a5a66}
+#zone .std{margin-top:12px;padding:11px 13px;border-radius:16px;background:rgba(200,69,92,.08);font-size:13px;line-height:1.5}
+#zone .x{position:absolute;right:16px;top:14px;width:32px;height:32px;display:grid;place-items:center;font-size:18px;color:#9a5a66;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.rv,.show .rv,.s03.det .ov2 .rv{animation:none;opacity:1;transform:none}}
+<!--HTML-->
+  <div id="pages">
+    <section class="pg" id="p02">
+      <div class="sc" id="p02sc"><div class="cv" style="height:960px">
+        <div class="nm">JESSICA WANG</div>
+        <div class="tabs"><i class="pill"></i>
+          <button data-t="0" style="left:0">FAMILY</button><button data-t="1" style="left:122px">MYSELF</button><button data-t="2" style="left:244px">SAFE PLAN</button></div>
+        <!-- 02-2 Family -->
+        <div class="pane" data-p="0">
+          <div class="g fm a1 rv press" style="top:250px;--i:0"><div class="av yz" style="left:20px;top:17px;width:66px;height:66px">YZ</div>
+            <div class="t role" style="color:#2B5365">Emergency contact</div><hr>
+            <div class="t k" style="left:25px">Age</div><div class="t k" style="left:112px">Mobility</div>
+            <div class="t v" style="left:24px">33</div><div class="t v" style="left:112px">Good</div></div>
+          <div class="g fm a2 rv press" style="top:428px;--i:1"><div class="av iw" style="left:20px;top:17px;width:66px;height:66px">IW</div>
+            <div class="t role" style="color:#41576D">Requires accompaniment</div><hr>
+            <div class="t k" style="left:25px">Age</div><div class="t k" style="left:112px">Mobility</div>
+            <div class="t v" style="left:24px">64</div><div class="t v" style="left:112px">Really Slow</div></div>
+          <div class="a add rv press" style="--i:2"><i class="plus"></i>Add family member</div>
+        </div>
+        <!-- 02-1 Myself -->
+        <div class="pane" data-p="1">
+          <div class="g big" style="top:249px;height:597px"></div>
+          <div class="t lb rv" style="left:43px;top:288px;--i:0">AGE</div><div class="chip rv" style="left:83px;top:275px;width:54px;--i:0">64</div>
+          <div class="t lb rv" style="left:152px;top:288px;--i:0">MOBILITY</div><div class="chip rv" style="left:230px;top:275px;width:143px;--i:1">Walking Stick</div>
+          <div class="chip rv" style="left:131px;top:320px;width:242px;--i:2">Requires&nbsp; Accompaniment</div>
+          <div class="a pace rv press" style="--i:3"><i class="glow"></i><div class="t" style="left:23px;top:20px;font:300 19.5px/1 var(--sans);color:#F2FCFE">Pace</div>
+            <svg class="f" width="354" height="177" viewBox="25 373 354 177"><path d="{{F.pace}}" fill="#EEEEEE"/><path d="{{F.ms}}" fill="#EEEEEE"/></svg>
+            <div class="slow">SLOW</div></div>
+          <div class="g a tile health rv press" style="--i:4"><div class="tt">Health<br>Condition</div>
+            <svg class="f" width="171" height="177" viewBox="25 560 171 177"><path d="{{F.curve}}" stroke="#68B4B9" stroke-opacity=".54" stroke-width="2" fill="none" style="filter:blur(2px)"/>
+              <path d="{{F.curve}}" stroke="#367882" stroke-opacity=".96" stroke-width="2" fill="none"/><circle cx="155" cy="662" r="5" fill="#E5FAFA"/></svg></div>
+          <div class="g a tile homeT rv press" style="--i:5"><div class="tt">Home</div><i class="ar"></i></div>
+          <div class="g a ec rv press" style="--i:6"><div class="tt">Emergency<br>Contact</div>
+            <div class="av yz" style="left:196px;top:10px;width:66px;height:66px">YZ</div><i class="plus" style="left:270px;top:10px;width:66px;height:66px"></i></div>
+        </div>
+        <!-- 02-3 Safe plan -->
+        <div class="pane" data-p="2">
+          <div class="g big" style="top:250px;height:690px"></div>
+          <div class="a rc rv press" style="--i:0" data-open="p03"><div class="ph"></div>
+            <div class="rec"><svg width="14" height="8" viewBox="50.5 286 13 6"><path d="{{F.mount}}" stroke="#18363F" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>Recommend</div>
+            <div class="t mn" style="left:16px">65 min</div><div class="t ml" style="left:17px">Estimated walk</div><i class="dv"></i>
+            <div class="t mn" style="left:194px">76 min</div><div class="t ml" style="left:193px">Rain or night</div><i class="hl"></i>
+            <div class="t fx">1.7km route&nbsp; ·&nbsp; 40m climb&nbsp; ·&nbsp; 0 steps<br>No river crossing</div>
+            <div class="t fx2">same height as home · 830m from the river</div>
+            <button class="go" aria-label="Open shelter"><svg width="58" height="58" viewBox="305 513 58 58"><path d="{{F.arrow}}" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button></div>
+          <div class="g caut rv" style="--i:1"><div class="t h">ROUTE CAUTION</div><div class="t b">Low point near the village center</div>
+            <div class="t c">Do not enter floodwater. Confirm the route is passable before leaving.</div></div>
+          <div class="a fy rv" style="--i:2"><div class="t h">For you</div>
+            <div class="t it" style="top:56px"><i class="ck"><svg width="10" height="8" viewBox="52 780.6 9 7"><path d="{{F.check}}" fill="#0B2E9E"/></svg></i>No stairs on the route</div>
+            <div class="t it" style="top:87px"><i class="ck"><svg width="10" height="8" viewBox="52 780.6 9 7"><path d="{{F.check}}" fill="#0B2E9E"/></svg></i>Gentle climb: 40m in total</div>
+            <div class="t it" style="top:118px"><i class="ck"><svg width="10" height="8" viewBox="52 780.6 9 7"><path d="{{F.check}}" fill="#0B2E9E"/></svg></i>Doesn't cross the river</div>
+            <div class="t it" style="top:149px"><i class="ck w"><svg width="3" height="10" viewBox="54.9 872.4 2 8.6"><path d="{{F.excl}}" fill="#fff"/></svg></i>Needs a companion: YZ, 30min away</div></div>
+        </div>
+      </div></div>
+      <button class="pgBack" aria-label="Back"><svg viewBox="349 37 21 22"><path d="{{F.back}}" stroke="#F5EEE8" stroke-width="1.98" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+    </section>
+
+    <section class="pg" id="p03">
+      <div class="sc" id="p03sc"><div class="cv s03" id="s03" style="height:874px">
+        <div class="st"><div class="n">Jixian Primary School</div><div class="d">1.6km</div></div>
+        <div class="ov1">
+          <div class="sx" style="top:208px">Your recommended shelter, about 65 min on foot from home.</div>
+          <div class="a mapc rv" style="--i:0"><div class="ld">Loading the 3D map…</div><iframe id="p31map" title="Route to Jixian Primary School"></iframe>
+            <div class="ov" style="top:12px"><span class="cp">65 min · 1.7 km</span><span class="cp">40 m climb</span></div>
+            <div class="ov" style="bottom:12px"><span class="cp"><i style="background:#2F6BFF"></i>Home</span><span class="cp"><i style="background:#FF7A45"></i>School</span><span class="cp">Drag to turn</span></div></div>
+          <button class="g a ob vd rv" id="vdBtn" style="top:745px;--i:1"><span>‹</span>View detail<span>›</span></button>
+        </div>
+        <div class="ov2">
+          <div class="a cutc rv" style="--i:0"><div class="cap">Tap a room</div><svg id="cut" viewBox="0 0 352 240"></svg><div class="cap2">Sketch of the layout, to be checked on site</div></div>
+          <div id="rows"></div>
+        </div>
+      </div></div>
+      <button class="pgBack" aria-label="Back"><svg viewBox="349 37 21 22"><path d="{{F.back}}" stroke="#F5EEE8" stroke-width="1.98" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+      <div id="zone"><div class="gr"></div><div class="in"></div></div>
+    </section>
+  </div>
+<!--JS-->
+/* ---------------------------------------------------------- 02 / 03 pages: open from where you tapped, slide between tabs, swipe back */
+const EASE = 'cubic-bezier(.32,.72,0,1)';
+const PG = { stack: [] };   // [{id, from: rect in stage px}]
+function rectOf(el){ const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: (r.left - s.left) / S, y: (r.top - s.top) / S, w: r.width / S, h: r.height / S }; }
+function clipFor(r, rad){ return `inset(${r.y.toFixed(1)}px ${(402 - r.x - r.w).toFixed(1)}px ${(H - r.y - r.h).toFixed(1)}px ${r.x.toFixed(1)}px round ${rad}px)`; }
+function openPage(id, fromEl, after){
+  const pg = $('#' + id), from = fromEl ? rectOf(fromEl) : { x: 380, y: H / 2 - 40, w: 22, h: 80 };
+  const under = PG.stack.length ? $('#' + PG.stack[PG.stack.length - 1].id) : null;
+  PG.stack.push({ id, from }); pg.classList.add('on'); pg.style.zIndex = 10 + PG.stack.length;
+  pg.animate([{ clipPath: clipFor(from, 24) }, { clipPath: clipFor({ x: 0, y: 0, w: 402, h: H }, 0) }], { duration: 620, easing: EASE });
+  pg.querySelector('.cv').animate([{ transform: `translate(${(from.x + from.w / 2 - 201) * .35}px, ${(from.y + from.h / 2 - H / 2) * .35}px) scale(.9)`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 620, easing: EASE });
+  if (under) under.animate([{ transform: 'none' }, { transform: 'scale(.94)' }], { duration: 620, easing: EASE, fill: 'forwards' });
+  else ['#mapWrap', '#overlay'].forEach(q => $(q).animate([{ transform: 'none' }, { transform: 'scale(.94)' }], { duration: 620, easing: EASE, fill: 'forwards' }));
+  after && after();
+}
+function closePage(){
+  const top = PG.stack.pop(); if (!top) return; const pg = $('#' + top.id);
+  const under = PG.stack.length ? $('#' + PG.stack[PG.stack.length - 1].id) : null;
+  const a = pg.animate([{ clipPath: clipFor({ x: 0, y: 0, w: 402, h: H }, 0), transform: pg.style.transform || 'none' }, { clipPath: clipFor(top.from, 24), transform: 'none' }], { duration: 520, easing: EASE, fill: 'forwards' });
+  pg.style.transform = '';
+  pg.querySelector('.cv').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease', fill: 'forwards' }).onfinish = e => e.target.cancel();
+  a.onfinish = () => { pg.classList.remove('on'); a.cancel(); if (top.id === 'p03'){ $('#s03').classList.remove('det'); closeZone(); } };
+  const rev = el => el.getAnimations().forEach(x => { x.reverse(); x.onfinish = () => x.cancel(); });
+  if (under) rev(under); else ['#mapWrap', '#overlay'].forEach(q => rev($(q)));
+}
+document.querySelectorAll('.pgBack').forEach(b => b.onclick = closePage);
+
+/* tabs: the pill slides, the panes slide in the direction you moved, their cards rise in one by one */
+let TAB = 1;
+function setTab(i, anim){
+  const prev = TAB; TAB = i;
+  $('#p02 .pill').style.transform = `translateX(${i * 122}px)`;
+  document.querySelectorAll('#p02 .tabs button').forEach(b => b.classList.toggle('on', +b.dataset.t === i));
+  document.querySelectorAll('#p02 .pane').forEach(p => {
+    const k = +p.dataset.p; p.classList.toggle('off', k !== i); p.classList.remove('show');
+    p.style.transform = k === i ? 'none' : `translateX(${(k < i ? -1 : 1) * 60}px)`;
+    if (k === i){ if (anim){ p.style.transition = 'none'; p.style.transform = `translateX(${(i > prev ? 1 : -1) * 60}px)`; p.offsetWidth; p.style.transition = ''; p.style.transform = 'none'; }
+      requestAnimationFrame(() => p.classList.add('show')); }
+  });
+  $('#p02 .cv').style.height = [720, 900, 960][i] + 'px';
+  if (anim) $('#p02sc').scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('#p02 .tabs button').forEach(b => b.onclick = () => +b.dataset.t !== TAB && setTab(+b.dataset.t, true));
+$('#famBtn').addEventListener('click', () => { if (body.classList.contains('focus')) return; setTab(1, false); openPage('p02', $('#famBtn')); });
+$('#tentBtn').addEventListener('click', () => { if (body.classList.contains('focus')) return; openPage('p03', $('#tentBtn'), loadP31); });
+document.querySelectorAll('#p02 [data-open="p03"]').forEach(el => el.onclick = () => openPage('p03', el, loadP31));
+
+/* gestures on the pages: swipe sideways between tabs; drag from the left edge to go back */
+(() => {
+  let g = null;
+  $('#pages').addEventListener('pointerdown', e => {
+    const top = PG.stack[PG.stack.length - 1]; if (!top || e.target.closest('#zone')) return;
+    const sr = stage.getBoundingClientRect(), x = (e.clientX - sr.left) / S;
+    g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, edge: x < 26, pg: $('#' + top.id), dir: null };
+  });
+  addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return;
+    const dx = (e.clientX - g.x0) / S, dy = (e.clientY - g.y0) / S;
+    if (!g.dir && Math.hypot(dx, dy) > 8) g.dir = Math.abs(dx) > Math.abs(dy) * 1.3 ? 'x' : 'y';
+    if (g.dir === 'x' && g.edge && dx > 0){ g.pg.style.transition = 'none'; g.pg.style.transform = `translateX(${dx}px)`; }
+  });
+  addEventListener('pointerup', e => {
+    if (!g || e.pointerId !== g.id) return; const dx = (e.clientX - g.x0) / S, gg = g; g = null;
+    if (gg.dir !== 'x') return;
+    if (gg.edge){ if (dx > 110) closePage(); else { gg.pg.style.transition = 'transform .4s ' + EASE; gg.pg.style.transform = ''; } return; }
+    if (gg.pg.id === 'p02' && Math.abs(dx) > 50){ const n = Math.max(0, Math.min(2, TAB + (dx < 0 ? 1 : -1))); if (n !== TAB) setTab(n, true); }
+  });
+})();
+
+/* 03: the route map loads the first time the page opens; View detail swaps the map for the school and its supplies */
+function loadP31(){
+  $('#s03').classList.add('show');
+  const f = $('#p31map'); if (f.src) return;
+  f.onload = () => setTimeout(() => f.classList.add('on'), 1800);
+  f.src = 'map3d.html?focus=school&bg=E6EDE0&spin=0';
+  $('#s03').classList.add('show');
+}
+$('#vdBtn').onclick = () => { drawCut(); $('#s03').classList.add('det'); $('#s03').style.height = (520 + SUP.length * 104 + 30) + 'px'; $('#p03sc').scrollTo({ top: 0 }); };
+document.querySelector('#p03 .pgBack').onclick = () => { const s = $('#s03'); if (s.classList.contains('det')){ closeZone(); s.classList.remove('det'); s.style.height = '874px'; $('#p03sc').scrollTo({ top: 0, behavior: 'smooth' }); } else closePage(); };
+
+/* supplies. Quantities are sized for the 120 sleeping places: Sphere Handbook 2018 minimums, 3 days of stock.
+   Where a number is not set by a standard it says so. */
+const SPH = 'Sphere Handbook 2018';
+const SUP = [
+  { k: 'Restrooms', n: '6', u: 'toilets', z: 'toilet', why: `${SPH}: at most 20 people per toilet. 120 people need 6.` },
+  { k: 'Drinking Water', n: '60', u: 'barrels', z: 'water', why: 'Drinking water for 3 days: 120 people × 3 L × 3 days = 1,080 L, which is 57 barrels of 18.9 L. Rounded up to 60.' },
+  { k: 'Sleeping', n: '120', u: 'places', z: 'rest', why: `${SPH}: at least 3.5 m² of covered space per person, so 120 places need about 420 m², roughly six classrooms.` },
+  { k: 'Blankets', n: '120', u: 'one each', z: 'rest', why: 'One blanket for every sleeping place.' },
+  { k: 'Sleeping Mats', n: '120', u: 'one each', z: 'rest', why: 'One mat for every sleeping place, so nobody sleeps on the bare floor.' },
+  { k: 'Meals', n: '1,080', u: '3 days', z: 'reg', why: '3 meals a day for 3 days for 120 people. Handed out at registration.' },
+  { k: 'First-aid Kits', n: '—', u: 'to confirm', z: 'med', why: 'Kept at the medical point. No standard number; ask the village doctor.' },
+];
+function rowsHTML(){
+  return SUP.map((s, i) => `<button class="g a ob rv" style="top:${520 + i * 104}px;width:234px;--i:${i + 1}" data-sup="${i}"><span class="l">${s.k}</span></button>
+    <div class="g nb rv" style="top:${520 + i * 104}px;--i:${i + 1}"><b>${s.n}</b><span>${s.u}</span></div>`).join('');
+}
+$('#rows').innerHTML = rowsHTML();
+document.querySelectorAll('#rows [data-sup]').forEach(b => b.onclick = () => openSup(+b.dataset.sup));
+
+/* the school, cut open. A sketch: there is no survey or floor plan of 集贤小学 yet, so every room is a planned use. */
+const ZONES = {
+  entrance: { t: 'Entrance', sub: 'Main gate', p: 'Where you come in. Follow the route from home; someone at the gate points you to registration.', li: [['Signs to registration', null], ['Torches for night arrivals', null]] },
+  reg: { t: 'Registration', sub: 'First room inside', p: 'Give your name, your household and anyone still missing. Meals are handed out here.', li: [['Meals', '1,080']] },
+  med: { t: 'Medical Point', sub: 'Next to registration', p: 'First aid and medicines. Tell staff about long-term conditions such as high blood pressure or diabetes.', li: [['First-aid kits', null], ['Village doctor on call', null]] },
+  toilet: { t: 'Toilets', sub: 'Ground floor', p: 'Kept clean and lit at night.', li: [['Toilets', '6'], ['Accessible toilet', null]] },
+  water: { t: 'Drinking Water', sub: 'By the toilets', p: 'Drinking water for everyone in the shelter.', li: [['Water barrels (18.9 L)', '60']] },
+  rest: { t: 'Rest Area', sub: 'Classrooms', p: 'Classrooms used as sleeping rooms.', li: [['Sleeping places', '120'], ['Blankets', '120'], ['Sleeping mats', '120']] },
+  family: { t: 'Family Area', sub: 'Quietest room', p: 'For families with children, older people and anyone who needs company. A household stays together.', li: [['Chairs with backs', null]] },
+};
+function iso(x, y, z){ const s = 11.2, c = .866; return [176 + (x - y) * c * s - 32, 30 + (x + y) * .5 * s - z * s]; }
+const P = a => a.map(p => iso(...p).map(v => v.toFixed(1)).join(',')).join(' ');
+function box(x0, x1, y0, y1, z0, z1, c){   // top + the two faces that look at us
+  return `<polygon points="${P([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]])}" fill="${c[1]}"/>` +
+         `<polygon points="${P([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]])}" fill="${c[2]}"/>` +
+         `<polygon points="${P([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]])}" fill="${c[0]}"/>`;
+}
+const WALL = ['#FFFFFF', '#EFE9E4', '#E0D8D1'];
+let cutDone = false;
+function drawCut(){
+  if (cutDone) return; cutDone = true;
+  const g = [], Hh = 2.3;
+  // ground
+  g.push(box(0, 20, 0, 14, -.7, 0, ['#CFE6B0', '#AFCB8E', '#9EBC7E']));
+  g.push(`<polygon points="${P([[0, 6, 0], [20, 6, 0], [20, 14, 0], [0, 14, 0]])}" fill="#EEE8DE"/>`);
+  g.push(`<polygon points="${P([[9, 7.4, 0], [18.4, 7.4, 0], [18.4, 12.8, 0], [9, 12.8, 0]])}" fill="#E7C7A2"/>`);
+  g.push(`<polygon points="${P([[9.5, 7.9, 0], [17.9, 7.9, 0], [17.9, 12.3, 0], [9.5, 12.3, 0]])}" fill="none" stroke="#fff" stroke-width="1"/>`);
+  g.push(`<polygon points="${P([[3.6, 5.4, 0], [5.4, 5.4, 0], [5.4, 14, 0], [3.6, 14, 0]])}" fill="#F7F3EC"/>`);
+  // building floor
+  g.push(box(1.5, 18.5, .6, 5.4, 0, .18, ['#FFFFFF', '#E9E2DB', '#DAD1C9']));
+  const R = { reg: [1.5, 5, '#D7E6FF'], med: [5, 8, '#FFDCDC'], toilet: [8, 10, '#D5F0F3'], water: [10, 11.6, '#CFE7FF'], rest: [11.6, 15.8, '#FFF0C7'], family: [15.8, 18.5, '#E8DEFB'] };
+  // back and left walls (full height, the cut-open side faces us)
+  g.push(box(1.5, 18.5, .6, .85, .18, Hh, WALL)); g.push(box(1.5, 1.75, .6, 5.4, .18, Hh, WALL));
+  Object.entries(R).forEach(([k, [x0, x1, c]]) => {
+    let f = `<polygon class="fl" points="${P([[x0 + .1, .9, .19], [x1 - .1, .9, .19], [x1 - .1, 5.25, .19], [x0 + .1, 5.25, .19]])}" fill="${c}"/>`;
+    // a little furniture so each room reads
+    if (k === 'reg') f += box(2.4, 4.4, 2.2, 2.9, .19, .75, ['#C9A67E', '#B08B63', '#9C7854']);
+    if (k === 'med') { f += box(5.6, 6.6, 1.3, 3.4, .19, .55, ['#FFFFFF', '#E7E2DE', '#D9D2CC']);
+      const [mx, my] = iso(7, 4.2, .2); f += `<path d="M${mx - 4} ${my}h8M${mx} ${my - 2.4}v4.8" stroke="#E5484D" stroke-width="2.2" stroke-linecap="round"/>`; }
+    if (k === 'toilet') [2.2, 3.5].forEach(y => f += box(8.1, 9.9, y, y + .12, .19, 1.1, WALL));
+    if (k === 'water') [[10.5, 1.8], [10.9, 3.2], [10.5, 4.4]].forEach(([x, y]) => { const [cx, cy] = iso(x, y, .9); f += `<rect x="${(cx - 3.2).toFixed(1)}" y="${cy.toFixed(1)}" width="6.4" height="7" rx="1.4" fill="#5AA8E8"/><ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="3.2" ry="1.5" fill="#8CC6F3"/>`; });
+    if (k === 'rest') for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const x = 12.1 + i * 1.25, y = 1.3 + j * 2; f += box(x, x + .9, y, y + 1.6, .19, .42, ['#FFFFFF', '#E9E3DD', '#DAD2CB']) + box(x + .1, x + .8, y + .08, y + .4, .42, .52, ['#9DB8E8', '#86A3D6', '#7893C6']); }
+    if (k === 'family') { const [cx, cy] = iso(17.1, 3.1, .2); f += `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="14" ry="7" fill="#C9B6F2"/>`; f += box(16.2, 18.1, 1.1, 1.6, .19, .7, ['#B9A2E8', '#A28AD8', '#937BC9']); }
+    g.push(`<g class="z" data-z="${k}">${f}</g>`);
+  });
+  [5, 8, 10, 11.6, 15.8].forEach(x => g.push(box(x - .1, x + .1, .85, 5.2, .18, Hh * .5, WALL)));
+  g.push(box(18.25, 18.5, .85, 5.4, .18, Hh * .4, WALL));
+  g.push(box(1.75, 3.6, 5.2, 5.4, .18, .6, WALL)); g.push(box(5.4, 18.5, 5.2, 5.4, .18, .6, WALL));     // low front wall, the door at the lobby
+  // gate, trees
+  g.push(`<g class="z" data-z="entrance"><polygon class="fl" points="${P([[3.2, 13, .01], [5.8, 13, .01], [5.8, 14, .01], [3.2, 14, .01]])}" fill="#FFD9C2"/>` +
+    box(2.9, 3.3, 13.1, 13.5, 0, 1.7, WALL) + box(5.7, 6.1, 13.1, 13.5, 0, 1.7, WALL) + box(2.9, 6.1, 13.1, 13.5, 1.5, 1.75, ['#FF7A45', '#E7663A', '#D85C33']) + '</g>');
+  [[.9, 8], [1.2, 11.6], [19.2, 7], [19, 12.8], [7.6, 13.2]].forEach(([x, y]) => { const [cx, cy] = iso(x, y, 0);
+    g.push(`<ellipse cx="${cx.toFixed(1)}" cy="${(cy + 1).toFixed(1)}" rx="7" ry="3" fill="rgba(60,90,40,.2)"/><circle cx="${cx.toFixed(1)}" cy="${(cy - 9).toFixed(1)}" r="8" fill="#7DBB6A"/><circle cx="${(cx - 2.5).toFixed(1)}" cy="${(cy - 11.5).toFixed(1)}" r="4" fill="#97CE84"/>`); });
+  // labels
+  const LBL = { reg: [3.2, 3, 'Registration'], med: [6.5, 3, 'Medical'], toilet: [9, 3, 'Toilets'], water: [10.8, 3, 'Water'], rest: [13.7, 3, 'Rest Area'], family: [17.1, 3, 'Family'], entrance: [4.5, 13.5, 'Entrance'] };
+  const order = ['reg', 'med', 'toilet', 'water', 'rest', 'family', 'entrance'], lift = { reg: 4.6, med: 2.7, toilet: 5.4, water: 3.5, rest: 4.4, family: 2.9, entrance: 2.6 };
+  order.forEach(k => { const [x, y, t] = LBL[k], [px, py] = iso(x, y, lift[k]), [bx, by] = iso(x, y, .3), w = t.length * 5.1 + 12;
+    g.push(`<g class="z tag" data-z="${k}"><line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#fff" stroke-width="1.2"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="2.2" fill="#fff"/>
+      <rect x="${(px - w / 2).toFixed(1)}" y="${(py - 15).toFixed(1)}" width="${w.toFixed(1)}" height="15" rx="7.5"/><text x="${px.toFixed(1)}" y="${(py - 4.6).toFixed(1)}" text-anchor="middle">${t}</text></g>`); });
+  const svg = $('#cut'); svg.innerHTML = g.join('');
+  svg.querySelectorAll('.z').forEach(el => el.addEventListener('click', () => openZone(el.dataset.z)));
+}
+function sheet(h){ $('#zone .in').innerHTML = `<div class="x" id="zx">×</div>` + h; $('#zone').classList.add('on'); $('#zx').onclick = closeZone; }
+function hi(k){ const c = $('#cut'); c.classList.toggle('sel', !!k); c.querySelectorAll('.z').forEach(el => el.classList.toggle('on', el.dataset.z === k)); }
+function openZone(k){
+  drawCut(); const Z = ZONES[k]; hi(k);
+  sheet(`<h3>${Z.t}</h3><div class="sub">${Z.sub} · planned use</div><p>${Z.p}</p><ul>` +
+    Z.li.map(([n, v]) => `<li><span>${n}</span>${v ? `<b>${v}</b>` : '<b class="tbc">to confirm</b>'}</li>`).join('') + '</ul>');
+}
+function openSup(i){
+  const s = SUP[i]; hi(s.z);
+  sheet(`<h3>${s.k}</h3><div class="sub">${ZONES[s.z].t}</div><ul><li><span>Amount</span><b>${s.n} ${s.u === 'to confirm' ? '' : s.u}</b></li></ul><div class="std">${s.why}</div>`);
+}
+function closeZone(){ $('#zone').classList.remove('on'); hi(null); }
+(() => {   // drag the sheet down to close it
+  let y0 = null; const z = $('#zone');
+  z.addEventListener('pointerdown', e => { y0 = e.clientY; z.style.transition = 'none'; });
+  addEventListener('pointermove', e => { if (y0 === null) return; const d = Math.max(0, (e.clientY - y0) / S); z.style.transform = `translateY(${d}px)`; });
+  addEventListener('pointerup', e => { if (y0 === null) return; const d = (e.clientY - y0) / S; y0 = null; z.style.transition = ''; z.style.transform = ''; if (d > 70) closeZone(); });
+})();
+function push(id){ id === 'p03' || id === 'p31' ? openPage('p03', null, loadP31) : (setTab(1, false), openPage('p02', null)); }
+function back(){ closePage(); }

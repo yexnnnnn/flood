@@ -166,7 +166,7 @@ UI = {
    strong='signs stacking up', lvSuffix='', kinds=dict(water='River', ground='Ground', sound='Sound', rain='Rain', sky='Sky', animal='Animals', home='At home'),
    act=['Recorded', 'Watch', 'Get ready', 'Leave the riverbed', 'Evacuate now'], mm='mm', ago='{m} min ago', who='Neighbour'),
 }
-VERSION = 'v10'
+VERSION = 'v11'
 SEEDS = [('06', 'A', 125), ('e2', 'B', 70), ('09', 'C', 35)]   # demo only: sign, household, minutes ago
 
 def build(lang):
@@ -181,6 +181,10 @@ def build(lang):
     data = dict(signs=sg, single=single, rules=rules, lv=lv, act=ui['act'], names=names, kind=KIND, role=ROLE, kinds=KINDS,
                 ui=ui, seeds=SEEDS, version=VERSION)
     t = open(os.path.join(HERE, 'template.html'), encoding='utf-8').read()
+    pg = open(os.path.join(HERE, 'pages.html'), encoding='utf-8').read()
+    css, rest = pg.split('<!--CSS-->')[1].split('<!--HTML-->'); html, js = rest.split('<!--JS-->')
+    t = t.replace('{{PAGES_CSS}}', css).replace('{{PAGES_HTML}}', html).replace('{{PAGES_JS}}', js)
+    for k, v in json.load(open(os.path.join(HERE, 'assets', 'pages', 'frag.json'))).items(): t = t.replace('{{F.' + k + '}}', v)
     for k, v in ui.items():
         if isinstance(v, str): t = t.replace('{{T.' + k + '}}', v)
     t = (t.replace('{{FAMILY}}', ''.join(icons['family'])).replace('{{TENT}}', ''.join(icons['tent']))

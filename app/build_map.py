@@ -97,6 +97,33 @@ function placePins(VP) {
 addEventListener('message', e => { const m = e.data || {}; if (m.type === 'pins') setPins(m.list || []); });
 // test hook""")
 R("  gl.viewport(0, 0, W, Hh); gl.clearColor(0, 0, 0, 0);", "  placePins(VP);\n  gl.viewport(0, 0, W, Hh); gl.clearColor(0, 0, 0, 0);")
+
+# ---- ?focus=school: the shelter page (03-1). Pivot on 集贤小学 instead of the home, and draw the walking route
+# (OSM + DEM route from v2/ui/route_data.json) as a line on the ground, with a marker at each end.
+RD = json.load(open(os.path.join(HERE, '..', 'v2', 'ui', 'route_data.json'), encoding='utf-8'))
+sch = RD['shelters']['school']
+to_xz = lambda p: [round((p[0] - LON0) * KX, 1), round(-(p[1] - LAT0) * KY, 1)]
+SCH = to_xz(sch['pt']); ROUTE = [to_xz(p) for p in sch['path']]
+R("addEventListener('message', e => { const m = e.data || {}; if (m.type === 'pins')", f"""const FOCUS = Q.get('focus') === 'school', SCH = {json.dumps(SCH)}, ROUTE = {json.dumps(ROUTE)};
+if (FOCUS) {{ HOME.tx = (SCH[0] * 2 + {hx}) / 3; HOME.tz = (SCH[1] * 2 + {hz}) / 3; HOME.dist = 1250; HOME.pitch = .92; HOME.yaw = .35; CAM.tx = HOME.tx; CAM.tz = HOME.tz; }}
+const routeSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+routeSvg.setAttribute('style', 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible');
+routeSvg.innerHTML = '<polyline id="rtC" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>' +
+  '<polyline id="rt" fill="none" stroke="#FF7A45" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 7"/>' +
+  '<g id="rtS"><circle r="15" fill="#FF7A45" opacity=".25"/><circle r="9" fill="#FF7A45" stroke="#fff" stroke-width="3"/></g>' +
+  '<g id="rtH"><circle r="6" fill="#2F6BFF" stroke="#fff" stroke-width="2.5"/></g>';
+if (FOCUS) document.body.appendChild(routeSvg);
+function proj(VP, x, z, lift) {{ const y = hAt(x, z) + (lift || 2);
+  const cx = VP[0] * x + VP[4] * y + VP[8] * z + VP[12], cy = VP[1] * x + VP[5] * y + VP[9] * z + VP[13], cw = VP[3] * x + VP[7] * y + VP[11] * z + VP[15];
+  return cw > 0 ? [(cx / cw + 1) / 2 * innerWidth, (1 - cy / cw) / 2 * innerHeight] : null; }}
+function placeRoute(VP) {{ if (!FOCUS) return;
+  const pts = ROUTE.map(p => proj(VP, p[0], p[1])).filter(Boolean).map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  routeSvg.querySelector('#rt').setAttribute('points', pts); routeSvg.querySelector('#rtC').setAttribute('points', pts);
+  const s = proj(VP, SCH[0], SCH[1], 6), h = proj(VP, ROUTE[0][0], ROUTE[0][1], 4);
+  if (s) routeSvg.querySelector('#rtS').setAttribute('transform', `translate(${{s[0].toFixed(1)}} ${{s[1].toFixed(1)}})`);
+  if (h) routeSvg.querySelector('#rtH').setAttribute('transform', `translate(${{h[0].toFixed(1)}} ${{h[1].toFixed(1)}})`); }}
+addEventListener('message', e => {{ const m = e.data || {{}}; if (m.type === 'pins')""")
+R("  placePins(VP);\n", "  placePins(VP); placeRoute(VP);\n")
 out = os.path.join(HERE, 'map3d.html')
 open(out, 'w', encoding='utf-8').write(s)
 print('wrote', out, len(s), 'home xz', hx, hz)

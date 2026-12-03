@@ -115,19 +115,6 @@ body.focus #back{opacity:1;pointer-events:auto;transform:none}
 
 /* ---------- bottom sheet (01) */
 #sheet{left:0;right:0;bottom:-17px;height:274px;border-radius:20px;transition:transform .8s var(--out)}
-/* colour field over the glass (the glass itself is untouched): a soft core that drifts, tinted by the village level */
-#sheet > .mesh{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;opacity:.9;transition:opacity .6s ease;
-  -webkit-mask-image:linear-gradient(transparent,#000 46px);mask-image:linear-gradient(transparent,#000 46px);
-  box-shadow:inset 0 0 30px rgba(255,255,255,.55)}
-#sheet > .mesh::before,#sheet > .mesh::after{content:'';position:absolute;border-radius:50%}
-#sheet > .mesh::before{left:-20%;top:-10%;width:140%;height:160%;background:radial-gradient(closest-side,var(--m2),color-mix(in srgb,var(--m2) 45%,transparent) 55%,transparent 85%);opacity:.85}
-#sheet > .mesh::after{left:20%;top:25%;width:60%;height:100%;background:radial-gradient(closest-side,var(--m1),color-mix(in srgb,var(--m1) 50%,transparent) 50%,transparent 85%);animation:meshDrift 10s ease-in-out infinite alternate}
-@keyframes meshDrift{0%{transform:translate(-30%,-6%) scale(.9)}100%{transform:translate(30%,8%) scale(1.15)}}
-body{--m1:#b7a4ff;--m2:#e39be0}
-body[data-l="1"]{--m1:#2f6bff;--m2:#9a63ff} body[data-l="2"]{--m1:#ffb000;--m2:#ff7a3d}
-body[data-l="3"]{--m1:#ff5a0a;--m2:#d94bd6} body[data-l="4"]{--m1:#ff1450;--m2:#b01f7c}
-body.focus #sheet > .mesh{opacity:0}
-@media (prefers-reduced-motion:reduce){#sheet > .mesh::after{animation:none}}
 body.focus #sheet{transform:translateY(60px)}
 body.focus #sheet > .bd, body.focus #sheet > .sk{opacity:0}
 /* title: words in Roboto Slab Light, the question mark is the exact outline from the Figma frame (different font) */
@@ -417,7 +404,7 @@ body.ready #cover{opacity:0}
   </svg>
   <div id="back"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M17 10H3M9 4L3 10l6 6" stroke="#F5EEE8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 
-  <div class="gl" id="sheet"><i class="bd"></i><i class="sk"></i><i class="mesh"></i></div>
+  <div class="gl" id="sheet"><i class="bd"></i><i class="sk"></i></div>
   <svg id="ask" viewBox="0 0 402 60"><text id="askT" y="50">What do you <tspan id="askV">see</tspan></text><path id="askQ" d="{{QMARK}}" fill="#fff"/></svg>
   <div id="hint"><span>Cloud.</span></div>
 
@@ -869,7 +856,7 @@ function showMatch(text, sig, lv, pot){
 let lastL = -1, lastN = -1;
 function village(){
   const E = evaluate(), V = DATA.lv[E.L];
-  $('#beAlert').style.fill = E.L >= 2 ? V.txt : '#336EFD'; body.dataset.l = E.L;
+  $('#beAlert').style.fill = E.L >= 2 ? V.txt : '#336EFD';
   if (E.L > lastL && lastL >= 1) navigator.vibrate && navigator.vibrate([20, 60, 20]);
   lastL = E.L; lastN = E.n;
   syncPins(); if (AP.open) renderPanel(true);

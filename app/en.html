@@ -222,15 +222,16 @@ body.sending #card > *{opacity:0 !important;transition:opacity .4s ease .15s !im
 /* match card (educate) */
 #match{left:20px;right:20px;top:92px;border-radius:20px;z-index:15;transform:translateY(-14px);pointer-events:none;transition:transform .8s var(--spring)}
 #match > .bd,#match > .sk,#match > .in{opacity:0;transition:opacity .6s ease}
-#match > .in{position:relative;padding:16px 18px 16px}
+#match > .in{position:relative;padding:18px 20px 16px}
 #match.show{transform:none;pointer-events:auto}
 #match.show > .bd,#match.show > .in{opacity:1} #match.show > .sk{opacity:.88}
-#match .row{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink2)}
-#match .chip{height:22px;padding:0 10px;border-radius:11px;line-height:22px;font-weight:600;color:#fff;font-size:11px}
-#match .chip.ghost{background:transparent !important;border:1px dashed;color:inherit;line-height:20px}
-#match .pv{margin-top:10px;font:400 19px/1.45 var(--serif);color:var(--ink)}
-#match .why{margin-top:6px;font-size:12px;line-height:1.6;color:var(--muted)}
-#match .next{margin-top:10px;padding-top:10px;border-top:1px solid rgba(41,61,50,.1);font-size:11.5px;color:var(--ink)}
+#match .row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+#match .chip{flex:none;white-space:nowrap;height:26px;padding:0 12px;border-radius:13px;line-height:26px;font-weight:600;color:#fff;font-size:13px}
+#match .chip.soft{color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent) !important}
+#match .pv{margin-top:12px;font:400 22px/1.4 var(--serif);color:var(--ink)}
+#match .why{margin-top:8px;font-size:14px;line-height:1.6;color:var(--muted)}
+#match .next{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(41,61,50,.1);font-size:14px;line-height:1.45;color:var(--ink)}
+#match .next .vl{flex:none;white-space:nowrap;height:26px;padding:0 11px;border-radius:13px;line-height:26px;color:#fff;font-weight:600;font-size:12.5px;background:var(--c)}
 #match .next em{font-style:normal;font-weight:600}
 #match .x{position:absolute;right:12px;top:10px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;cursor:pointer;color:var(--ink2);font-size:16px}
 #match.center{top:50%;transform:translateY(-50%) scale(.96)}
@@ -247,17 +248,9 @@ body.modal #scrim{opacity:1;pointer-events:auto}
 .pin:active{transform:scale(.9)}
 @keyframes pinBreath{50%{transform:scale(1.35);opacity:.35}}
 .obs.fade .glow,.obs.fade .potential,.obs.fade .core{animation:none;transition:opacity .9s ease,transform .9s var(--out);opacity:0 !important;transform:scale(.3) !important}
-#match .src{margin-top:8px;font-size:9.5px;color:rgba(41,61,50,.45)}
+#match .src{margin-top:8px;font-size:11.5px;line-height:1.5;color:rgba(41,61,50,.5)}
 
 
-/* ---------- BE ALERT badge: how many observations the village has, in the village's level colour */
-#alertBadge{position:absolute;left:371px;top:12px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;z-index:3;pointer-events:none;
-  background:var(--lc,#2f6bff);color:#fff;font:600 11px/20px var(--sans);text-align:center;box-shadow:0 0 0 2px rgba(255,255,255,.85);
-  opacity:0;transform:scale(.4);transition:opacity .35s ease,transform .6s var(--spring),background-color .5s ease}
-#alertBadge.on{opacity:1;transform:none}
-#alertBadge.bump{animation:bump .6s var(--spring)}
-@keyframes bump{40%{transform:scale(1.3)}}
-body.focus #alertBadge{opacity:0}
 #beAlert{transition:fill .6s ease}
 #alertBtn{cursor:pointer}
 
@@ -269,23 +262,27 @@ body.focus #alertBadge{opacity:0}
 #ap > .bd,#ap > .sk,#ap > .in{opacity:0;transition:opacity .45s ease}
 #ap.show{transform:none;pointer-events:auto}
 #ap.show > .bd,#ap.show > .in{opacity:1} #ap.show > .sk{opacity:.88}
-#ap > .in{position:relative;padding:16px 16px 14px;max-height:calc(var(--H,874px) - 140px);overflow:auto;-webkit-overflow-scrolling:touch;color:var(--ink);font-family:var(--sans)}
-#ap{--k-water:rgba(41,61,50,1);--k-ground:rgba(41,61,50,.84);--k-sound:rgba(41,61,50,.7);--k-rain:rgba(41,61,50,.57);
-  --k-sky:rgba(41,61,50,.45);--k-animal:rgba(41,61,50,.34);--k-home:rgba(41,61,50,.24);--k-room:rgba(41,61,50,.07)}
+#ap > .in{position:relative;padding:18px 18px 16px;max-height:calc(var(--H,874px) - 140px);overflow:auto;-webkit-overflow-scrolling:touch;color:var(--ink);font-family:var(--sans)}
+/* kinds get their own clear, natural hues (not the four alert colours) so the bar reads at a glance */
+#ap{--k-water:#B9773F;--k-ground:#8C6A4F;--k-sound:#8E6CFF;--k-rain:#18B6C9;--k-sky:#4C9BFF;--k-animal:#3FBF6E;--k-home:#FF7FA8;--k-room:rgba(41,61,50,.08)}
 .ap-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ap-title{font-size:16px;line-height:20px;font-weight:500;letter-spacing:-.01em}
-.ap-acts{display:flex;gap:6px;align-items:center}
-.ap-act{height:28px;padding:0 12px;border:0;border-radius:999px;background:rgba(41,61,50,.1);color:var(--ink);font:500 13px/28px var(--sans);cursor:pointer;
-  transition:scale .24s cubic-bezier(.22,1,.36,1),background-color .22s ease}
+.ap-title{font:500 19px/24px var(--sans);letter-spacing:-.01em}
+.ap-acts{display:flex;gap:8px;align-items:center}
+.ap-act{height:32px;padding:0 14px;border:0;border-radius:999px;background:rgba(41,61,50,.09);color:var(--ink);font:500 14px/32px var(--sans);cursor:pointer;transition:scale .24s cubic-bezier(.22,1,.36,1)}
 .ap-act:active{scale:.96}
-.ap-x{width:28px;padding:0;font-size:15px;background:rgba(41,61,50,.05);color:var(--ink2)}
-.ap-lv{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--ink2)}
-.ap-chipL{flex:none;white-space:nowrap;height:22px;padding:0 10px;border-radius:11px;color:#fff;font:600 11px/22px var(--sans);background:var(--c);transition:background-color .5s}
-.ap-fig{display:flex;align-items:baseline;gap:6px;margin:10px 0 14px}
-.ap-num{position:relative;font-size:30px;line-height:32px;font-weight:500;font-variant-numeric:proportional-nums}
-.ap-of{font-size:13px;color:rgba(41,61,50,.55)}
-/* the odometer: each digit a wheel one line tall; a digit that changes rises out of a 2px blur, from below when the figure grows */
-.roll{display:flex;line-height:1}
+.ap-x{width:32px;padding:0;font-size:17px;background:transparent;color:var(--ink2)}
+/* hero: the level as a colour field, its advice, and the rolling count */
+.ap-hero{position:relative;margin-top:14px;padding:16px 16px 15px;border-radius:16px;color:#fff;overflow:hidden;
+  background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--c) 70%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 80%,#000) 100%);
+  box-shadow:0 10px 26px -12px var(--c);transition:background .6s ease}
+.ap-hero .lv{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ap-hero .k{font:600 26px/1.1 var(--sans);letter-spacing:-.01em}
+.ap-hero .k small{font-size:15px;font-weight:500;opacity:.9;margin-left:8px}
+.ap-hero .a{margin-top:8px;font-size:14.5px;line-height:1.5;opacity:.95}
+.ap-hero .cnt{text-align:right;flex:none}
+.ap-num{position:relative;font:600 30px/1 var(--sans);font-variant-numeric:proportional-nums}
+.ap-of{display:block;font-size:12px;opacity:.85;margin-top:2px}
+.roll{display:flex;justify-content:flex-end;line-height:1}
 .wh{position:relative;display:inline-block;height:1.15em;overflow:hidden}
 .dg{display:block;line-height:1.15em;animation:dIn .5s cubic-bezier(.34,1.45,.64,1) both}
 .dg.up{--y:.18em}.dg.dn{--y:-.18em}
@@ -293,46 +290,50 @@ body.focus #alertBadge{opacity:0}
 @keyframes dIn{from{transform:translateY(var(--y));opacity:0;filter:blur(2px)}}
 @keyframes dOut{to{opacity:0;filter:blur(2px)}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* the bar: a segment per kind, as wide as its count, the room left as a faint tail. Real flex-grow transitions keep the corners true;
-   round at the two ends, nearly square where pieces meet */
-.ap-bar{display:flex;gap:3px;height:34px}
-.ap-seg{display:block;min-width:0;flex-basis:0;border-radius:2px;background:var(--k);transition:flex-grow .82s cubic-bezier(.65,0,.2,1),opacity .22s ease}
-.ap-seg.f{border-top-left-radius:6px;border-bottom-left-radius:6px}.ap-seg.l{border-top-right-radius:6px;border-bottom-right-radius:6px}
+/* the bar: a segment per kind that has reports, as wide as its count; the room left as a faint tail */
+.ap-bar{display:flex;gap:4px;height:46px;margin-top:18px}
+.ap-seg{display:block;min-width:0;flex-basis:0;border-radius:3px;background:var(--k);transition:flex-grow .82s cubic-bezier(.65,0,.2,1),opacity .22s ease}
+.ap-seg:not(.room){background:linear-gradient(180deg,color-mix(in srgb,var(--k) 78%,#fff),var(--k))}
+.ap-seg.f{border-top-left-radius:10px;border-bottom-left-radius:10px}.ap-seg.l{border-top-right-radius:10px;border-bottom-right-radius:10px}
 .ap-seg.z{display:none}
-.ap-seg[data-dim]{opacity:.22}
+.ap-seg[data-dim]{opacity:.25}
 .ap-bar[data-wave="a"] .ap-seg:not(.room){animation:giveA .76s var(--w,0ms) cubic-bezier(.33,0,.2,1) both}
 .ap-bar[data-wave="b"] .ap-seg:not(.room){animation:giveB .76s var(--w,0ms) cubic-bezier(.33,0,.2,1) both}
-@keyframes giveA{0%,100%{scale:1 1}38%{scale:1 .9}72%{scale:1 1.03}}
-@keyframes giveB{0%,100%{scale:1 1}38%{scale:1 .9}72%{scale:1 1.03}}
-.ap-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.ap-chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px;border:0;border-radius:999px;background:rgba(41,61,50,.06);color:var(--ink);
-  font:400 12.5px/1 var(--sans);cursor:pointer;transition:background-color .16s ease,scale .26s cubic-bezier(.34,1.56,.64,1)}
-.ap-chip[data-on]{background:rgba(41,61,50,.13);scale:.975}
-.ap-chip i{display:block;width:8px;height:8px;border-radius:2px;background:var(--k)}
-.ap-chip em{font-style:normal;color:rgba(41,61,50,.5)}
-.ap-sec{margin-top:16px;padding-top:12px;border-top:1px solid rgba(41,61,50,.1)}
-.ap-h{font-size:12px;font-weight:600;letter-spacing:.2px;color:var(--ink2);margin-bottom:8px}
-.ap-rain{display:flex;gap:18px;font-size:12px;color:var(--ink2)} .ap-rain b{display:block;font:500 20px/1.2 var(--sans);color:var(--ink)}
-.ap-meter{position:relative;height:8px;margin:10px 0 4px;border-radius:4px;background:var(--k-room)}
-.ap-meter i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--k-rain);transition:width .82s cubic-bezier(.65,0,.2,1)}
-.ap-meter s{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:rgba(41,61,50,.45);text-decoration:none}
-.ap-meter s b{position:absolute;top:13px;left:-20px;width:40px;text-align:center;font:400 9.5px/1 var(--sans);color:rgba(41,61,50,.55)}
-.ap-small{margin-top:16px;font-size:9.5px;line-height:1.5;color:rgba(41,61,50,.5)}
-.ap-sim{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.ap-sim button{height:26px;padding:0 10px;border:0;border-radius:999px;background:rgba(41,61,50,.06);font:400 12px/26px var(--sans);color:var(--ink);cursor:pointer}
-.ap-sim button[data-on]{background:var(--ink);color:#fff}
-.ap-cond{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-size:12px;line-height:1.5;color:var(--ink2)}
-.ap-cond .o{flex:none;width:14px;height:14px;margin-top:2px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--c)}
+@keyframes giveA{0%,100%{scale:1 1}38%{scale:1 .88}72%{scale:1 1.04}}
+@keyframes giveB{0%,100%{scale:1 1}38%{scale:1 .88}72%{scale:1 1.04}}
+.ap-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ap-chip{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.5);color:var(--ink);
+  font:500 14px/1 var(--sans);cursor:pointer;transition:background-color .16s ease,scale .26s cubic-bezier(.34,1.56,.64,1)}
+.ap-chip[data-on]{background:#fff;scale:.975}
+.ap-chip i{display:block;width:10px;height:10px;border-radius:3px;background:var(--k)}
+.ap-chip em{font-style:normal;font-weight:600;color:var(--k,var(--ink))}
+.ap-sec{margin-top:20px}
+.ap-h{display:flex;justify-content:space-between;align-items:baseline;font:600 14px/1.3 var(--sans);color:var(--ink);margin-bottom:10px}
+.ap-h{flex-wrap:wrap}.ap-h span{width:100%;margin-top:4px;font-weight:400;font-size:13px;color:var(--ink2)}
+.ap-meter{position:relative;height:10px;border-radius:5px;background:var(--k-room)}
+.ap-meter i{position:absolute;left:0;top:0;bottom:0;min-width:10px;border-radius:5px;background:linear-gradient(90deg,#7fe0ea,var(--k-rain));transition:width .82s cubic-bezier(.65,0,.2,1)}
+.ap-meter s{position:absolute;top:-4px;bottom:-4px;width:2px;border-radius:1px;background:rgba(41,61,50,.35)}
+.ap-meter s b{position:absolute;top:18px;left:-30px;width:60px;text-align:center;font:400 11px/1 var(--sans);color:var(--ink2)}
+.ap-small{margin-top:24px;font-size:11.5px;line-height:1.5;color:rgba(41,61,50,.55)}
+.ap-sim{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.ap-sim button{height:32px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.5);font:500 13.5px/32px var(--sans);color:var(--ink);cursor:pointer}
+.ap-sim button[data-on]{background:var(--k-rain);color:#fff}
+/* how it is decided: folded away, one row per level */
+.ap-fold{display:flex;justify-content:space-between;align-items:center;width:100%;height:44px;margin-top:20px;padding:0 4px;border:0;border-top:1px solid rgba(41,61,50,.1);
+  background:none;font:600 14px/1 var(--sans);color:var(--ink);cursor:pointer}
+.ap-fold svg{transition:transform .4s var(--spring)} #ap.how .ap-fold svg{transform:rotate(180deg)}
+.ap-rules{display:none} #ap.how .ap-rules{display:block;animation:viewIn .45s var(--out) both}
+.ap-cond{display:flex;gap:12px;align-items:flex-start;padding:9px 4px;font-size:14px;line-height:1.5;color:var(--ink2)}
+.ap-cond .o{flex:none;width:12px;height:12px;margin-top:5px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--c)}
 .ap-cond.ok .o{background:var(--c)} .ap-cond.ok{color:var(--ink)}
-.ap-cond .t{flex:none;width:38px;font-weight:600;color:var(--c)}
-.ap-act2{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.4);font-size:12.5px;line-height:1.55}
+.ap-cond b{display:block;font-weight:600;color:var(--c)}
 /* sayings library */
-.lib-item{padding:10px 0;border-top:1px solid rgba(41,61,50,.08)} .lib-item:first-child{border-top:0}
-.lib-item .n{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:600}
-.lib-item .n span{font-weight:400;color:var(--c);white-space:nowrap}
-.lib-item .f{margin-top:4px;font:400 15px/1.45 var(--serif)}
-.lib-item .w{margin-top:3px;font-size:11.5px;line-height:1.55;color:var(--muted)}
-.lib-item .s{margin-top:3px;font-size:9.5px;color:rgba(41,61,50,.45)}
+.lib-item{padding:14px 0;border-top:1px solid rgba(41,61,50,.08)} .lib-item:first-child{border-top:0}
+.lib-item .n{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.lib-item .n span{flex:none;font-weight:500;font-size:12px;color:var(--c)}
+.lib-item .f{margin-top:5px;font:400 18px/1.45 var(--serif)}
+.lib-item .w{margin-top:5px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.lib-item .s{margin-top:4px;font-size:11.5px;color:rgba(41,61,50,.5)}
 .ap-view{animation:viewIn .45s var(--out) both}
 @keyframes viewIn{from{opacity:0;transform:translateY(6px);filter:blur(3px)}}
 @media (prefers-reduced-motion:reduce){.ap-seg{transition-duration:1ms}.ap-bar[data-wave] .ap-seg,.dg{animation:none}}
@@ -362,7 +363,6 @@ body.ready #cover{opacity:0}
   <div class="gl soft glassBtn" id="locBtn" title="Back to my location"><i class="bd"></i><i class="sk"></i></div>
   <div id="locDot"></div>
   <div class="gl soft glassBtn hideOnFocus" id="alertBtn"><i class="bd"></i><i class="sk"></i></div>
-  <div id="alertBadge" class="hideOnFocus"></div>
   <div class="gl soft glassBtn hideOnFocus" id="famBtn"><i class="bd"></i><i class="sk"></i></div>
   <div class="gl soft glassBtn hideOnFocus" id="tentBtn"><i class="bd"></i><i class="sk"></i></div>
   <svg id="icons" viewBox="0 0 402 874" fill="none">
@@ -406,7 +406,7 @@ body.ready #cover{opacity:0}
 </div>
 
 <script>
-const DATA = {"signs": [{"id": "01", "kw": ["cap on the mountain", "cloud on the mountain", "mountain top in cloud", "cloud covering the mountain", "peak in cloud", "mountain is wearing"], "f": "When rain is coming the mountain wears a cap; when it is not, cloud wraps its waist.", "why": "Cloud sitting on the peak can mean a lot of moisture over the mountains. Watch whether it keeps lowering and thickening.", "src": "China Weather Network; Ministry of Water Resources flash-flood material"}, {"id": "02", "kw": ["hook cloud", "hooked cloud", "hook shaped", "cirrus", "hooks"], "f": "Hook clouds in the sky, soaking rain on the ground.", "why": "Hooked cirrus often runs ahead of a warm front or a low. The weather may turn wet.", "src": "China Weather Network (Hubei); Guangdong Meteorological Service"}, {"id": "03", "kw": ["tower cloud", "towering cloud", "castle cloud", "castellanus", "pagoda", "turret"], "f": "Tower clouds early in the morning, pouring rain in the afternoon.", "why": "Castellanus clouds on a warm-season morning show unstable air at mid levels. If low-level convection grows, thunderstorms may follow.", "src": "Chinese Academy of Sciences outreach (interview with meteorologists)"}, {"id": "04", "kw": ["crossing", "two layers of cloud", "different directions", "opposite ways", "criss cross"], "f": "Clouds crossing clouds, rain pouring down.", "why": "Cloud layers moving in different directions show the wind changing with height, common near fronts or lows.", "src": "China Weather Network (Hubei)"}, {"id": "05", "kw": ["cotton", "fluffy clumps", "floccus", "puffs", "puffy"], "f": "Cotton-ball clouds, rain coming soon.", "why": "Floccus clouds mean the mid-level air may be unstable. With enough moisture and rising air they can grow into thunderstorms.", "src": "China Weather Network"}, {"id": "06", "kw": ["grey sky", "gray sky", "overcast", "grey cloth", "all grey", "all gray", "gloomy"], "f": "Grey cloth hanging in the sky, steady rain for days.", "why": "A grey, sheet-like sky is thick nimbostratus, which can bring widespread, long-lasting rain.", "src": "China Weather Network"}, {"id": "07", "kw": ["red sky in the morning", "morning red", "red dawn", "red this morning", "red sunrise"], "f": "Red sky in the morning, stay at home; red sky at night, travel far.", "why": "A red dawn may reflect cloud or moisture to the west. Read it together with how the clouds are moving.", "src": "Chinese Academy of Sciences outreach (interview with meteorologists)"}, {"id": "08", "kw": ["sunset", "dark cloud in the west", "setting sun", "sun went into cloud", "sun went behind"], "f": "When dark cloud swallows the setting sun, if it does not rain today it rains tomorrow.", "why": "Cloud in the west covering the sunset can mean a rain system is approaching.", "src": "China Weather Network (Tianjin)"}, {"id": "09", "kw": ["muggy", "humid", "stuffy", "sticky", "sultry", "cant breathe"], "f": "Extreme heat brings wind, extreme mugginess brings rain.", "why": "Lasting muggy heat can come with plenty of moisture and unstable air, but mugginess alone does not mean heavy rain.", "src": "China Weather Network (Tianjin)"}, {"id": "10", "kw": ["thunder", "rumbling", "rumble"], "f": "On a hot night, dull thunder rolling from east to west.", "why": "Steady, dull thunder from distant mountains at night can mean strong convection nearby. Watch for rain overnight.", "src": "Ministry of Water Resources (cited by China Weather Network)"}, {"id": "11", "kw": ["muddy", "turned yellow", "brown water", "changed colour", "changed color", "murky"], "f": "When clear water suddenly turns yellow, a flash flood is up above.", "why": "River water turning muddy all at once can mean rain, erosion or sediment upstream is entering the channel.", "src": "Chongqing Emergency Management Bureau · project phrasing"}, {"id": "12", "kw": ["water is rising", "rising fast", "branches", "logs", "sudden rise", "swelling"], "f": "When the stream suddenly rises, branches ride the water.", "why": "A sudden rise carrying brush and trees can mean a flood or debris flow is coming down from upstream.", "src": "China National Emergency Broadcasting · project phrasing"}, {"id": "13", "kw": ["stopped flowing", "dried up", "no water", "water dropped", "water went down"], "f": "When the stream suddenly stops, do not stand in the gully watching.", "why": "A stream drying up or dropping all at once can mean a collapse upstream has blocked it. The blockage may burst later.", "src": "China National Emergency Broadcasting · project phrasing"}, {"id": "14", "kw": ["roar", "roaring", "boulders", "rocks crashing", "booming"], "f": "When the gully roars, the river rises.", "why": "A roar unlike wind, rain or thunder, or boulders knocking together, can mean a flood or debris flow is forming or on its way.", "src": "China National Emergency Broadcasting · project phrasing"}, {"id": "15", "kw": ["crack", "falling rocks", "rockfall", "stones falling", "seeping", "soil falling"], "f": "More cracks on the slope, stones falling without stop.", "why": "New cracks widening, soil and stones falling, or unusual seepage can warn of a landslide or rockfall.", "src": "Emergency agencies geohazard material · project phrasing"}, {"id": "e1", "kw": ["swallows flying low", "swallow", "swallows"], "f": "Swallows flying low, rain is on the way.", "why": "Before rain the air is humid, small insects fly low with damp wings, and swallows follow them down to feed.", "src": "Folk weather saying · source to be verified"}, {"id": "e2", "kw": ["ants", "snake"], "f": "Ants move house and snakes cross the road: heavy rain is coming soon.", "why": "Rising humidity and falling pressure before rain make ants move their nests uphill, and snakes come out.", "src": "Folk weather saying · source to be verified"}, {"id": "e3", "kw": ["dragonfl"], "f": "Dragonflies flying low: if not rain, then cloud.", "why": "Like swallows, dragonflies chase the insects that fly low in damp air.", "src": "Folk weather saying · source to be verified"}, {"id": "e4", "kw": ["loach", "fish jumping", "fish at the surface", "fish coming up"], "f": "When loaches jump, rain arrives.", "why": "Before rain the pressure falls and the water holds less oxygen, so loaches and fish rise to the surface or jump.", "src": "Folk weather saying · source to be verified"}, {"id": "e5", "kw": ["frog", "toad", "croak"], "f": "When frogs croak loudly, heavy rain is coming.", "why": "In humid air frogs are more active and call much more.", "src": "Folk weather saying · source to be verified"}, {"id": "e6", "kw": ["hens", "chickens", "ducks", "coop", "roost"], "f": "Hens late to roost and ducks calling: wind and rain soon.", "why": "In muggy, humid weather poultry is restless and slow to go into the coop.", "src": "Folk weather saying · source to be verified"}, {"id": "f1", "kw": ["water jar", "jar is sweating", "water vat", "condensation"], "f": "When the water jar wears a skirt, heavy rain pours.", "why": "When the air is very humid, the cool outside of the jar collects a ring of water drops.", "src": "Folk weather saying · source to be verified"}, {"id": "f2", "kw": ["pillar stone", "stone base", "floor is damp", "wall is damp", "stones are damp"], "f": "A halo round the moon means wind; damp pillar stones mean rain.", "why": "The stone bases of pillars getting damp show very humid air and a higher chance of rain.", "src": "Su Xun, Bian Jian Lun (11th c.)"}, {"id": "f3", "kw": ["smoke", "chimney"], "f": "When the chimney gives no smoke, it is sure to be a rainy day.", "why": "With low pressure and damp air, smoke does not rise easily and hangs near the roof.", "src": "Folk weather saying · source to be verified"}, {"id": "f4", "kw": ["salt"], "f": "When the salt jar gets damp, heavy rain is hard to escape.", "why": "Salt absorbs moisture from the air. Damp salt shows very humid air.", "src": "Folk weather saying · source to be verified"}, {"id": "b1", "kw": ["halo", "ring around the sun", "ring around the moon", "ring round the"], "f": "A halo round the sun brings rain by midnight; a halo round the moon brings wind by noon.", "why": "The ring round the sun or moon is light bent by ice crystals in cirrostratus, which often comes ahead of a front.", "src": "Folk weather saying · source to be verified"}, {"id": "b2", "kw": ["rainbow in the west", "western rainbow", "morning rainbow"], "f": "Rainbow in the east, sunshine; rainbow in the west, rain.", "why": "A morning rainbow in the west means rain to the west, and weather systems usually move from west to east.", "src": "Folk weather saying · source to be verified"}, {"id": "thick", "kw": ["cloud getting thicker", "cloud getting lower", "clouds thickening"], "f": "Cloud gradually thickening and lowering", "why": "One cloud sign growing stronger over time.", "src": "Rule: persistence over time"}, {"id": "surge", "kw": ["stopped and then", "surged back", "came back all at once"], "f": "The stream stops and then surges", "why": "A blockage may have burst and the flood is coming down.", "src": "China National Emergency Broadcasting"}, {"id": "debris", "kw": ["debris flow", "mudslide", "rocks and trees", "mud and rocks"], "f": "The water rises fast, carrying mud, rocks and trees", "why": "A debris flow or flash flood has arrived.", "src": "China National Emergency Broadcasting"}, {"id": "quake", "kw": ["ground is shaking", "ground shaking", "house is shaking", "tremor"], "f": "Clear ground shaking, with the gully changing", "why": "A large debris flow or collapse is happening.", "src": "Chongqing Emergency Management Bureau"}, {"id": "r1", "kw": ["started raining", "starting to rain", "its raining", "drizzl", "light rain", "spitting"], "f": "A resident reports: it has started to rain", "why": "When it rains, the weather signs seen earlier become more trustworthy.", "src": "Resident rain report"}, {"id": "r2", "kw": ["heavy rain", "raining hard", "pouring", "lots of rain"], "f": "A resident reports: heavy rain", "why": "Heavy rain plus at least two different elders’ signs moves the alert from blue to yellow.", "src": "Resident rain report"}, {"id": "r3", "kw": ["downpour", "torrential", "see the road", "buckets", "cloudburst"], "f": "A resident reports: a downpour, too heavy to see the road", "why": "A downpour on its own makes yellow; together with a river sign it makes red.", "src": "Resident rain report"}], "single": {"01": 1, "02": 1, "03": 1, "04": 1, "05": 1, "06": 1, "07": 1, "08": 1, "09": 1, "10": 1, "11": 3, "12": 3, "13": 3, "14": 4, "15": 3, "thick": 1, "surge": 0, "debris": 4, "quake": 4, "e1": 1, "e2": 1, "e3": 1, "e4": 1, "e5": 1, "e6": 1, "f1": 1, "f2": 1, "f3": 1, "f4": 1, "b1": 1, "b2": 1, "r1": 1, "r2": 1, "r3": 1}, "rules": [{"lv": 1, "ids": ["01"]}, {"lv": 1, "ids": ["02"]}, {"lv": 1, "ids": ["05"]}, {"lv": 1, "ids": ["07"]}, {"lv": 2, "ids": ["03", "09"]}, {"lv": 2, "ids": ["02", "thick"]}, {"lv": 2, "ids": ["04", "06"]}, {"lv": 2, "ids": ["10"]}, {"lv": 3, "ids": ["11"]}, {"lv": 3, "ids": ["12"]}, {"lv": 3, "ids": ["13"]}, {"lv": 3, "ids": ["15"]}, {"lv": 4, "ids": ["14"]}, {"lv": 4, "ids": ["13", "surge"]}, {"lv": 4, "ids": ["debris"]}, {"lv": 4, "ids": ["quake"]}, {"lv": 2, "ids": ["e1", "e2"]}, {"lv": 2, "ids": ["e3", "e4"]}, {"lv": 2, "ids": ["f1", "09"]}, {"lv": 2, "ids": ["b1", "06"]}, {"lv": 2, "ids": ["f2", "f4"]}], "lv": [{"k": "—", "name": "No signs yet", "act": "Keep an eye on the sky, the light and the gullies for the signs the elders talk about.", "mid": "#9b93bd", "halo": "#d4cfe6", "txt": "#6b6585"}, {"k": "Blue", "name": "Weather signs seen", "act": "Mountain weather may be changing. Start watching the clouds and the weather.", "mid": "#2f6bff", "halo": "#8fb3ff", "txt": "#2f6bff"}, {"k": "Yellow", "name": "Rain risk rising", "act": "The weather may be heading for heavy rain. Get ready to leave; keep away from the river, gullies and low ground.", "mid": "#ffb800", "halo": "#ffdd55", "txt": "#c48a00"}, {"k": "Orange", "name": "Upstream water abnormal", "act": "Leave the river channel, gullies and unstable slopes now and move to a safe place.", "mid": "#ff5a0a", "halo": "#ffb489", "txt": "#ff5a0a"}, {"k": "Red", "name": "Disaster happening or imminent", "act": "Evacuate now to high ground on either side of the valley. Do not stop to watch, do not go back for belongings.", "mid": "#ff1450", "halo": "#ff92b2", "txt": "#ff1450"}], "act": ["Recorded", "Watch", "Get ready", "Leave the riverbed", "Evacuate now"], "names": {"01": "Cap on the mountain", "02": "Hook clouds", "03": "Tower clouds at dawn", "04": "Clouds crossing clouds", "05": "Cotton-ball clouds", "06": "Grey cloth across the sky", "07": "Red sky at morning", "08": "Dark cloud meets the sunset", "09": "Muggy heat", "10": "Night thunder", "11": "Clear water turns yellow", "12": "Stream suddenly rises", "13": "Stream suddenly stops", "14": "Roar of a flash flood", "15": "Cracks on the slope", "thick": "Cloud thickening", "surge": "Stops, then surges", "debris": "Rocks and trees in the flow", "quake": "The ground is shaking", "e1": "Swallows flying low", "e2": "Ants moving house", "e3": "Dragonflies flying low", "e4": "Loaches jumping", "e5": "Frogs croaking", "e6": "Hens late to roost", "f1": "Water jar sweating", "f2": "Damp pillar stones", "f3": "Chimney smoke stays low", "f4": "Salt getting damp", "b1": "Halo round the sun", "b2": "Rainbow in the west", "r1": "Rain starting", "r2": "Heavy rain", "r3": "Downpour"}, "kind": {"01": "sky", "02": "sky", "03": "sky", "04": "sky", "05": "sky", "06": "sky", "07": "sky", "08": "sky", "b1": "sky", "b2": "sky", "thick": "sky", "10": "sound", "14": "sound", "e1": "animal", "e2": "animal", "e3": "animal", "e4": "animal", "e5": "animal", "e6": "animal", "09": "home", "f1": "home", "f2": "home", "f3": "home", "f4": "home", "11": "water", "12": "water", "13": "water", "surge": "water", "debris": "water", "15": "ground", "quake": "ground", "r1": "rain", "r2": "rain", "r3": "rain"}, "role": {"01": "p", "02": "p", "03": "p", "04": "p", "05": "p", "06": "p", "07": "p", "08": "p", "b1": "p", "b2": "p", "thick": "p", "10": "p", "14": "h", "e1": "p", "e2": "p", "e3": "p", "e4": "p", "e5": "p", "e6": "p", "09": "p", "f1": "p", "f2": "p", "f3": "p", "f4": "p", "11": "h", "12": "h", "13": "h", "surge": "h", "debris": "h", "15": "h", "quake": "h", "r1": "r", "r2": "r", "r3": "r"}, "kinds": ["water", "ground", "sound", "rain", "sky", "animal", "home"], "ui": {"lang": "en", "speech": "en-US", "title": "Be Alert · Shenjia'an", "mapTitle": "Shenjia'an village 3D", "locTitle": "Back to my location", "cfTag": "Unverified · community observation", "txPh": "Describe what you notice…", "mLoc": "Location", "mTime": "Time", "photo": "+ Add a photo", "demoTag": "Demo mode · a sample observation is filled in", "cancel1": "Slide up to cancel", "cancel2": "Release to cancel", "sample": "Early this morning, tower clouds were stacking up over the ridge.", "q": ["“", "”"], "recorded": "Recorded", "unverified": "Community observation · unverified", "nomatch": "No elders' saying matched yet", "nomatchWhy": "This observation is on the map. When neighbours report similar things, the rule engine weighs them together.", "precChip": "Sign · counted", "precSub": "A weather sign on its own only makes blue", "rainChip": "Rain · counted", "rainSub": "Rain makes the weather signs more trustworthy", "villageNow": "Village now: ", "obsN": "{n} observations", "toReach": "For {k} it still needs: ", "needRain": "heavy rain", "needSigns": "{n} more different sign(s)", "yours": "You said: ", "pTitle": "Village alert", "lib": "Sayings", "back": "Back", "figOf": "observations · last 6 h", "all": "All", "rainT": "Rainfall", "rainPast": "past 24 h", "rainNext": "next 12 h", "rainSrc": "Open-Meteo model data, not a rain gauge", "rainWait": "Getting rainfall…", "rainFail": "No rainfall data; using residents' reports only", "rainSim": "Demo: simulate rain", "sim": ["None", "Rain", "Heavy", "Downpour"], "rainLv": ["no rain", "rain", "heavy rain", "downpour"], "how": "How it is decided", "c1": "Any weather sign from the elders' sayings, or rain starts", "c2a": "Heavy rain (≥ 25 mm in 24 h, or a resident reports it) plus at least 2 different signs", "c2b": "Downpour (≥ 50 mm in 24 h, ≥ 50 mm forecast in the next 12 h, or a resident reports it)", "c3": "River or slope sign: water turns muddy, stream rises or stops, cracks on the slope", "c4": "Flash-flood roar, debris flow, ground shaking, stream surging after stopping; or a river sign plus a downpour", "note": "A rule engine, not AI. Rain grades follow China's GB/T 28592-2012; 50 mm in 12 h is the threshold for a rainstorm blue warning.", "demoData": "Demo data: observations from 3 other households", "libN": "{n} in all", "roleP": "Sign · blue on its own", "roleH": "Hazard · {k} at once", "roleR": "Rain", "strong": "signs stacking up", "lvSuffix": "", "kinds": {"water": "River", "ground": "Ground", "sound": "Sound", "rain": "Rain", "sky": "Sky", "animal": "Animals", "home": "At home"}, "act": ["Recorded", "Watch", "Get ready", "Leave the riverbed", "Evacuate now"], "mm": "mm", "ago": "{m} min ago", "who": "Neighbour"}, "seeds": [["06", "A", 125], ["e2", "B", 70], ["09", "C", 35]], "version": "v7"};
+const DATA = {"signs": [{"id": "01", "kw": ["cap on the mountain", "cloud on the mountain", "mountain top in cloud", "cloud covering the mountain", "peak in cloud", "mountain is wearing"], "f": "When rain is coming the mountain wears a cap; when it is not, cloud wraps its waist.", "why": "Cloud sitting on the peak can mean a lot of moisture over the mountains. Watch whether it keeps lowering and thickening.", "src": "China Weather Network; Ministry of Water Resources flash-flood material"}, {"id": "02", "kw": ["hook cloud", "hooked cloud", "hook shaped", "cirrus", "hooks"], "f": "Hook clouds in the sky, soaking rain on the ground.", "why": "Hooked cirrus often runs ahead of a warm front or a low. The weather may turn wet.", "src": "China Weather Network (Hubei); Guangdong Meteorological Service"}, {"id": "03", "kw": ["tower cloud", "towering cloud", "castle cloud", "castellanus", "pagoda", "turret"], "f": "Tower clouds early in the morning, pouring rain in the afternoon.", "why": "Castellanus clouds on a warm-season morning show unstable air at mid levels. If low-level convection grows, thunderstorms may follow.", "src": "Chinese Academy of Sciences outreach (interview with meteorologists)"}, {"id": "04", "kw": ["crossing", "two layers of cloud", "different directions", "opposite ways", "criss cross"], "f": "Clouds crossing clouds, rain pouring down.", "why": "Cloud layers moving in different directions show the wind changing with height, common near fronts or lows.", "src": "China Weather Network (Hubei)"}, {"id": "05", "kw": ["cotton", "fluffy clumps", "floccus", "puffs", "puffy"], "f": "Cotton-ball clouds, rain coming soon.", "why": "Floccus clouds mean the mid-level air may be unstable. With enough moisture and rising air they can grow into thunderstorms.", "src": "China Weather Network"}, {"id": "06", "kw": ["grey sky", "gray sky", "overcast", "grey cloth", "all grey", "all gray", "gloomy"], "f": "Grey cloth hanging in the sky, steady rain for days.", "why": "A grey, sheet-like sky is thick nimbostratus, which can bring widespread, long-lasting rain.", "src": "China Weather Network"}, {"id": "07", "kw": ["red sky in the morning", "morning red", "red dawn", "red this morning", "red sunrise"], "f": "Red sky in the morning, stay at home; red sky at night, travel far.", "why": "A red dawn may reflect cloud or moisture to the west. Read it together with how the clouds are moving.", "src": "Chinese Academy of Sciences outreach (interview with meteorologists)"}, {"id": "08", "kw": ["sunset", "dark cloud in the west", "setting sun", "sun went into cloud", "sun went behind"], "f": "When dark cloud swallows the setting sun, if it does not rain today it rains tomorrow.", "why": "Cloud in the west covering the sunset can mean a rain system is approaching.", "src": "China Weather Network (Tianjin)"}, {"id": "09", "kw": ["muggy", "humid", "stuffy", "sticky", "sultry", "cant breathe"], "f": "Extreme heat brings wind, extreme mugginess brings rain.", "why": "Lasting muggy heat can come with plenty of moisture and unstable air, but mugginess alone does not mean heavy rain.", "src": "China Weather Network (Tianjin)"}, {"id": "10", "kw": ["thunder", "rumbling", "rumble"], "f": "On a hot night, dull thunder rolling from east to west.", "why": "Steady, dull thunder from distant mountains at night can mean strong convection nearby. Watch for rain overnight.", "src": "Ministry of Water Resources (cited by China Weather Network)"}, {"id": "11", "kw": ["muddy", "turned yellow", "brown water", "changed colour", "changed color", "murky"], "f": "When clear water suddenly turns yellow, a flash flood is up above.", "why": "River water turning muddy all at once can mean rain, erosion or sediment upstream is entering the channel.", "src": "Chongqing Emergency Management Bureau · project phrasing"}, {"id": "12", "kw": ["water is rising", "rising fast", "branches", "logs", "sudden rise", "swelling"], "f": "When the stream suddenly rises, branches ride the water.", "why": "A sudden rise carrying brush and trees can mean a flood or debris flow is coming down from upstream.", "src": "China National Emergency Broadcasting · project phrasing"}, {"id": "13", "kw": ["stopped flowing", "dried up", "no water", "water dropped", "water went down"], "f": "When the stream suddenly stops, do not stand in the gully watching.", "why": "A stream drying up or dropping all at once can mean a collapse upstream has blocked it. The blockage may burst later.", "src": "China National Emergency Broadcasting · project phrasing"}, {"id": "14", "kw": ["roar", "roaring", "boulders", "rocks crashing", "booming"], "f": "When the gully roars, the river rises.", "why": "A roar unlike wind, rain or thunder, or boulders knocking together, can mean a flood or debris flow is forming or on its way.", "src": "China National Emergency Broadcasting · project phrasing"}, {"id": "15", "kw": ["crack", "falling rocks", "rockfall", "stones falling", "seeping", "soil falling"], "f": "More cracks on the slope, stones falling without stop.", "why": "New cracks widening, soil and stones falling, or unusual seepage can warn of a landslide or rockfall.", "src": "Emergency agencies geohazard material · project phrasing"}, {"id": "e1", "kw": ["swallows flying low", "swallow", "swallows"], "f": "Swallows flying low, rain is on the way.", "why": "Before rain the air is humid, small insects fly low with damp wings, and swallows follow them down to feed.", "src": "Folk weather saying · source to be verified"}, {"id": "e2", "kw": ["ants", "snake"], "f": "Ants move house and snakes cross the road: heavy rain is coming soon.", "why": "Rising humidity and falling pressure before rain make ants move their nests uphill, and snakes come out.", "src": "Folk weather saying · source to be verified"}, {"id": "e3", "kw": ["dragonfl"], "f": "Dragonflies flying low: if not rain, then cloud.", "why": "Like swallows, dragonflies chase the insects that fly low in damp air.", "src": "Folk weather saying · source to be verified"}, {"id": "e4", "kw": ["loach", "fish jumping", "fish at the surface", "fish coming up"], "f": "When loaches jump, rain arrives.", "why": "Before rain the pressure falls and the water holds less oxygen, so loaches and fish rise to the surface or jump.", "src": "Folk weather saying · source to be verified"}, {"id": "e5", "kw": ["frog", "toad", "croak"], "f": "When frogs croak loudly, heavy rain is coming.", "why": "In humid air frogs are more active and call much more.", "src": "Folk weather saying · source to be verified"}, {"id": "e6", "kw": ["hens", "chickens", "ducks", "coop", "roost"], "f": "Hens late to roost and ducks calling: wind and rain soon.", "why": "In muggy, humid weather poultry is restless and slow to go into the coop.", "src": "Folk weather saying · source to be verified"}, {"id": "f1", "kw": ["water jar", "jar is sweating", "water vat", "condensation"], "f": "When the water jar wears a skirt, heavy rain pours.", "why": "When the air is very humid, the cool outside of the jar collects a ring of water drops.", "src": "Folk weather saying · source to be verified"}, {"id": "f2", "kw": ["pillar stone", "stone base", "floor is damp", "wall is damp", "stones are damp"], "f": "A halo round the moon means wind; damp pillar stones mean rain.", "why": "The stone bases of pillars getting damp show very humid air and a higher chance of rain.", "src": "Su Xun, Bian Jian Lun (11th c.)"}, {"id": "f3", "kw": ["smoke", "chimney"], "f": "When the chimney gives no smoke, it is sure to be a rainy day.", "why": "With low pressure and damp air, smoke does not rise easily and hangs near the roof.", "src": "Folk weather saying · source to be verified"}, {"id": "f4", "kw": ["salt"], "f": "When the salt jar gets damp, heavy rain is hard to escape.", "why": "Salt absorbs moisture from the air. Damp salt shows very humid air.", "src": "Folk weather saying · source to be verified"}, {"id": "b1", "kw": ["halo", "ring around the sun", "ring around the moon", "ring round the"], "f": "A halo round the sun brings rain by midnight; a halo round the moon brings wind by noon.", "why": "The ring round the sun or moon is light bent by ice crystals in cirrostratus, which often comes ahead of a front.", "src": "Folk weather saying · source to be verified"}, {"id": "b2", "kw": ["rainbow in the west", "western rainbow", "morning rainbow"], "f": "Rainbow in the east, sunshine; rainbow in the west, rain.", "why": "A morning rainbow in the west means rain to the west, and weather systems usually move from west to east.", "src": "Folk weather saying · source to be verified"}, {"id": "thick", "kw": ["cloud getting thicker", "cloud getting lower", "clouds thickening"], "f": "Cloud gradually thickening and lowering", "why": "One cloud sign growing stronger over time.", "src": "Rule: persistence over time"}, {"id": "surge", "kw": ["stopped and then", "surged back", "came back all at once"], "f": "The stream stops and then surges", "why": "A blockage may have burst and the flood is coming down.", "src": "China National Emergency Broadcasting"}, {"id": "debris", "kw": ["debris flow", "mudslide", "rocks and trees", "mud and rocks"], "f": "The water rises fast, carrying mud, rocks and trees", "why": "A debris flow or flash flood has arrived.", "src": "China National Emergency Broadcasting"}, {"id": "quake", "kw": ["ground is shaking", "ground shaking", "house is shaking", "tremor"], "f": "Clear ground shaking, with the gully changing", "why": "A large debris flow or collapse is happening.", "src": "Chongqing Emergency Management Bureau"}, {"id": "r1", "kw": ["started raining", "starting to rain", "its raining", "drizzl", "light rain", "spitting"], "f": "A resident reports: it has started to rain", "why": "When it rains, the weather signs seen earlier become more trustworthy.", "src": "Resident rain report"}, {"id": "r2", "kw": ["heavy rain", "raining hard", "pouring", "lots of rain"], "f": "A resident reports: heavy rain", "why": "Heavy rain plus at least two different elders’ signs moves the alert from blue to yellow.", "src": "Resident rain report"}, {"id": "r3", "kw": ["downpour", "torrential", "see the road", "buckets", "cloudburst"], "f": "A resident reports: a downpour, too heavy to see the road", "why": "A downpour on its own makes yellow; together with a river sign it makes red.", "src": "Resident rain report"}], "single": {"01": 1, "02": 1, "03": 1, "04": 1, "05": 1, "06": 1, "07": 1, "08": 1, "09": 1, "10": 1, "11": 3, "12": 3, "13": 3, "14": 4, "15": 3, "thick": 1, "surge": 0, "debris": 4, "quake": 4, "e1": 1, "e2": 1, "e3": 1, "e4": 1, "e5": 1, "e6": 1, "f1": 1, "f2": 1, "f3": 1, "f4": 1, "b1": 1, "b2": 1, "r1": 1, "r2": 1, "r3": 1}, "rules": [{"lv": 1, "ids": ["01"]}, {"lv": 1, "ids": ["02"]}, {"lv": 1, "ids": ["05"]}, {"lv": 1, "ids": ["07"]}, {"lv": 2, "ids": ["03", "09"]}, {"lv": 2, "ids": ["02", "thick"]}, {"lv": 2, "ids": ["04", "06"]}, {"lv": 2, "ids": ["10"]}, {"lv": 3, "ids": ["11"]}, {"lv": 3, "ids": ["12"]}, {"lv": 3, "ids": ["13"]}, {"lv": 3, "ids": ["15"]}, {"lv": 4, "ids": ["14"]}, {"lv": 4, "ids": ["13", "surge"]}, {"lv": 4, "ids": ["debris"]}, {"lv": 4, "ids": ["quake"]}, {"lv": 2, "ids": ["e1", "e2"]}, {"lv": 2, "ids": ["e3", "e4"]}, {"lv": 2, "ids": ["f1", "09"]}, {"lv": 2, "ids": ["b1", "06"]}, {"lv": 2, "ids": ["f2", "f4"]}], "lv": [{"k": "—", "name": "No signs yet", "act": "Keep an eye on the sky, the light and the gullies for the signs the elders talk about.", "mid": "#9b93bd", "halo": "#d4cfe6", "txt": "#6b6585"}, {"k": "Blue", "name": "Weather signs seen", "act": "Mountain weather may be changing. Start watching the clouds and the weather.", "mid": "#2f6bff", "halo": "#8fb3ff", "txt": "#2f6bff"}, {"k": "Yellow", "name": "Rain risk rising", "act": "The weather may be heading for heavy rain. Get ready to leave; keep away from the river, gullies and low ground.", "mid": "#ffb800", "halo": "#ffdd55", "txt": "#c48a00"}, {"k": "Orange", "name": "Upstream water abnormal", "act": "Leave the river channel, gullies and unstable slopes now and move to a safe place.", "mid": "#ff5a0a", "halo": "#ffb489", "txt": "#ff5a0a"}, {"k": "Red", "name": "Disaster happening or imminent", "act": "Evacuate now to high ground on either side of the valley. Do not stop to watch, do not go back for belongings.", "mid": "#ff1450", "halo": "#ff92b2", "txt": "#ff1450"}], "act": ["Recorded", "Watch", "Get ready", "Leave the riverbed", "Evacuate now"], "names": {"01": "Cap on the mountain", "02": "Hook clouds", "03": "Tower clouds at dawn", "04": "Clouds crossing clouds", "05": "Cotton-ball clouds", "06": "Grey cloth across the sky", "07": "Red sky at morning", "08": "Dark cloud meets the sunset", "09": "Muggy heat", "10": "Night thunder", "11": "Clear water turns yellow", "12": "Stream suddenly rises", "13": "Stream suddenly stops", "14": "Roar of a flash flood", "15": "Cracks on the slope", "thick": "Cloud thickening", "surge": "Stops, then surges", "debris": "Rocks and trees in the flow", "quake": "The ground is shaking", "e1": "Swallows flying low", "e2": "Ants moving house", "e3": "Dragonflies flying low", "e4": "Loaches jumping", "e5": "Frogs croaking", "e6": "Hens late to roost", "f1": "Water jar sweating", "f2": "Damp pillar stones", "f3": "Chimney smoke stays low", "f4": "Salt getting damp", "b1": "Halo round the sun", "b2": "Rainbow in the west", "r1": "Rain starting", "r2": "Heavy rain", "r3": "Downpour"}, "kind": {"01": "sky", "02": "sky", "03": "sky", "04": "sky", "05": "sky", "06": "sky", "07": "sky", "08": "sky", "b1": "sky", "b2": "sky", "thick": "sky", "10": "sound", "14": "sound", "e1": "animal", "e2": "animal", "e3": "animal", "e4": "animal", "e5": "animal", "e6": "animal", "09": "home", "f1": "home", "f2": "home", "f3": "home", "f4": "home", "11": "water", "12": "water", "13": "water", "surge": "water", "debris": "water", "15": "ground", "quake": "ground", "r1": "rain", "r2": "rain", "r3": "rain"}, "role": {"01": "p", "02": "p", "03": "p", "04": "p", "05": "p", "06": "p", "07": "p", "08": "p", "b1": "p", "b2": "p", "thick": "p", "10": "p", "14": "h", "e1": "p", "e2": "p", "e3": "p", "e4": "p", "e5": "p", "e6": "p", "09": "p", "f1": "p", "f2": "p", "f3": "p", "f4": "p", "11": "h", "12": "h", "13": "h", "surge": "h", "debris": "h", "15": "h", "quake": "h", "r1": "r", "r2": "r", "r3": "r"}, "kinds": ["water", "ground", "sound", "rain", "sky", "animal", "home"], "ui": {"lang": "en", "speech": "en-US", "title": "Be Alert · Shenjia'an", "mapTitle": "Shenjia'an village 3D", "locTitle": "Back to my location", "cfTag": "Unverified · community observation", "txPh": "Describe what you notice…", "mLoc": "Location", "mTime": "Time", "photo": "+ Add a photo", "demoTag": "Demo mode · a sample observation is filled in", "cancel1": "Slide up to cancel", "cancel2": "Release to cancel", "sample": "Early this morning, tower clouds were stacking up over the ridge.", "q": ["“", "”"], "recorded": "Recorded", "unverified": "Community observation · unverified", "nomatch": "No elders' saying matched yet", "nomatchWhy": "This observation is on the map. When neighbours report similar things, the rule engine weighs them together.", "precChip": "Sign counted", "precSub": "A weather sign on its own only makes blue", "rainChip": "Rain counted", "rainSub": "Rain makes the weather signs more trustworthy", "villageNow": "Village now: ", "obsN": "{n} observations", "toReach": "{k} needs ", "needRain": "heavy rain", "needSigns": "{n} more different sign(s)", "yours": "You said: ", "pTitle": "Village alert", "lib": "Sayings", "back": "Back", "figOf": "observations", "all": "All", "rainT": "Rainfall", "rainPast": "past 24 h", "rainNext": "next 12 h", "rainSrc": "Open-Meteo model data, not a rain gauge", "rainWait": "Getting rainfall…", "rainFail": "No rainfall data; using residents' reports only", "rainSim": "Demo: simulate rain", "sim": ["None", "Rain", "Heavy", "Downpour"], "rainLv": ["no rain", "rain", "heavy rain", "downpour"], "how": "How it is decided", "c1": "Any weather sign from the elders' sayings, or rain starts", "c2": "Heavy rain (≥ 25 mm in 24 h) plus 2 different signs; or a downpour (≥ 50 mm in 24 h, or forecast in 12 h)", "c3": "River or slope sign: muddy water, the stream rising or stopping, cracks on the slope", "c4": "Flash-flood roar, debris flow, ground shaking; or a river sign plus a downpour", "note": "A rule engine, not AI. Rain grades follow China's GB/T 28592-2012; 50 mm in 12 h is the threshold for a rainstorm blue warning.", "demoData": "Demo data: observations from 3 other households", "libN": "{n} in all", "roleP": "Sign · blue on its own", "roleH": "Hazard · {k} at once", "roleR": "Rain", "strong": "signs stacking up", "lvSuffix": "", "kinds": {"water": "River", "ground": "Ground", "sound": "Sound", "rain": "Rain", "sky": "Sky", "animal": "Animals", "home": "At home"}, "act": ["Recorded", "Watch", "Get ready", "Leave the riverbed", "Evacuate now"], "mm": "mm", "ago": "{m} min ago", "who": "Neighbour"}, "seeds": [["06", "A", 125], ["e2", "B", 70], ["09", "C", 35]], "version": "v8"};
 const $ = s => document.querySelector(s);
 const stage = $('#stage'), body = document.body;
 const Q = new URLSearchParams(location.search);
@@ -451,7 +451,7 @@ function setTitle(x, k){
 let measureW = 0;
 function placeTitle(anim){
   askT.removeAttribute('transform'); askT.setAttribute('x', 0);
-  const w0 = measure(FS0), k = Math.min(1, MAXW / (w0 + (Q_GAP + Q_W)));
+  const w0 = measure(FS0), k = 1;   // the size never changes with the verb
   const x0 = CENTER - (w0 * k + (Q_GAP + Q_W) * k) / 2;
   const to = { x: x0, k, w: w0 };
   cancelAnimationFrame(tRaf);
@@ -761,19 +761,17 @@ function evaluate(){
 function matchHTML(o){
   const { sig } = o, E = evaluate(), V = DATA.lv[E.L], r = roleOf(sig);
   let h = '<div class="x" id="mx">×</div><div class="row">';
-  if (!sig){
-    h += `<span class="chip" style="background:${DATA.lv[0].mid}">${UI.recorded}</span><span>${UI.unverified}</span></div>
-      <div class="pv">${UI.nomatch}</div><div class="why">${UI.nomatchWhy}</div>`;
-  } else {
+  if (!sig) h += `<span class="chip" style="background:${DATA.lv[0].mid}">${UI.recorded}</span></div><div class="pv">${UI.nomatch}</div><div class="why">${UI.nomatchWhy}</div>`;
+  else {
     const L = DATA.lv[o.lv];
-    h += r === 'h' ? `<span class="chip" style="background:${L.mid}">${L.k} · ${DATA.act[o.lv]}</span><span>${L.name}</span>`
-       : r === 'r' ? `<span class="chip" style="background:${DATA.lv[1].mid}">${UI.rainChip}</span><span>${UI.rainSub}</span>`
-       : `<span class="chip ghost" style="color:${DATA.lv[1].txt};border-color:${DATA.lv[1].mid}">${UI.precChip}</span><span>${UI.precSub}</span>`;
+    h += r === 'h' ? `<span class="chip" style="background:${L.mid}">${L.k} · ${DATA.act[o.lv]}</span>`
+       : `<span class="chip soft" style="--c:${DATA.lv[1].mid}">${r === 'r' ? UI.rainChip : UI.precChip}</span>`;
     h += `</div><div class="pv">${UI.q[0]}${sig.f}${UI.q[1]}</div><div class="why">${sig.why}</div><div class="src">${sig.src}</div>`;
   }
-  h += `<div class="next">${UI.villageNow}<em style="color:${E.L ? V.txt : V.txt}">${lvName(E.L)} · ${DATA.act[E.L]}</em> · ${fmtUI(UI.obsN, { n: E.n })}`;
-  if (E.need.length) h += `<br>${fmtUI(UI.toReach, { k: lvName(2) })}<em>${E.need.join(' + ')}</em>`;
-  h += `</div><div class="src">${o.seed ? UI.demoData + ' · ' : UI.yours}${o.text} · ${o.time}</div>`;
+  const c = E.L ? V.mid : DATA.lv[0].mid;
+  h += `<div class="next"><span class="vl" style="--c:${c}">${lvName(E.L)}</span><span>${fmtUI(UI.obsN, { n: E.n })}`;
+  if (E.need.length) h += ` · ${fmtUI(UI.toReach, { k: lvName(2) })}<b>${E.need.join(' + ')}</b>`;
+  h += `</span></div><div class="src">${o.seed ? UI.demoData : UI.yours + o.text} · ${o.time}</div>`;
   return h;
 }
 function openMatch(o, centred){
@@ -820,8 +818,6 @@ let lastL = -1, lastN = -1;
 function village(){
   const E = evaluate(), V = DATA.lv[E.L];
   $('#beAlert').style.fill = E.L >= 2 ? V.txt : '#336EFD';
-  const b = $('#alertBadge'); b.textContent = E.n; b.style.setProperty('--lc', E.L ? V.mid : '#2f6bff'); b.classList.toggle('on', E.n > 0);
-  if (E.n !== lastN && lastN >= 0){ b.classList.remove('bump'); b.offsetWidth; b.classList.add('bump'); }
   if (E.L > lastL && lastL >= 1) navigator.vibrate && navigator.vibrate([20, 60, 20]);
   lastL = E.L; lastN = E.n;
   syncPins(); if (AP.open) renderPanel(true);
@@ -845,39 +841,36 @@ function roll(el, text, up){
   wrap.replaceChildren(...order);
 }
 function meterHTML(E){
-  const K = DATA.kinds, V = DATA.lv[E.L], CAP = 12, room = Math.max(0, CAP - E.n);
+  const K = DATA.kinds, V = DATA.lv[E.L], CAP = 10, room = Math.max(0, CAP - E.n), c = E.L ? V.mid : DATA.lv[0].mid;
   const live = K.filter(k => E.by[k] > 0), first = live[0], last = room ? null : live[live.length - 1];
-  let h = `<div class="ap-lv"><span class="ap-chipL" style="--c:${E.L ? V.mid : DATA.lv[0].mid}">${lvName(E.L)} · ${DATA.act[E.L]}</span><span>${V.name}${E.L === 1 && E.strong ? ' · ' + UI.strong : ''}</span></div>
-  <div class="ap-fig"><span class="ap-num" id="apNum"><span class="sr"></span><span class="roll" aria-hidden="true"></span></span><span class="ap-of" id="apOf"></span></div>
+  let h = `<div class="ap-hero" style="--c:${c}"><div class="lv"><span class="k">${E.L ? V.k : V.name}<small>${E.L ? DATA.act[E.L] : ''}</small></span>
+    <span class="cnt"><span class="ap-num" id="apNum"><span class="sr"></span><span class="roll" aria-hidden="true"></span></span><span class="ap-of" id="apOf"></span></span></div>
+    <div class="a">${V.act}</div></div>
   <div class="ap-bar" id="apBar" aria-hidden="true">`;
   K.forEach((k, n) => { h += `<i class="ap-seg${E.by[k] ? '' : ' z'}${k === first ? ' f' : ''}${k === last ? ' l' : ''}" data-k="${k}" style="--k:var(--k-${k});flex-grow:${E.by[k]};--w:${n * 55}ms"></i>`; });
   h += `<i class="ap-seg room l${first ? '' : ' f'}${room ? '' : ' z'}" style="--k:var(--k-room);flex-grow:${room}"></i></div><div class="ap-chips">`;
-  K.forEach(k => { h += `<button class="ap-chip" data-k="${k}" type="button"><i style="--k:var(--k-${k})"></i>${UI.kinds[k]}<em>${E.by[k]}</em></button>`; });
+  live.forEach(k => { h += `<button class="ap-chip" data-k="${k}" type="button" style="--k:var(--k-${k})"><i></i>${UI.kinds[k]}<em>${E.by[k]}</em></button>`; });
   h += `</div>`;
-  // rain
+  // rain: one line and one meter (0–60 mm, ticks at the heavy-rain and downpour lines)
   const sim = Q.has('demo');
-  h += `<div class="ap-sec"><div class="ap-h">${UI.rainT} · ${UI.rainLv[E.rain]}</div>`;
-  if (RAIN.ok){
-    h += `<div class="ap-rain"><div><b>${RAIN.p24.toFixed(1)} ${UI.mm}</b>${UI.rainPast}</div><div><b>${RAIN.f12.toFixed(1)} ${UI.mm}</b>${UI.rainNext}</div></div>
-      <div class="ap-meter"><i style="width:${Math.min(100, RAIN.p24 / 60 * 100).toFixed(1)}%"></i><s style="left:41.7%"><b>25</b></s><s style="left:83.3%"><b>50</b></s></div>
-      <div class="ap-small" style="margin-top:14px">${UI.rainSrc}</div>`;
-  } else h += `<div class="ap-small" style="margin-top:0">${RAIN.wait ? UI.rainWait : UI.rainFail}</div>`;
-  if (sim){ h += `<div class="ap-small" style="margin-top:10px">${UI.rainSim}</div><div class="ap-sim">` + UI.sim.map((t, i) => `<button type="button" data-sim="${i}"${(SIM < 0 ? 0 : SIM) === i ? ' data-on' : ''}>${t}</button>`).join('') + '</div>'; }
+  h += `<div class="ap-sec"><div class="ap-h">${UI.rainT} · ${UI.rainLv[E.rain]}<span>${RAIN.ok ? `${RAIN.p24.toFixed(1)} ${UI.mm} ${UI.rainPast}` : RAIN.wait ? UI.rainWait : UI.rainFail}</span></div>`;
+  if (RAIN.ok) h += `<div class="ap-meter"><i style="width:${Math.min(100, RAIN.p24 / 60 * 100).toFixed(1)}%"></i><s style="left:41.7%"><b>25 ${UI.mm}</b></s><s style="left:83.3%"><b>50 ${UI.mm}</b></s></div><div style="height:16px"></div>`;
+  if (sim) h += `<div class="ap-sim">` + UI.sim.map((t, i) => `<button type="button" data-sim="${i}"${(SIM < 0 ? 0 : SIM) === i ? ' data-on' : ''}>${t}</button>`).join('') + '</div>';
   h += `</div>`;
-  // how it is decided
-  const rows = [[1, UI.c1, E.c[0]], [2, UI.c2a, E.c[1]], [2, UI.c2b, E.c[2]], [3, UI.c3, E.c[3]], [4, UI.c4, E.c[4]]];
-  h += `<div class="ap-sec"><div class="ap-h">${UI.how}</div>` + rows.map(([l, t, ok]) =>
-    `<div class="ap-cond${ok ? ' ok' : ''}" style="--c:${DATA.lv[l].mid}"><span class="o"></span><span class="t" style="color:${DATA.lv[l].txt}">${DATA.lv[l].k}</span><span>${t}</span></div>`).join('');
-  h += `<div class="ap-act2" style="box-shadow:inset 3px 0 0 ${E.L ? V.mid : DATA.lv[0].mid}">${V.act}</div>`;
-  h += `<div class="ap-small">${UI.note}${OBS.some(o => o.seed) ? '<br>' + UI.demoData : ''}<br>${DATA.version}</div></div>`;
+  // how it is decided (folded)
+  const rows = [[1, UI.c1, E.c[0]], [2, UI.c2, E.c[1] || E.c[2]], [3, UI.c3, E.c[3]], [4, UI.c4, E.c[4]]];
+  h += `<div class="ap-sec" style="margin-top:4px"><button class="ap-fold" id="apFold" type="button">${UI.how}<svg width="14" height="8" viewBox="0 0 14 8" fill="none"><path d="M1.5 1.5 7 6.5l5.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="ap-rules">` + rows.map(([l, t, ok]) =>
+    `<div class="ap-cond${ok ? ' ok' : ''}" style="--c:${DATA.lv[l].mid}"><span class="o"></span><span><b style="color:${DATA.lv[l].txt}">${lvName(l)}</b>${t}</span></div>`).join('') +
+    `<div class="ap-small" style="margin-top:12px">${UI.note}${RAIN.ok ? '<br>' + UI.rainSrc : ''}${OBS.some(o => o.seed) ? '<br>' + UI.demoData : ''} · ${DATA.version}</div></div></div>`;
   return h;
 }
 function libHTML(){
   const K = DATA.kinds, list = DATA.signs.filter(s => !AP.filter || DATA.kind[s.id] === AP.filter);
-  let h = `<div class="ap-lv"><span>${fmtUI(UI.libN, { n: DATA.signs.length })}</span></div><div class="ap-chips">`;
+  let h = `<div class="ap-h" style="margin-top:14px">${fmtUI(UI.libN, { n: DATA.signs.length })}</div><div class="ap-chips">`;
   h += `<button class="ap-chip" data-f=""${AP.filter ? '' : ' data-on'} type="button">${UI.all}</button>`;
   K.forEach(k => { const n = DATA.signs.filter(s => DATA.kind[s.id] === k).length;
-    h += `<button class="ap-chip" data-f="${k}"${AP.filter === k ? ' data-on' : ''} type="button"><i style="--k:var(--k-${k})"></i>${UI.kinds[k]}<em>${n}</em></button>`; });
+    h += `<button class="ap-chip" data-f="${k}"${AP.filter === k ? ' data-on' : ''} type="button" style="--k:var(--k-${k})"><i></i>${UI.kinds[k]}<em>${n}</em></button>`; });
   h += `</div><div class="ap-sec">`;
   list.forEach(sg => {
     const r = DATA.role[sg.id], l = r === 'h' ? (DATA.single[sg.id] || 3) : 1;
@@ -903,11 +896,12 @@ function renderPanel(update){
     const tmp = document.createElement('div'); tmp.innerHTML = meterHTML(E);
     const bar = $('#apBar'), nb = tmp.querySelector('#apBar');
     [...bar.children].forEach((sg, i) => { const ns = nb.children[i]; sg.className = ns.className; sg.style.flexGrow = ns.style.flexGrow; });
+    AP.fig = null;
     if (changed){ AP.wave ^= 1; bar.dataset.wave = AP.wave ? 'a' : 'b'; }
-    inn.querySelector('.ap-lv').replaceWith(tmp.querySelector('.ap-lv'));
+    inn.querySelector('.ap-hero').replaceWith(tmp.querySelector('.ap-hero'));
     inn.querySelector('.ap-chips').replaceWith(tmp.querySelector('.ap-chips'));
     const ns = [...tmp.querySelectorAll('.ap-sec')]; inn.querySelectorAll('.ap-sec').forEach((sec, i) => ns[i] && sec.replaceWith(ns[i]));
-    inn.scrollTop = scroll; AP.fig = keepFig; AP.lastBy = E.by; bindPanel(); setFig(E); return;
+    inn.scrollTop = scroll; AP.fig = null; AP.lastBy = E.by; bindPanel(); setFig(E); return;
   }
   const head = `<div class="ap-head"><span class="ap-title">${AP.view === 'lib' ? UI.lib : UI.pTitle}</span><span class="ap-acts">
     <button class="ap-act" id="apLib" type="button">${AP.view === 'lib' ? UI.back : UI.lib}</button><button class="ap-act ap-x" id="apX" type="button">×</button></span></div>`;
@@ -925,6 +919,7 @@ function bindPanel(){
   const bar = $('#apBar'); if (bar) bar.onpointerleave = () => { AP.hot = null; setFig(E); };
   const ch = $('#ap .ap-chips'); if (ch && AP.view === 'meter') ch.onpointerleave = e => { if (e.pointerType === 'mouse'){ AP.hot = null; setFig(E); } };
   document.querySelectorAll('#ap [data-f]').forEach(el => el.onclick = () => { AP.filter = el.dataset.f || null; renderPanel(false); });
+  const fold = $('#apFold'); if (fold) fold.onclick = () => $('#ap').classList.toggle('how');
   document.querySelectorAll('#ap [data-sim]').forEach(el => el.onclick = () => { SIM = +el.dataset.sim; village(); });
 }
 function openPanel(){ if (body.classList.contains('focus')) return; AP.open = true; AP.view = 'meter'; AP.hot = null; renderPanel(false);

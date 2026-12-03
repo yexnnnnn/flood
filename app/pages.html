@@ -38,10 +38,11 @@
 /* header: name and the three tabs; the white pill slides between them */
 .nm{position:absolute;left:0;right:0;top:99px;text-align:center;font:500 24.5px/26px 'Roboto Slab',serif;letter-spacing:1.6px;color:#293D32}
 .tabs{position:absolute;left:22px;top:151px;width:358px;height:47px}
-.tabs .pill{position:absolute;left:0;top:0;width:114px;height:47px;border-radius:23.5px;background:rgba(250,253,253,.92);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 6px 20px rgba(150,30,80,.12);transition:transform .7s var(--sp)}
-.tabs button{position:absolute;top:0;width:114px;height:47px;border:0;background:none;cursor:pointer;font:400 14px/47px var(--sans);letter-spacing:.3px;color:#455C66;transition:color .3s}
-.tabs button.on{color:#293D32}
+.tabs .pill{position:absolute;left:0;top:0;width:114px;height:47px;border-radius:23.5px;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.3));
+  -webkit-backdrop-filter:blur(6px) saturate(1.2);backdrop-filter:blur(6px) saturate(1.2);
+  box-shadow:inset 0 0 0 1.1px rgba(255,255,255,.62),inset 0 1px 1px rgba(255,255,255,.55),0 4px 14px rgba(150,30,80,.08);transition:transform .7s var(--sp)}
+.tabs button{position:absolute;top:0;width:114px;height:47px;border:0;background:none;cursor:pointer;font:300 14px/47px var(--sans);letter-spacing:.3px;color:#455C66;transition:color .3s}
+.tabs button.on{color:#293D32;font-weight:400}
 /* the three tab panes slide sideways; their cards rise in one after another */
 .pane{position:absolute;left:0;top:0;width:402px}
 .pane.off{display:none}

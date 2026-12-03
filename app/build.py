@@ -166,7 +166,7 @@ UI = {
    strong='signs stacking up', lvSuffix='', kinds=dict(water='River', ground='Ground', sound='Sound', rain='Rain', sky='Sky', animal='Animals', home='At home'),
    act=['Recorded', 'Watch', 'Get ready', 'Leave the riverbed', 'Evacuate now'], mm='mm', ago='{m} min ago', who='Neighbour'),
 }
-VERSION = 'v11'
+VERSION = 'v12'
 SEEDS = [('06', 'A', 125), ('e2', 'B', 70), ('09', 'C', 35)]   # demo only: sign, household, minutes ago
 
 def build(lang):
@@ -188,7 +188,7 @@ def build(lang):
     for k, v in ui.items():
         if isinstance(v, str): t = t.replace('{{T.' + k + '}}', v)
     t = (t.replace('{{FAMILY}}', ''.join(icons['family'])).replace('{{TENT}}', ''.join(icons['tent']))
-          .replace('{{MIC}}', ''.join(mic)).replace('{{DATA}}', json.dumps(data, ensure_ascii=False)))
+          .replace('{{MIC}}', ''.join(mic)).replace('{{QMARK}}', qmark).replace('{{DATA}}', json.dumps(data, ensure_ascii=False)))
     assert '{{' not in t, t[t.index('{{'):t.index('{{') + 40]
     out = 'index.html' if lang == 'zh' else 'en.html'
     open(os.path.join(HERE, out), 'w', encoding='utf-8').write(t)

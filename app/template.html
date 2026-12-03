@@ -378,7 +378,7 @@ body.ready #cover{opacity:0}
   <div id="back"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M17 10H3M9 4L3 10l6 6" stroke="#F5EEE8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 
   <div class="gl" id="sheet"><i class="bd"></i><i class="sk"></i></div>
-  <svg id="ask" viewBox="0 0 402 60"><text id="askT" x="201" y="50" text-anchor="middle">What do you <tspan id="askV">see</tspan>?</text></svg>
+  <svg id="ask" viewBox="0 0 402 60"><text id="askT" y="50">What do you <tspan id="askV">see</tspan></text><path id="askQ" d="{{QMARK}}" fill="#fff"/></svg>
   <div id="hint"><span>Cloud.</span></div>
 
     <div class="gl card" id="card"><i class="bd"></i><i class="sk"></i>
@@ -438,8 +438,37 @@ $('#locBtn').addEventListener('click', () => { try { frame.contentWindow.postMes
 
 /* ---------------------------------------------------------- title + hint: one clock, the verb only changes when the sense changes */
 const PROMPTS = [['see', 'Cloud.'], ['see', 'Water.'], ['hear', 'Sky.'], ['hear', 'Sound.'], ['notice', 'Animals.'], ['notice', 'Ground.']];
-const askT = $('#askT'), askV = $('#askV');
-function placeTitle(){}   // one line of centred text at a fixed 36 px; nothing to place
+const askT = $('#askT'), askV = $('#askV'), askQ = $('#askQ');
+const Q_X0 = 340.3, Q_GAP = 4.3, Q_W = 18.3, CENTER = 199, BASE = 50 - 694.5;   // from the Figma outline
+let FS0 = 43, FS = 43;
+const MAXW = 350;   // widest the title may get ("notice")
+// text stays at FS0; position and shrink are CSS transforms on both the words and the "?" so they move as one
+function measure(fs){ askT.style.fontSize = fs + 'px'; return askT.getComputedTextLength(); }   // not affected by the transform attribute
+function fitTitle(){   // size so "What do you see" spans 296.5 px like the Figma frame
+  askT.style.letterSpacing = '0px'; const v = askV.textContent; askV.textContent = 'see';
+  FS0 = 36; askV.textContent = v; placeTitle(false);   // fixed 36 px
+}
+let TS = null, tRaf = 0;   // current title transform {x, k}
+function setTitle(x, k){
+  askT.setAttribute('transform', `translate(${x.toFixed(2)} ${(50 * (1 - k)).toFixed(2)}) scale(${k.toFixed(4)})`);
+  const w = measureW * k;
+  askQ.setAttribute('transform', `translate(${(x + w + Q_GAP * k).toFixed(2)} 50) scale(${k.toFixed(4)}) translate(${-Q_X0} -694.5)`);
+}
+let measureW = 0;
+function placeTitle(anim){
+  askT.removeAttribute('transform'); askT.setAttribute('x', 0);
+  const w0 = measure(FS0), k = 1;   // the size never changes with the verb
+  const x0 = CENTER - (w0 * k + (Q_GAP + Q_W) * k) / 2;
+  const to = { x: x0, k, w: w0 };
+  cancelAnimationFrame(tRaf);
+  if (!anim || !TS){ TS = to; measureW = w0; setTitle(x0, k); return; }
+  const from = Object.assign({}, TS), t0 = performance.now(), D = 550;
+  const step = now => { const u = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - u, 3);
+    TS = { x: from.x + (to.x - from.x) * e, k: from.k + (to.k - from.k) * e, w: from.w + (to.w - from.w) * e };
+    measureW = TS.w; setTitle(TS.x, TS.k); if (u < 1) tRaf = requestAnimationFrame(step); };
+  setTitle(from.x, from.k); tRaf = requestAnimationFrame(step);
+}
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fitTitle); fitTitle();
 let pi = 0;
 setInterval(() => {
   if (body.classList.contains('focus')) return;

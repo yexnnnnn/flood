@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="{{T.lang}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#E6EDE0">
-<title>Be Alert · 沈家庵</title>
+<title>{{T.title}}</title>
 <style>
 /* fonts are bundled (Google Fonts is blocked in mainland China) */
 @font-face{font-family:'Roboto Slab';src:url(assets/fonts/RobotoSlab.ttf) format('truetype');font-weight:100 900;font-display:swap}
@@ -39,6 +39,11 @@ body.desk #stage{border-radius:46px;box-shadow:0 0 0 10px #1b1d1c,0 0 0 11px #2c
 .gl.pill > .sk{background:rgba(245,245,245,.78);box-shadow:none;filter:none;opacity:1}
 .gl.soft > .bd{display:none}
 .gl.soft > .sk{background:#E8E8E7;box-shadow:none;opacity:.6}
+/* soft edge: the backdrop blur is feathered over its outer 10 px (the three soft buttons have no backdrop layer, so they already are) */
+.gl:not(.soft) > .bd{inset:-4px;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent),linear-gradient(transparent,#000 10px,#000 calc(100% - 10px),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent),linear-gradient(transparent,#000 10px,#000 calc(100% - 10px),transparent);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
 /* ---------- map */
 #mapWrap{position:absolute;inset:0;transition:transform 1.1s var(--out)}
 body.focus #mapWrap{transform:scale(1.04)}
@@ -244,6 +249,94 @@ body.modal #scrim{opacity:1;pointer-events:auto}
 .obs.fade .glow,.obs.fade .potential,.obs.fade .core{animation:none;transition:opacity .9s ease,transform .9s var(--out);opacity:0 !important;transform:scale(.3) !important}
 #match .src{margin-top:8px;font-size:9.5px;color:rgba(41,61,50,.45)}
 
+
+/* ---------- BE ALERT badge: how many observations the village has, in the village's level colour */
+#alertBadge{position:absolute;left:371px;top:12px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;z-index:3;pointer-events:none;
+  background:var(--lc,#2f6bff);color:#fff;font:600 11px/20px var(--sans);text-align:center;box-shadow:0 0 0 2px rgba(255,255,255,.85);
+  opacity:0;transform:scale(.4);transition:opacity .35s ease,transform .6s var(--spring),background-color .5s ease}
+#alertBadge.on{opacity:1;transform:none}
+#alertBadge.bump{animation:bump .6s var(--spring)}
+@keyframes bump{40%{transform:scale(1.3)}}
+body.focus #alertBadge{opacity:0}
+#beAlert{transition:fill .6s ease}
+#alertBtn{cursor:pointer}
+
+/* ---------- village panel (BE ALERT). After Bencho's Context meter (MIT, bencho.dev/licence): a head with one action, a figure
+   that rolls digit by digit, one stacked bar cut into kinds, chips that light their kind while the rest fall back.
+   Their tokens map onto ours: --fill-on/--ink → --ink, --fill-slab/--card → the glass card, --font-ui → --sans.
+   The kinds are strengths of our ink (their "Mono"), strongest for the most serious, so they never compete with the level colours. */
+#ap{left:20px;right:20px;top:84px;border-radius:20px;z-index:16;transform:translateY(-12px) scale(.98);pointer-events:none;transition:transform .7s var(--spring)}
+#ap > .bd,#ap > .sk,#ap > .in{opacity:0;transition:opacity .45s ease}
+#ap.show{transform:none;pointer-events:auto}
+#ap.show > .bd,#ap.show > .in{opacity:1} #ap.show > .sk{opacity:.88}
+#ap > .in{position:relative;padding:16px 16px 14px;max-height:calc(var(--H,874px) - 140px);overflow:auto;-webkit-overflow-scrolling:touch;color:var(--ink);font-family:var(--sans)}
+#ap{--k-water:rgba(41,61,50,1);--k-ground:rgba(41,61,50,.84);--k-sound:rgba(41,61,50,.7);--k-rain:rgba(41,61,50,.57);
+  --k-sky:rgba(41,61,50,.45);--k-animal:rgba(41,61,50,.34);--k-home:rgba(41,61,50,.24);--k-room:rgba(41,61,50,.07)}
+.ap-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ap-title{font-size:16px;line-height:20px;font-weight:500;letter-spacing:-.01em}
+.ap-acts{display:flex;gap:6px;align-items:center}
+.ap-act{height:28px;padding:0 12px;border:0;border-radius:999px;background:rgba(41,61,50,.1);color:var(--ink);font:500 13px/28px var(--sans);cursor:pointer;
+  transition:scale .24s cubic-bezier(.22,1,.36,1),background-color .22s ease}
+.ap-act:active{scale:.96}
+.ap-x{width:28px;padding:0;font-size:15px;background:rgba(41,61,50,.05);color:var(--ink2)}
+.ap-lv{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--ink2)}
+.ap-chipL{flex:none;white-space:nowrap;height:22px;padding:0 10px;border-radius:11px;color:#fff;font:600 11px/22px var(--sans);background:var(--c);transition:background-color .5s}
+.ap-fig{display:flex;align-items:baseline;gap:6px;margin:10px 0 14px}
+.ap-num{position:relative;font-size:30px;line-height:32px;font-weight:500;font-variant-numeric:proportional-nums}
+.ap-of{font-size:13px;color:rgba(41,61,50,.55)}
+/* the odometer: each digit a wheel one line tall; a digit that changes rises out of a 2px blur, from below when the figure grows */
+.roll{display:flex;line-height:1}
+.wh{position:relative;display:inline-block;height:1.15em;overflow:hidden}
+.dg{display:block;line-height:1.15em;animation:dIn .5s cubic-bezier(.34,1.45,.64,1) both}
+.dg.up{--y:.18em}.dg.dn{--y:-.18em}
+.dg.gone{position:absolute;left:0;top:0;animation:dOut .16s ease both}
+@keyframes dIn{from{transform:translateY(var(--y));opacity:0;filter:blur(2px)}}
+@keyframes dOut{to{opacity:0;filter:blur(2px)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* the bar: a segment per kind, as wide as its count, the room left as a faint tail. Real flex-grow transitions keep the corners true;
+   round at the two ends, nearly square where pieces meet */
+.ap-bar{display:flex;gap:3px;height:34px}
+.ap-seg{display:block;min-width:0;flex-basis:0;border-radius:2px;background:var(--k);transition:flex-grow .82s cubic-bezier(.65,0,.2,1),opacity .22s ease}
+.ap-seg.f{border-top-left-radius:6px;border-bottom-left-radius:6px}.ap-seg.l{border-top-right-radius:6px;border-bottom-right-radius:6px}
+.ap-seg.z{display:none}
+.ap-seg[data-dim]{opacity:.22}
+.ap-bar[data-wave="a"] .ap-seg:not(.room){animation:giveA .76s var(--w,0ms) cubic-bezier(.33,0,.2,1) both}
+.ap-bar[data-wave="b"] .ap-seg:not(.room){animation:giveB .76s var(--w,0ms) cubic-bezier(.33,0,.2,1) both}
+@keyframes giveA{0%,100%{scale:1 1}38%{scale:1 .9}72%{scale:1 1.03}}
+@keyframes giveB{0%,100%{scale:1 1}38%{scale:1 .9}72%{scale:1 1.03}}
+.ap-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ap-chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px;border:0;border-radius:999px;background:rgba(41,61,50,.06);color:var(--ink);
+  font:400 12.5px/1 var(--sans);cursor:pointer;transition:background-color .16s ease,scale .26s cubic-bezier(.34,1.56,.64,1)}
+.ap-chip[data-on]{background:rgba(41,61,50,.13);scale:.975}
+.ap-chip i{display:block;width:8px;height:8px;border-radius:2px;background:var(--k)}
+.ap-chip em{font-style:normal;color:rgba(41,61,50,.5)}
+.ap-sec{margin-top:16px;padding-top:12px;border-top:1px solid rgba(41,61,50,.1)}
+.ap-h{font-size:12px;font-weight:600;letter-spacing:.2px;color:var(--ink2);margin-bottom:8px}
+.ap-rain{display:flex;gap:18px;font-size:12px;color:var(--ink2)} .ap-rain b{display:block;font:500 20px/1.2 var(--sans);color:var(--ink)}
+.ap-meter{position:relative;height:8px;margin:10px 0 4px;border-radius:4px;background:var(--k-room)}
+.ap-meter i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--k-rain);transition:width .82s cubic-bezier(.65,0,.2,1)}
+.ap-meter s{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:rgba(41,61,50,.45);text-decoration:none}
+.ap-meter s b{position:absolute;top:13px;left:-20px;width:40px;text-align:center;font:400 9.5px/1 var(--sans);color:rgba(41,61,50,.55)}
+.ap-small{margin-top:16px;font-size:9.5px;line-height:1.5;color:rgba(41,61,50,.5)}
+.ap-sim{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.ap-sim button{height:26px;padding:0 10px;border:0;border-radius:999px;background:rgba(41,61,50,.06);font:400 12px/26px var(--sans);color:var(--ink);cursor:pointer}
+.ap-sim button[data-on]{background:var(--ink);color:#fff}
+.ap-cond{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-size:12px;line-height:1.5;color:var(--ink2)}
+.ap-cond .o{flex:none;width:14px;height:14px;margin-top:2px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--c)}
+.ap-cond.ok .o{background:var(--c)} .ap-cond.ok{color:var(--ink)}
+.ap-cond .t{flex:none;width:38px;font-weight:600;color:var(--c)}
+.ap-act2{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.4);font-size:12.5px;line-height:1.55}
+/* sayings library */
+.lib-item{padding:10px 0;border-top:1px solid rgba(41,61,50,.08)} .lib-item:first-child{border-top:0}
+.lib-item .n{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:600}
+.lib-item .n span{font-weight:400;color:var(--c);white-space:nowrap}
+.lib-item .f{margin-top:4px;font:400 15px/1.45 var(--serif)}
+.lib-item .w{margin-top:3px;font-size:11.5px;line-height:1.55;color:var(--muted)}
+.lib-item .s{margin-top:3px;font-size:9.5px;color:rgba(41,61,50,.45)}
+.ap-view{animation:viewIn .45s var(--out) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px);filter:blur(3px)}}
+@media (prefers-reduced-motion:reduce){.ap-seg{transition-duration:1ms}.ap-bar[data-wave] .ap-seg,.dg{animation:none}}
+
 #home{position:absolute;left:139px;bottom:8px;width:124px;height:4px;border-radius:2px;background:var(--bar);z-index:30}
 #cover{position:absolute;inset:0;background:#E6EDE0;z-index:50;transition:opacity 1s ease;pointer-events:none}
 body.ready #cover{opacity:0}
@@ -253,7 +346,7 @@ body.ready #cover{opacity:0}
 <div id="stage">
   <div id="mapWrap">
     <div id="mapStatic"></div>
-    <iframe id="map3d" title="沈家庵村 3D" src="map3d.html?bg=E6EDE0"></iframe>
+    <iframe id="map3d" title="{{T.mapTitle}}" src="map3d.html?bg=E6EDE0"></iframe>
   </div>
   <div id="overlay">
     <div id="obsLayer"></div><div id="pins"></div>
@@ -266,9 +359,10 @@ body.ready #cover{opacity:0}
     </div>
   </div>
 
-  <div class="gl soft glassBtn" id="locBtn" title="回到我的位置"><i class="bd"></i><i class="sk"></i></div>
+  <div class="gl soft glassBtn" id="locBtn" title="{{T.locTitle}}"><i class="bd"></i><i class="sk"></i></div>
   <div id="locDot"></div>
   <div class="gl soft glassBtn hideOnFocus" id="alertBtn"><i class="bd"></i><i class="sk"></i></div>
+  <div id="alertBadge" class="hideOnFocus"></div>
   <div class="gl soft glassBtn hideOnFocus" id="famBtn"><i class="bd"></i><i class="sk"></i></div>
   <div class="gl soft glassBtn hideOnFocus" id="tentBtn"><i class="bd"></i><i class="sk"></i></div>
   <svg id="icons" viewBox="0 0 402 874" fill="none">
@@ -284,26 +378,27 @@ body.ready #cover{opacity:0}
 
     <div class="gl card" id="card"><i class="bd"></i><i class="sk"></i>
     <div id="cfTitle" class="cf">Confirming this observation.</div>
-    <div id="cfTag" class="cf d1">待核实 · 社区观察</div>
-    <div id="tx" class="empty"><span id="txFlow"></span><i id="caret"></i><span id="txPh">请描述你看到的现象…</span></div>
+    <div id="cfTag" class="cf d1">{{T.cfTag}}</div>
+    <div id="tx" class="empty"><span id="txFlow"></span><i id="caret"></i><span id="txPh">{{T.txPh}}</span></div>
     <div id="timer">00:00</div>
-    <div id="meta" class="cf d2"><div><b>公开位置</b><span id="mLoc">CURRENT</span></div><div><b>观察时间</b><span id="mTime">NOW</span></div></div>
-    <label id="photo" class="cf d2"><img alt=""><span>+ 添加所见照片</span><input type="file" accept="image/*" capture="environment"></label>
+    <div id="meta" class="cf d2"><div><b>{{T.mLoc}}</b><span id="mLoc">CURRENT</span></div><div><b>{{T.mTime}}</b><span id="mTime">NOW</span></div></div>
+    <label id="photo" class="cf d2"><img alt=""><span>{{T.photo}}</span><input type="file" accept="image/*" capture="environment"></label>
     <button class="btn cf d3" id="redo">REDO</button>
     <button class="btn cf d4" id="submit">SUBMIT</button>
-    <div id="demoTag">演示模式 · 自动填入示例观察</div>
+    <div id="demoTag">{{T.demoTag}}</div>
   </div>
 
   <svg id="blob" viewBox="-150 -70 300 140"><path class="o" fill="none"/><path class="i" fill="none"/></svg>
   <div class="gl pill" id="xTarget"><i class="bd"></i><i class="sk"></i>
     <svg viewBox="0 0 18 18" fill="none"><path d="M4 4l10 10M14 4 4 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-    <b class="t1">上滑取消</b><b class="t2">松开取消</b></div>
+    <b class="t1">{{T.cancel1}}</b><b class="t2">{{T.cancel2}}</b></div>
   <div class="gl pill" id="mic"><i class="bd"></i><i class="sk"></i>
     <svg class="ico" viewBox="189 787 24 24" fill="none">{{MIC}}</svg>
     <canvas id="wave"></canvas>
   </div>
 
   <div id="scrim"></div>
+  <div class="gl card" id="ap"><i class="bd"></i><i class="sk"></i><div class="in"></div></div>
   <div class="gl card" id="match"><i class="bd"></i><i class="sk"></i><div class="in"></div></div>
   <div id="orb"></div>
   <div id="home"></div>
@@ -322,7 +417,7 @@ function layout(){
   const w = innerWidth, h = innerHeight;
   if (w < 620){ body.classList.remove('desk'); S = w / 402; H = h / S; stage.style.left = '0px'; stage.style.top = '0px'; }
   else { body.classList.add('desk'); S = Math.min(1, (h - 48) / 874); H = 874; stage.style.left = (w - 402 * S) / 2 + 'px'; stage.style.top = (h - 874 * S) / 2 + 'px'; }
-  stage.style.height = H + 'px'; stage.style.transform = `scale(${S})`;
+  stage.style.height = H + 'px'; stage.style.setProperty('--H', H + 'px'); stage.style.transform = `scale(${S})`;
   $('#card').style.top = (H / 2 - 175) + 'px';
   $('#icons').style.height = '874px';
   placeMe();
@@ -332,10 +427,11 @@ const frame = $('#map3d');
 function placeMe(){ const y = H / 2; $('#me').style.top = y + 'px'; document.querySelectorAll('.obs').forEach(o => o.style.top = y + 'px');
   $('#mapStatic').style.top = (-142.941 + (H - 874) / 2) + 'px'; }
 frame.addEventListener('load', () => setTimeout(() => { body.classList.add('map3d'); syncPins(); }, 2600));
+frame.addEventListener('load', () => setTimeout(syncPins, 6000));
 $('#locBtn').addEventListener('click', () => { try { frame.contentWindow.postMessage({ type: 'home' }, '*'); } catch (e) {} });
 
 /* ---------------------------------------------------------- title + hint: one clock, the verb only changes when the sense changes */
-const PROMPTS = [['see', 'Cloud.'], ['see', 'Sky.'], ['see', 'Water.'], ['hear', 'Sound.'], ['notice', 'Animals.'], ['notice', 'Ground.']];
+const PROMPTS = [['see', 'Cloud.'], ['see', 'Water.'], ['hear', 'Sky.'], ['hear', 'Sound.'], ['notice', 'Animals.'], ['notice', 'Ground.']];
 const askT = $('#askT'), askV = $('#askV'), askQ = $('#askQ');
 const Q_X0 = 340.3, Q_GAP = 4.3, Q_W = 18.3, CENTER = 199, BASE = 50 - 694.5;   // from the Figma outline
 let FS0 = 43, FS = 43;
@@ -463,7 +559,7 @@ function renderTx(){
 /* ---------------------------------------------------------- speech: real recognition, demo fallback */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent);
-const SAMPLE = '今天清早，天边出现了一层层的宝塔云。';
+const UI = DATA.ui, SAMPLE = UI.sample;
 let rec = null, recOn = false, demo = Q.has('demo') || !SR, demoT = 0, t0 = 0, timerT = 0, stream = null, actx = null;
 if (demo) body.classList.add('demo');
 function startDemo(){ body.classList.add('demo'); let i = finalText.length ? SAMPLE.length : 0; finalText = ''; interimText = '';
@@ -480,7 +576,7 @@ function startRec(){
   finalText = ''; interimText = ''; renderTx();
   if (demo){ startDemo(); return; }
   try {
-    rec = new SR(); rec.lang = 'zh-CN'; rec.continuous = true; rec.interimResults = true;
+    rec = new SR(); rec.lang = UI.speech; rec.continuous = true; rec.interimResults = true;
     rec.onresult = e => { let f = '', it = ''; for (let i = 0; i < e.results.length; i++){ const r = e.results[i]; (r.isFinal ? (f += r[0].transcript) : (it += r[0].transcript)); }
       finalText = f; interimText = it; renderTx(); };
     rec.onerror = e => { if (['not-allowed', 'service-not-allowed', 'network', 'audio-capture'].includes(e.error)){ demo = true; startDemo(); } };
@@ -585,17 +681,18 @@ $('#photo input').addEventListener('change', e => { const f = e.target.files[0];
 
 /* ---------------------------------------------------------- classify against the proverb library */
 function classify(text){
-  let best = null;
+  let best = null; text = text.toLowerCase().replace(/[\u2019']/g, '');
   for (const s of DATA.signs){ let hit = 0; for (const k of s.kw) if (text.includes(k)) hit += k.length; if (hit && (!best || hit > best.hit)) best = { ...s, hit }; }
   return best;
 }
-function levelOf(sig){ return sig ? (DATA.single[sig.id] || 0) : 0; }
+function levelOf(sig){ return sig ? (DATA.single[sig.id] || (DATA.role[sig.id] === 'h' ? 3 : 0)) : 0; }
+const roleOf = sig => sig ? DATA.role[sig.id] || 'p' : null;
 
 $('#submit').addEventListener('click', () => {
   if (state !== 'confirm') return; state = 'busy';
   const text = finalText.trim(), sig = classify(text), lv = levelOf(sig), L = DATA.lv[lv];
   // potential level: the lowest rule this sign takes part in together with others
-  const pot = sig ? DATA.rules.filter(r => r.ids.includes(sig.id) && r.ids.length > 1).sort((a, b) => a.lv - b.lv)[0] : null;
+  const pot = sig && roleOf(sig) !== 'h' && evaluate().L < 2 ? { lv: 2 } : null;
   const orb = $('#orb'); orb.style.setProperty('--c', L.mid);
   const cy = H / 2; orb.style.left = '201px'; orb.style.top = cy + 'px';
   body.classList.add('sending');
@@ -623,24 +720,64 @@ function bloom(lv, pot){
   $('#obsLayer').appendChild(el);
 }
 const OBS = [];
+const MIN = 60e3, HOUR = 60 * MIN;
+const lvName = L => L ? DATA.lv[L].k + UI.lvSuffix : DATA.lv[0].name;
+const fmtUI = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+const hm = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+/* ---------------------------------------------------------- rule engine (village-wide, not AI)
+   weather signs (the elders' sayings) only make blue on their own. Yellow needs the real weather:
+   heavy rain plus at least two different signs, or a downpour. River and slope signs act at once. */
+let RAIN = { ok: false, wait: true, p24: 0, p12: 0, f12: 0 }, SIM = -1;
+function rainLevel(win){
+  let lv = 0;
+  for (const o of win) if (o.sig && DATA.role[o.sig.id] === 'r') lv = Math.max(lv, { r1: 1, r2: 2, r3: 3 }[o.sig.id]);
+  if (SIM >= 0) return Math.max(lv, SIM);
+  if (RAIN.ok){
+    const m = (RAIN.p24 >= 50 || RAIN.p12 >= 30 || RAIN.f12 >= 50) ? 3 : (RAIN.p24 >= 25 || RAIN.p12 >= 15) ? 2 : RAIN.p24 >= .1 ? 1 : 0;
+    lv = Math.max(lv, m);
+  }
+  return lv;
+}
+function evaluate(){
+  const now = Date.now(), win = OBS.filter(o => now - o.t < 6 * HOUR);
+  const role = o => o.sig ? DATA.role[o.sig.id] : null;
+  const prec = new Set(win.filter(o => role(o) === 'p').map(o => o.sig.id));
+  const homes = new Set(win.filter(o => role(o) === 'p').map(o => o.who));
+  const combo = DATA.rules.some(r => r.lv === 2 && r.ids.length > 1 && r.ids.every(i => prec.has(i)));
+  const rain = rainLevel(win);
+  const hz = new Set(win.filter(o => role(o) === 'h' && now - o.t < 3 * HOUR).map(o => o.sig.id));
+  let hzLv = 0; for (const i of hz) hzLv = Math.max(hzLv, DATA.single[i] || 3);
+  if (hz.has('13') && hz.has('surge')) hzLv = 4;
+  const c1 = prec.size > 0 || rain >= 1, c2a = rain >= 2 && (prec.size >= 2 || combo), c2b = rain >= 3, c3 = hzLv >= 3, c4 = hzLv >= 4 || (hzLv >= 3 && rain >= 3);
+  const L = c4 ? 4 : c3 ? 3 : (c2a || c2b) ? 2 : c1 ? 1 : 0;
+  const by = {}; DATA.kinds.forEach(k => by[k] = 0); win.forEach(o => { if (o.sig) by[DATA.kind[o.sig.id] || 'sky']++; });
+  const need = [];
+  if (L < 2){ if (rain < 2) need.push(UI.needRain); if (prec.size < 2 && !combo) need.push(fmtUI(UI.needSigns, { n: 2 - prec.size })); }
+  return { L, n: win.length, by, prec, homes, combo, rain, hz, c: [c1, c2a, c2b, c3, c4], need, strong: combo || (prec.size >= 3 && homes.size >= 2) };
+}
+
+/* ---------------------------------------------------------- the observation card */
 function matchHTML(o){
-  const { sig, lv, pot } = o, L = DATA.lv[lv], act = DATA.act[lv];
+  const { sig } = o, E = evaluate(), V = DATA.lv[E.L], r = roleOf(sig);
   let h = '<div class="x" id="mx">×</div><div class="row">';
   if (!sig){
-    h += `<span class="chip" style="background:${DATA.lv[0].mid}">已记录</span><span>社区观察 · 待核实</span></div>
-      <div class="pv">暂未匹配到老人谚语</div><div class="why">这条观察已经放到地图上。附近有更多相似观察时，规则引擎会一起判断。</div>`;
+    h += `<span class="chip" style="background:${DATA.lv[0].mid}">${UI.recorded}</span><span>${UI.unverified}</span></div>
+      <div class="pv">${UI.nomatch}</div><div class="why">${UI.nomatchWhy}</div>`;
   } else {
-    h += lv ? `<span class="chip" style="background:${L.mid}">${L.k} · ${act}</span><span>${L.name}</span>`
-            : `<span class="chip ghost" style="color:${DATA.lv[pot ? pot.lv : 0].txt};border-color:${DATA.lv[pot ? pot.lv : 0].mid}">待印证</span><span>单独出现，先记录</span>`;
-    h += `</div><div class="pv">「${sig.f}」</div><div class="why">${sig.why}</div>`;
-    if (!lv && pot){ const other = pot.ids.filter(i => i !== sig.id).map(i => DATA.names[i]).join('」「');
-      const P = DATA.lv[pot.lv]; h += `<div class="next">如果附近也出现「${other}」→ <em style="color:${P.txt}">${P.k}色 · ${DATA.act[pot.lv]}</em></div>`; }
-    h += `<div class="src">${sig.src}</div>`;
+    const L = DATA.lv[o.lv];
+    h += r === 'h' ? `<span class="chip" style="background:${L.mid}">${L.k} · ${DATA.act[o.lv]}</span><span>${L.name}</span>`
+       : r === 'r' ? `<span class="chip" style="background:${DATA.lv[1].mid}">${UI.rainChip}</span><span>${UI.rainSub}</span>`
+       : `<span class="chip ghost" style="color:${DATA.lv[1].txt};border-color:${DATA.lv[1].mid}">${UI.precChip}</span><span>${UI.precSub}</span>`;
+    h += `</div><div class="pv">${UI.q[0]}${sig.f}${UI.q[1]}</div><div class="why">${sig.why}</div><div class="src">${sig.src}</div>`;
   }
-  h += `<div class="src">你的观察：${o.text} · ${o.time}</div>`;
+  h += `<div class="next">${UI.villageNow}<em style="color:${E.L ? V.txt : V.txt}">${lvName(E.L)} · ${DATA.act[E.L]}</em> · ${fmtUI(UI.obsN, { n: E.n })}`;
+  if (E.need.length) h += `<br>${fmtUI(UI.toReach, { k: lvName(2) })}<em>${E.need.join(' + ')}</em>`;
+  h += `</div><div class="src">${o.seed ? UI.demoData + ' · ' : UI.yours}${o.text} · ${o.time}</div>`;
   return h;
 }
 function openMatch(o, centred){
+  closePanel();
   const m = $('#match');
   m.querySelector('.in').innerHTML = matchHTML(o);
   m.classList.toggle('center', !!centred); body.classList.toggle('modal', !!centred);
@@ -651,28 +788,171 @@ function closeMatch(o){
   const m = $('#match'); m.classList.remove('show'); body.classList.remove('modal');
   if (o && !o.pin) dropPin(o);
 }
-$('#scrim').addEventListener('click', () => closeMatch(null));
+$('#scrim').addEventListener('click', () => { closeMatch(null); closePanel(); });
+
+/* ---------------------------------------------------------- pins: on the 3D map (they turn and zoom with it); a flat fallback for ?static */
+function pinLook(o){ const E = evaluate(), r = roleOf(o.sig), L = DATA.lv[o.lv || 0]; return { c: L.mid, h: L.halo, wait: r === 'p' && E.L < 2 }; }
 function dropPin(o){
-  // the bloom gathers into a small coloured dot just beside "Your location"; several dots fan out around it
-  const k = OBS.indexOf(o), ang = (-150 + k * 52) * Math.PI / 180, rad = 78 + Math.floor(k / 7) * 22;
-  const p = document.createElement('div'); const L = DATA.lv[o.lv || (o.pot ? o.pot.lv : 0)]; p.className = 'pin' + (!o.lv && o.pot ? ' wait' : '');
-  p.style.setProperty('--c', L.mid); p.style.setProperty('--h', L.halo);
+  const k = OBS.indexOf(o), s = o.seed;
+  const ang = (s ? -200 + s * 95 : -150 + k * 52) * Math.PI / 180, rad = s ? 150 + s * 18 : 78 + Math.floor(k / 7) * 22;
+  const p = document.createElement('div'), look = pinLook(o); p.className = 'pin' + (look.wait ? ' wait' : '');
+  p.style.setProperty('--c', look.c); p.style.setProperty('--h', look.h);
   p.style.left = (201 + Math.cos(ang) * rad) + 'px'; p.style.top = (H / 2 + Math.sin(ang) * rad) + 'px';
   $('#pins').appendChild(p); o.pin = p;
   if (o.bloom){ o.bloom.classList.add('fade'); setTimeout(() => o.bloom.remove(), 1000); }
   requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('on')));
   p.addEventListener('click', e => { e.stopPropagation(); openMatch(o, true); });
-  syncPins();
+  village();
 }
-function syncPins(){   // hand the pins to the 3D map so they sit on the ground and turn / zoom with it
-  const list = OBS.map((o, id) => { if (!o.pin) return null; const L = DATA.lv[o.lv || (o.pot ? o.pot.lv : 0)]; return { id, c: L.mid, h: L.halo, wait: !o.lv && !!o.pot }; }).filter(Boolean);
+function syncPins(){
+  const list = OBS.map((o, id) => { if (!o.pin) return null; const l = pinLook(o); o.pin.classList.toggle('wait', l.wait); return { id, ...l, seed: o.seed || 0 }; }).filter(Boolean);
   try { frame.contentWindow && frame.contentWindow.postMessage({ type: 'pins', list }, '*'); } catch (e) {}
 }
 addEventListener('message', e => { const m = e.data || {}; if (m.type === 'pinTap' && OBS[m.id]) openMatch(OBS[m.id], true); });
+function addObs(o){ o.lv = levelOf(o.sig); OBS.push(o); return o; }
 function showMatch(text, sig, lv, pot){
-  const d = new Date(), o = { text, sig, lv, pot, bloom: lastBloom, time: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` };
-  OBS.push(o); openMatch(o, false);
+  const o = addObs({ text, sig, pot, who: 'me', t: Date.now(), bloom: lastBloom, time: hm(new Date()) });
+  openMatch(o, false); village();
 }
+
+/* ---------------------------------------------------------- village state → BE ALERT colour, badge, pins, open panel */
+let lastL = -1, lastN = -1;
+function village(){
+  const E = evaluate(), V = DATA.lv[E.L];
+  $('#beAlert').style.fill = E.L >= 2 ? V.txt : '#336EFD';
+  const b = $('#alertBadge'); b.textContent = E.n; b.style.setProperty('--lc', E.L ? V.mid : '#2f6bff'); b.classList.toggle('on', E.n > 0);
+  if (E.n !== lastN && lastN >= 0){ b.classList.remove('bump'); b.offsetWidth; b.classList.add('bump'); }
+  if (E.L > lastL && lastL >= 1) navigator.vibrate && navigator.vibrate([20, 60, 20]);
+  lastL = E.L; lastN = E.n;
+  syncPins(); if (AP.open) renderPanel(true);
+}
+
+/* ---------------------------------------------------------- village panel */
+const AP = { open: false, view: 'meter', hot: null, filter: null, fig: null, wave: 0, lastBy: null };
+function roll(el, text, up){
+  el.querySelector('.sr').textContent = text;
+  const wrap = el.querySelector('.roll'), chars = [...text], have = new Map([...wrap.children].map(w => [w.dataset.p, w]));
+  const order = [];
+  chars.forEach((c, i) => {
+    const p = String(chars.length - 1 - i); let w = have.get(p);
+    if (!w){ w = document.createElement('span'); w.className = 'wh'; w.dataset.p = p; }
+    order.push(w);
+    const cur = [...w.children].filter(d => !d.classList.contains('gone')).pop();
+    if (cur && cur.textContent === c) return;
+    if (cur){ cur.classList.add('gone'); setTimeout(() => cur.remove(), 200); }
+    const d = document.createElement('span'); d.className = 'dg ' + (up ? 'up' : 'dn'); d.style.animationDelay = (cur ? i * 70 : 0) + 'ms'; d.textContent = c; w.appendChild(d);
+  });
+  wrap.replaceChildren(...order);
+}
+function meterHTML(E){
+  const K = DATA.kinds, V = DATA.lv[E.L], CAP = 12, room = Math.max(0, CAP - E.n);
+  const live = K.filter(k => E.by[k] > 0), first = live[0], last = room ? null : live[live.length - 1];
+  let h = `<div class="ap-lv"><span class="ap-chipL" style="--c:${E.L ? V.mid : DATA.lv[0].mid}">${lvName(E.L)} · ${DATA.act[E.L]}</span><span>${V.name}${E.L === 1 && E.strong ? ' · ' + UI.strong : ''}</span></div>
+  <div class="ap-fig"><span class="ap-num" id="apNum"><span class="sr"></span><span class="roll" aria-hidden="true"></span></span><span class="ap-of" id="apOf"></span></div>
+  <div class="ap-bar" id="apBar" aria-hidden="true">`;
+  K.forEach((k, n) => { h += `<i class="ap-seg${E.by[k] ? '' : ' z'}${k === first ? ' f' : ''}${k === last ? ' l' : ''}" data-k="${k}" style="--k:var(--k-${k});flex-grow:${E.by[k]};--w:${n * 55}ms"></i>`; });
+  h += `<i class="ap-seg room l${first ? '' : ' f'}${room ? '' : ' z'}" style="--k:var(--k-room);flex-grow:${room}"></i></div><div class="ap-chips">`;
+  K.forEach(k => { h += `<button class="ap-chip" data-k="${k}" type="button"><i style="--k:var(--k-${k})"></i>${UI.kinds[k]}<em>${E.by[k]}</em></button>`; });
+  h += `</div>`;
+  // rain
+  const sim = Q.has('demo');
+  h += `<div class="ap-sec"><div class="ap-h">${UI.rainT} · ${UI.rainLv[E.rain]}</div>`;
+  if (RAIN.ok){
+    h += `<div class="ap-rain"><div><b>${RAIN.p24.toFixed(1)} ${UI.mm}</b>${UI.rainPast}</div><div><b>${RAIN.f12.toFixed(1)} ${UI.mm}</b>${UI.rainNext}</div></div>
+      <div class="ap-meter"><i style="width:${Math.min(100, RAIN.p24 / 60 * 100).toFixed(1)}%"></i><s style="left:41.7%"><b>25</b></s><s style="left:83.3%"><b>50</b></s></div>
+      <div class="ap-small" style="margin-top:14px">${UI.rainSrc}</div>`;
+  } else h += `<div class="ap-small" style="margin-top:0">${RAIN.wait ? UI.rainWait : UI.rainFail}</div>`;
+  if (sim){ h += `<div class="ap-small" style="margin-top:10px">${UI.rainSim}</div><div class="ap-sim">` + UI.sim.map((t, i) => `<button type="button" data-sim="${i}"${(SIM < 0 ? 0 : SIM) === i ? ' data-on' : ''}>${t}</button>`).join('') + '</div>'; }
+  h += `</div>`;
+  // how it is decided
+  const rows = [[1, UI.c1, E.c[0]], [2, UI.c2a, E.c[1]], [2, UI.c2b, E.c[2]], [3, UI.c3, E.c[3]], [4, UI.c4, E.c[4]]];
+  h += `<div class="ap-sec"><div class="ap-h">${UI.how}</div>` + rows.map(([l, t, ok]) =>
+    `<div class="ap-cond${ok ? ' ok' : ''}" style="--c:${DATA.lv[l].mid}"><span class="o"></span><span class="t" style="color:${DATA.lv[l].txt}">${DATA.lv[l].k}</span><span>${t}</span></div>`).join('');
+  h += `<div class="ap-act2" style="box-shadow:inset 3px 0 0 ${E.L ? V.mid : DATA.lv[0].mid}">${V.act}</div>`;
+  h += `<div class="ap-small">${UI.note}${OBS.some(o => o.seed) ? '<br>' + UI.demoData : ''}<br>${DATA.version}</div></div>`;
+  return h;
+}
+function libHTML(){
+  const K = DATA.kinds, list = DATA.signs.filter(s => !AP.filter || DATA.kind[s.id] === AP.filter);
+  let h = `<div class="ap-lv"><span>${fmtUI(UI.libN, { n: DATA.signs.length })}</span></div><div class="ap-chips">`;
+  h += `<button class="ap-chip" data-f=""${AP.filter ? '' : ' data-on'} type="button">${UI.all}</button>`;
+  K.forEach(k => { const n = DATA.signs.filter(s => DATA.kind[s.id] === k).length;
+    h += `<button class="ap-chip" data-f="${k}"${AP.filter === k ? ' data-on' : ''} type="button"><i style="--k:var(--k-${k})"></i>${UI.kinds[k]}<em>${n}</em></button>`; });
+  h += `</div><div class="ap-sec">`;
+  list.forEach(sg => {
+    const r = DATA.role[sg.id], l = r === 'h' ? (DATA.single[sg.id] || 3) : 1;
+    const tag = r === 'h' ? fmtUI(UI.roleH, { k: lvName(l) }) : r === 'r' ? UI.roleR : UI.roleP;
+    h += `<div class="lib-item" style="--c:${DATA.lv[l].txt}"><div class="n">${DATA.names[sg.id] || ''}<span>${tag}</span></div>
+      <div class="f">${UI.q[0]}${sg.f}${UI.q[1]}</div><div class="w">${sg.why}</div><div class="s">${sg.src}</div></div>`;
+  });
+  return h + `</div>`;
+}
+function setFig(E){
+  const k = AP.hot, v = k ? E.by[k] : E.n, el = $('#apNum'); if (!el) return;
+  roll(el, String(v), AP.fig === null || v >= AP.fig); AP.fig = v;
+  $('#apOf').textContent = k ? UI.kinds[k] : UI.figOf;
+  document.querySelectorAll('#apBar .ap-seg:not(.room)').forEach(sg => sg.toggleAttribute('data-dim', !!k && sg.dataset.k !== k));
+  document.querySelectorAll('#ap .ap-chip[data-k]').forEach(c => c.toggleAttribute('data-on', c.dataset.k === k));
+}
+function renderPanel(update){
+  const E = evaluate(), inn = $('#ap .in');
+  if (update && AP.view === 'meter' && $('#apBar')){
+    // in place: widths ease and the bar gives a squeeze, the figure rolls
+    const changed = JSON.stringify(E.by) !== JSON.stringify(AP.lastBy);
+    const keepFig = AP.fig, scroll = inn.scrollTop;
+    const tmp = document.createElement('div'); tmp.innerHTML = meterHTML(E);
+    const bar = $('#apBar'), nb = tmp.querySelector('#apBar');
+    [...bar.children].forEach((sg, i) => { const ns = nb.children[i]; sg.className = ns.className; sg.style.flexGrow = ns.style.flexGrow; });
+    if (changed){ AP.wave ^= 1; bar.dataset.wave = AP.wave ? 'a' : 'b'; }
+    inn.querySelector('.ap-lv').replaceWith(tmp.querySelector('.ap-lv'));
+    inn.querySelector('.ap-chips').replaceWith(tmp.querySelector('.ap-chips'));
+    const ns = [...tmp.querySelectorAll('.ap-sec')]; inn.querySelectorAll('.ap-sec').forEach((sec, i) => ns[i] && sec.replaceWith(ns[i]));
+    inn.scrollTop = scroll; AP.fig = keepFig; AP.lastBy = E.by; bindPanel(); setFig(E); return;
+  }
+  const head = `<div class="ap-head"><span class="ap-title">${AP.view === 'lib' ? UI.lib : UI.pTitle}</span><span class="ap-acts">
+    <button class="ap-act" id="apLib" type="button">${AP.view === 'lib' ? UI.back : UI.lib}</button><button class="ap-act ap-x" id="apX" type="button">×</button></span></div>`;
+  inn.innerHTML = head + `<div class="ap-view">${AP.view === 'lib' ? libHTML() : meterHTML(E)}</div>`;
+  AP.fig = null; AP.lastBy = E.by; bindPanel(); if (AP.view === 'meter') setFig(E);
+}
+function bindPanel(){
+  const E = evaluate();
+  $('#apX').onclick = closePanel;
+  $('#apLib').onclick = () => { AP.view = AP.view === 'lib' ? 'meter' : 'lib'; AP.hot = null; renderPanel(false); $('#ap .in').scrollTop = 0; };
+  document.querySelectorAll('#ap [data-k]').forEach(el => {
+    el.onpointerenter = e => { if (e.pointerType === 'mouse'){ AP.hot = el.dataset.k; setFig(E); } };
+    el.onclick = () => { AP.hot = AP.hot === el.dataset.k ? null : el.dataset.k; setFig(E); };
+  });
+  const bar = $('#apBar'); if (bar) bar.onpointerleave = () => { AP.hot = null; setFig(E); };
+  const ch = $('#ap .ap-chips'); if (ch && AP.view === 'meter') ch.onpointerleave = e => { if (e.pointerType === 'mouse'){ AP.hot = null; setFig(E); } };
+  document.querySelectorAll('#ap [data-f]').forEach(el => el.onclick = () => { AP.filter = el.dataset.f || null; renderPanel(false); });
+  document.querySelectorAll('#ap [data-sim]').forEach(el => el.onclick = () => { SIM = +el.dataset.sim; village(); });
+}
+function openPanel(){ if (body.classList.contains('focus')) return; AP.open = true; AP.view = 'meter'; AP.hot = null; renderPanel(false);
+  $('#ap').classList.add('show'); body.classList.add('modal'); }
+function closePanel(){ if (!AP.open) return; AP.open = false; $('#ap').classList.remove('show'); if (!$('#match').classList.contains('show')) body.classList.remove('modal'); }
+$('#alertBtn').addEventListener('click', () => AP.open ? closePanel() : openPanel());
+
+/* ---------------------------------------------------------- real rainfall for the village (Open-Meteo, free, no key) */
+async function loadRain(){
+  const u = 'https://api.open-meteo.com/v1/forecast?latitude=39.5901&longitude=115.6815&hourly=precipitation&past_days=1&forecast_days=2&timezone=Asia%2FShanghai';
+  try {
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
+    const j = await (await fetch(u, { signal: ctl.signal })).json();
+    const T = j.hourly.time.map(t => new Date(t + ':00+08:00').getTime()), P = j.hourly.precipitation, now = Date.now();
+    let p24 = 0, p12 = 0, f12 = 0;
+    T.forEach((t, i) => { const v = P[i] || 0, d = now - t; if (d >= 0 && d < 24 * HOUR) p24 += v; if (d >= 0 && d < 12 * HOUR) p12 += v; if (d < 0 && -d <= 12 * HOUR) f12 += v; });
+    RAIN = { ok: true, wait: false, p24, p12, f12 };
+  } catch (e) { RAIN = { ok: false, wait: false, p24: 0, p12: 0, f12: 0 }; }
+  village();
+}
+loadRain(); setInterval(loadRain, 15 * MIN);
+
+/* ---------------------------------------------------------- demo: three other households already reported (clearly labelled) */
+if (Q.has('demo')) DATA.seeds.forEach(([id, who, ago], i) => {
+  const sig = DATA.signs.find(s => s.id === id), t = Date.now() - ago * MIN;
+  const o = addObs({ text: DATA.names[id], sig, who, t, seed: i + 1, time: hm(new Date(t)) }); dropPin(o);
+});
+village();
 
 /* ---------------------------------------------------------- boot */
 addEventListener('resize', layout); layout();
@@ -680,7 +960,7 @@ const img = new Image(); img.onload = () => body.classList.add('ready'); img.src
 if (Q.has('static')) frame.remove();
 setTimeout(() => body.classList.add('ready'), 2500);
 document.addEventListener('gesturestart', e => e.preventDefault());
-window.__app = { begin, end, reset, classify };   // for automated preview
+window.__app = { begin, end, reset, classify, evaluate, openPanel, closePanel, setSim: v => { SIM = v; village(); }, OBS };   // for automated preview
 </script>
 </body>
 </html>

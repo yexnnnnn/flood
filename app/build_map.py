@@ -20,9 +20,9 @@ def R(a, b):
 
 R("const SPIN = Q.get('spin') !== '0'", "const SPIN = Q.get('spin') === '1'")
 R("const homeDist = () => 3600 * clamp(1.65 / (innerWidth / Math.max(1, innerHeight)), 1, 3.6);",
-  "const homeDist = () => 820 * clamp(.62 / (innerWidth / Math.max(1, innerHeight)), .8, 1.6);")
+  "const homeDist = () => 1550 * clamp(.62 / (innerWidth / Math.max(1, innerHeight)), .8, 1.6);")
 R("const HOME = { tx: 60, tz: 40, yaw: .72, pitch: .64, dist: homeDist() };",
-  f"const HOME = {{ tx: {hx}, tz: {hz}, yaw: .72, pitch: .78, dist: homeDist() }};")
+  f"const HOME = {{ tx: {hx}, tz: {hz}, yaw: .72, pitch: .9, dist: homeDist() }};")
 R("const LIM = { d0: 160, d1: 16000, p0: .14, p1: 1.42, r: 1050 };",
   "const LIM = { d0: 140, d1: 5200, p0: .32, p1: 1.42, r: 1050 };")
 # pivot locked on the home: no panning at all
@@ -66,6 +66,14 @@ function pinSpot(id) {
   }
   return [HOME.tx - 55, HOME.tz - 20];
 }
+function seedSpot(n) {
+  const want = [-2.5, -.55, 1.35][(n - 1) % 3], best = [1e9, 0, 0];
+  for (const [x, z] of DATA.houses) { const dx = x - HOME.tx, dz = z - HOME.tz, d = Math.hypot(dx, dz);
+    if (d < 200 || d > 650 || mAt(x, z, 0) > .1) continue;
+    let da = Math.atan2(dz, dx) - want; da = Math.abs(Math.atan2(Math.sin(da), Math.cos(da)));
+    const sc = da * 300 + Math.abs(d - 380) * .3; if (sc < best[0]) best.splice(0, 3, sc, x, z); }
+  return best[0] < 1e9 ? [best[1] + 7, best[2] + 7] : pinSpot(n + 10);
+}
 function setPins(list) {
   for (const o of list) {
     let p = PINS.get(o.id);
@@ -73,13 +81,13 @@ function setPins(list) {
       const d = el.querySelector('.d'); d.addEventListener('pointerdown', e => e.stopPropagation());
       d.addEventListener('click', e => { e.stopPropagation(); parent.postMessage({ type: 'pinTap', id: o.id }, '*'); });
       pinLayer.appendChild(el); p = { el }; PINS.set(o.id, p); }
-    p.el.style.setProperty('--c', o.c); p.el.style.setProperty('--h', o.h); p.el.classList.toggle('wait', !!o.wait);
+    p.seed = o.seed || 0; p.el.style.setProperty('--c', o.c); p.el.style.setProperty('--h', o.h); p.el.classList.toggle('wait', !!o.wait);
   }
 }
 function placePins(VP) {
   const w = innerWidth, h = innerHeight;
   for (const [id, p] of PINS) {
-    if (p.x === undefined) { [p.x, p.z] = pinSpot(id); requestAnimationFrame(() => requestAnimationFrame(() => p.el.classList.add('on'))); }
+    if (p.x === undefined) { [p.x, p.z] = p.seed ? seedSpot(p.seed) : pinSpot(id); requestAnimationFrame(() => requestAnimationFrame(() => p.el.classList.add('on'))); }
     const y = hAt(p.x, p.z) + 1.5;
     const cx = VP[0] * p.x + VP[4] * y + VP[8] * p.z + VP[12], cy = VP[1] * p.x + VP[5] * y + VP[9] * p.z + VP[13], cw = VP[3] * p.x + VP[7] * y + VP[11] * p.z + VP[15];
     if (cw <= 0) { p.el.style.display = 'none'; continue; }

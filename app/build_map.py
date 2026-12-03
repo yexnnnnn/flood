@@ -129,6 +129,12 @@ function placeRoute(VP) {{ if (!FOCUS) return;
   if (h) routeSvg.querySelector('#rtH').setAttribute('transform', `translate(${{h[0].toFixed(1)}} ${{h[1].toFixed(1)}})`); }}
 addEventListener('message', e => {{ const m = e.data || {{}}; if (m.type === 'pins')""")
 R("  placePins(VP);\n", "  placePins(VP); placeRoute(VP);\n")
+# ---- pause / resume from the app ({type:'run', on}) so a covered map stops drawing; ?paused=1 draws a few frames then waits
+R("function frame() {\n", """let RUN = Q.get('paused') !== '1', LIVE = true, WARM = 0;
+addEventListener('message', e => { const m = e.data || {}; if (m.type === 'run') { RUN = !!m.on; WARM = 0; if (RUN && !LIVE) { LIVE = true; tl = now(); requestAnimationFrame(frame); } } });
+function frame() {
+  if (!RUN && ++WARM > 4) { LIVE = false; return; }
+""")
 out = os.path.join(HERE, 'map3d.html')
 open(out, 'w', encoding='utf-8').write(s)
 print('wrote', out, len(s), 'home xz', hx, hz)

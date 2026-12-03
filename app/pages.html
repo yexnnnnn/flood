@@ -31,10 +31,7 @@
 /* backgrounds: the frames' own gradients */
 #p02{background:radial-gradient(144.7px 358.3px at 72.4px 218.5px,rgba(249,185,231,.59),rgba(249,185,231,0)),
   linear-gradient(180deg,#F9B9E7 0,#F56BA7 calc(var(--H,874px) * .24),#9F617F calc(var(--H,874px) * .54),#374A31 calc(var(--H,874px) * .82),#DFE5DC var(--H,874px))}
-#p03{background:radial-gradient(293.2px 637.4px at 201px 236.6px,rgba(86,39,44,.46) 0,rgba(105,48,54,.46) 13.2%,rgba(188,85,96,.46) 71.6%),
-  radial-gradient(273.4px 479.3px at 201px 752.8px,rgba(239,236,166,.13),rgba(248,189,120,.065) 58.7%,rgba(247,164,95,0)),
-  radial-gradient(262.8px 526.8px at 201px 367.1px,#FF3F9A 0,rgba(236,5,85,.7) 48%,rgba(231,21,85,0)),
-  linear-gradient(180deg,#E98161 0,#E44538 27%,#F21E4D 51%,#EDA065 73%,#DDE59B 100%)}
+#p03{background:#E44538 url(assets/pages/bg03.svg) 0 0/100% 100% no-repeat}
 .pgBack{position:absolute;left:330px;top:24px;width:52px;height:52px;border:0;background:none;cursor:pointer;z-index:5;display:grid;place-items:center}
 .pgBack svg{width:22px;height:22px}
 /* glass, as in the frames: backdrop blur + a translucent fill + a white hairline (no container opacity, so the blur survives) */
@@ -244,7 +241,7 @@
       <i class="grain"></i><button class="pgBack" aria-label="Back"><svg viewBox="349 37 21 22"><path d="{{F.back}}" stroke="#F5EEE8" stroke-width="1.98" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
     </section>
 
-    <section class="pg" id="p03"><i class="blob b3"></i><i class="blob b1"></i><i class="blob b2"></i>
+    <section class="pg" id="p03">
       <div class="sc" id="p03sc"><div class="cv s03" id="s03" style="height:874px">
         <div class="st" id="shead"><div class="n" id="sname">Jixian Primary School</div><div class="d" id="skm">1.6km</div></div>
         <div class="ov1">
@@ -261,7 +258,7 @@
         </div>
       </div></div>
       <button class="pgBack" aria-label="Back"><svg viewBox="349 37 21 22"><path d="{{F.back}}" stroke="#F5EEE8" stroke-width="1.98" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
-      <i class="grain"></i><div id="zone"><div class="gr"></div><div class="in"></div></div>
+      <div id="zone"><div class="gr"></div><div class="in"></div></div>
     </section>
   <div id="toast"><i><svg width="11" viewBox="0 0 12 10"><path d="M1.5 5l3 3 6-6" fill="none" stroke="#123" stroke-width="2.6"/></svg></i><span></span></div>
   </div>
@@ -273,7 +270,7 @@ const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const SP = getComputedStyle($('#pages')).getPropertyValue('--sp').trim() || 'cubic-bezier(.2,.9,.25,1.08)';
 const OUT = 'cubic-bezier(.16,1,.3,1)';
 const anim = (el, k, o) => RM || !el ? null : el.animate(k, o);
-function stagger(els, base = 0, gap = 60, dist = 22){ els.forEach((e, i) => anim(e, [{ opacity: 0, transform: `translateY(${dist}px) scale(.97)`, filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 900, delay: base + i * gap, easing: SP, fill: 'backwards' })); }
+function stagger(els, base = 0, gap = 60, dist = 22){ els.forEach((e, i) => anim(e, [{ opacity: 0, transform: `translateY(${dist}px) scale(.97)` }, { opacity: 1, transform: 'none' }], { duration: 900, delay: base + i * gap, easing: SP, fill: 'backwards' })); }
 function count(el, to, { from = 0, dur = 900, dec = 0, suf = '', delay = 0, fmt } = {}){ const t0 = performance.now() + delay;
   const f = t => { let q = Math.min(1, Math.max(0, (t - t0) / dur)); q = 1 - Math.pow(1 - q, 4); const v = from + (to - from) * q; el.textContent = (fmt ? fmt(v) : v.toFixed(dec)) + suf; if (q < 1) requestAnimationFrame(f); };
   requestAnimationFrame(f); }
@@ -282,17 +279,21 @@ function centre(el){ const r = el.getBoundingClientRect(), s = stage.getBounding
 
 /* screens: circular reveal from the tapped control; the map behind steps back */
 const PG = { stack: [] }, enter = {};
+function run(q, on){ try { const f = $(q); f && f.src && f.contentWindow.postMessage({ type: 'run', on }, '*'); } catch (e) {} }
 function openPage(id, from){
   const el = $('#' + id), o = from ? centre(from) : { x: 201, y: H / 2 };
   el.dataset.ox = o.x; el.dataset.oy = o.y; el.classList.add('on'); PG.stack.push(id); el.style.zIndex = 10 + PG.stack.length;
   anim(el, [{ clipPath: `circle(0px at ${o.x}px ${o.y}px)` }, { clipPath: `circle(1100px at ${o.x}px ${o.y}px)` }], { duration: 850, easing: OUT });
-  if (PG.stack.length === 1) ['#mapWrap', '#overlay'].forEach(q => anim($(q), [{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(.94)', filter: 'brightness(.85)' }], { duration: 850, easing: OUT, fill: 'forwards' }));
+  const a = anim(el, [{ opacity: 1 }, { opacity: 1 }], { duration: 850 });
+  const covered = () => { if (PG.stack.includes(id)) { run('#map3d', false); id === 'p03' && run('#p31map', true); } };
+  a ? a.finished.then(covered, () => {}) : covered();
   enter[id] && enter[id](el);
 }
 function closePage(){
   const id = PG.stack.pop(); if (!id) return; const el = $('#' + id), x = el.dataset.ox, y = el.dataset.oy;
   const a = anim(el, [{ clipPath: `circle(1100px at ${x}px ${y}px)` }, { clipPath: `circle(0px at ${x}px ${y}px)` }], { duration: 600, easing: 'cubic-bezier(.6,0,.4,1)' });
-  if (!PG.stack.length) ['#mapWrap', '#overlay'].forEach(q => { const b = anim($(q), [{ transform: 'scale(.94)', filter: 'brightness(.85)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 700, easing: OUT, fill: 'forwards' }); if (b) b.onfinish = () => $(q).getAnimations().forEach(x => x.cancel()); });
+  if (!PG.stack.length) run('#map3d', true);
+  if (id === 'p03') run('#p31map', false);
   const done = () => { el.classList.remove('on'); el.style.transform = ''; if (id === 'p03') collapse(true); };
   a ? a.onfinish = done : done();
 }
@@ -335,7 +336,7 @@ $('#tentBtn').addEventListener('click', () => { if (body.classList.contains('foc
 document.querySelectorAll('#p02 [data-open="p03"]').forEach(el => el.onclick = e => openPage('p03', e.target.closest('.go') || el));
 
 /* family: the two members from the frame, plus anyone added */
-const FAM = [{ i: 'YZ', r: 'Emergency contact', a: 33, m: 'Good', g: 0 }, { i: 'IW', r: 'Requires accompaniment', a: 64, m: 'Really Slow', g: 1 }];
+const FAM = [{ i: 'YZ', r: 'Emergency contact', a: 33, m: 'Good', g: 0 }, { i: 'JW', r: 'Requires accompaniment', a: 64, m: 'Really Slow', g: 1 }];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const famCard = (f, k) => `<div class="g fm ${f.g ? 'a2' : 'a1'} press" style="top:${250 + k * 178}px"><div class="av ${f.g ? 'iw' : 'yz'}" style="left:20px;top:17px;width:66px;height:66px">${esc(f.i)}</div>
   <div class="t role" style="color:${f.g ? '#41576D' : '#2B5365'}">${esc(f.r)}</div><hr>
@@ -363,7 +364,7 @@ function toggleForm(force){
       anim($('#fage'), [{ transform: `translateY(${-b.dataset.d * 8}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 350, easing: OUT }); });
     $('#fcancel').onclick = () => toggleForm(false);
   } else if (!want && isOpen){
-    const f = w.firstChild, a = anim(f, [{ opacity: 1 }, { opacity: 0, transform: 'scale(.95)', filter: 'blur(4px)' }], { duration: 260 });
+    const f = w.firstChild, a = anim(f, [{ opacity: 1 }, { opacity: 0, transform: 'scale(.95)' }], { duration: 260 });
     btn.classList.remove('open'); const rm = () => { w.innerHTML = ''; layoutFam(); }; a ? a.onfinish = rm : rm();
   }
 }
@@ -371,7 +372,7 @@ function submitFam(e){
   e.preventDefault(); const n = $('#fn').value.trim().toUpperCase();
   if (!n){ anim($('.fhead'), [{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 350 }); $('#fn').focus(); return; }
   FAM.push({ i: n, a: FFM.a, m: FFM.m, r: FFM.r, g: FAM.length % 2 }); $('#fwrap').innerHTML = ''; $('#addf').classList.remove('open'); renderFam();
-  anim($('#famlist').lastChild, [{ opacity: 0, transform: 'translateY(30px) scale(.9)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 900, easing: SP });
+  anim($('#famlist').lastChild, [{ opacity: 0, transform: 'translateY(30px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: SP });
   toast('Family member added');
 }
 $('#addf').onclick = () => toggleForm(); renderFam();
@@ -425,14 +426,16 @@ function renderShel(countUp){
 function loadMap(){
   const f = $('#p31map'); if (f.src) return;
   f.onload = () => setTimeout(() => f.classList.add('on'), 1800);
-  f.src = 'map3d.html?focus=' + SHEL[SI].key + '&bg=E6EDE0&spin=0';
+  f.src = 'map3d.html?focus=' + SHEL[0].key + '&bg=E6EDE0&spin=0&paused=1';
 }
+(() => { const m = $('#map3d'), pre = () => setTimeout(() => (window.requestIdleCallback || setTimeout)(loadMap), 2500);
+  m && m.contentDocument && m.contentDocument.readyState === 'complete' ? pre() : m ? m.addEventListener('load', pre, { once: true }) : pre(); })();
 enter.p03 = () => { SI = 0; renderShel(true); loadMap(); stagger([$('#sname'), $('#skm'), $('#snote'), $('.mapc'), $('#vdBox'), $('#dots')], 250, 90, 24); };
 function swap(dir){
-  const h = [$('#shead'), $('#snote')], a = anim($('#shead'), [{ transform: 'none', opacity: 1, filter: 'blur(0)' }, { transform: `translateX(${-dir * 60}px)`, opacity: 0, filter: 'blur(8px)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
+  const h = [$('#shead'), $('#snote')], a = anim($('#shead'), [{ transform: 'none', opacity: 1 }, { transform: `translateX(${-dir * 60}px)`, opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
   anim($('#snote'), [{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
   const go = () => { SI = (SI + dir + SHEL.length) % SHEL.length; renderShel(true);
-    h.forEach((e, k) => anim(e, [{ transform: `translateX(${dir * 60}px)`, opacity: 0, filter: 'blur(8px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 800, delay: k * 60, easing: SP, fill: 'forwards' })); };
+    h.forEach((e, k) => anim(e, [{ transform: `translateX(${dir * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 800, delay: k * 60, easing: SP, fill: 'forwards' })); };
   a ? a.onfinish = go : go();
 }
 $('#sprev').onclick = () => swap(-1); $('#snext').onclick = () => swap(1);
@@ -445,7 +448,7 @@ function rowsHTML(s){
 function rowsIn(d){
   const rows = [...$('#rows').querySelectorAll('.ob')];
   rows.forEach((r, i) => { const n = r.nextElementSibling;
-    [r, n].forEach(e => anim(e, [{ opacity: 0, transform: 'translateY(60px) scale(.92)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 1000, delay: d + i * 90, easing: SP, fill: 'backwards' }));
+    [r, n].forEach(e => anim(e, [{ opacity: 0, transform: 'translateY(60px) scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 1000, delay: d + i * 90, easing: SP, fill: 'backwards' }));
     const b = n.querySelector('b'); if (b.dataset.n) count(b, +b.dataset.n, { dur: 1100, delay: d + 200 + i * 90, fmt: v => Math.round(v).toLocaleString('en-US') }); });
 }
 $('#vdBtn').onclick = () => {

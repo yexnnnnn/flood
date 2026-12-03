@@ -279,13 +279,28 @@ body.modal #scrim{opacity:1;pointer-events:auto}
 .ap-act:active{scale:.96}
 .ap-x{width:32px;padding:0;font-size:17px;background:transparent;color:var(--ink2)}
 /* hero: the level as a colour field, its advice, and the rolling count */
-.ap-hero{position:relative;margin-top:14px;padding:14px 16px 15px;border-radius:16px;background:rgba(255,255,255,.55);color:var(--ink)}
-.ap-hero .lv{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ap-hero .k{display:flex;align-items:center;gap:10px;font:600 22px/1 var(--sans);color:var(--t)}
-.ap-hero .cnt{display:flex;align-items:baseline;gap:6px;flex:none}
-.ap-hero .a{margin-top:12px;padding-top:12px;border-top:1px solid rgba(41,61,50,.08);font-size:14.5px;line-height:1.5;color:var(--ink)}
-.ap-hero .a b{font-weight:600;color:var(--t)}
-.ap-num{position:relative;font:600 22px/1 var(--sans);font-variant-numeric:proportional-nums}
+.ap-hero{position:relative;margin-top:14px;padding:18px 18px 16px;border-radius:26px;overflow:hidden;isolation:isolate;color:#fff;
+  background:radial-gradient(120% 90% at 50% 55%,var(--m2) 0,transparent 72%),linear-gradient(165deg,var(--m3) 0,var(--m2) 52%,var(--m3) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.38),inset 0 0 26px rgba(255,255,255,.42),0 10px 28px -10px var(--m2);text-shadow:0 1px 10px rgba(60,10,40,.12)}
+.ap-hero::before{content:'';position:absolute;left:10%;top:22%;width:80%;height:80%;border-radius:50%;z-index:-1;
+  background:radial-gradient(closest-side,var(--m1) 0,color-mix(in srgb,var(--m1) 55%,transparent) 45%,transparent 100%);animation:heroCore 9s ease-in-out infinite alternate}
+@keyframes heroCore{0%{transform:translate(-8%,-4%) scale(.92)}100%{transform:translate(8%,6%) scale(1.08)}}
+.ap-hero[data-l="0"]{--m1:#b7a4ff;--m2:#e39be0;--m3:#f6d3ec}
+.ap-hero[data-l="1"]{--m1:#2f6bff;--m2:#9a63ff;--m3:#ffbfe4}
+.ap-hero[data-l="2"]{--m1:#ffb000;--m2:#ff7a3d;--m3:#ffe27a}
+.ap-hero[data-l="3"]{--m1:#ff5a0a;--m2:#d94bd6;--m3:#ffb489}
+.ap-hero[data-l="4"]{--m1:#ff1450;--m2:#b01f7c;--m3:#ff9a6e}
+.ap-hero .t1{display:flex;align-items:center;gap:9px;font:300 22px/1.15 var(--sans);color:rgba(255,255,255,.62);letter-spacing:-.01em}
+.ap-hero .t1 .lvc{box-shadow:0 0 0 2px rgba(255,255,255,.85);border-radius:50%;background:rgba(255,255,255,.9)}
+.ap-hero .t2{margin-top:4px;font:600 30px/1.1 var(--sans);letter-spacing:-.02em}
+.ap-hero .a{margin-top:12px;font-size:14px;line-height:1.5;color:rgba(255,255,255,.92)}
+.ap-hero .ft{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px}
+.ap-hero .hs{display:flex;flex-direction:column;gap:3px}.ap-hero .hs.r{align-items:flex-end;text-align:right}
+.ap-hero .hs svg{opacity:.85}
+.ap-hero .hs .v{font:300 34px/1 var(--sans);letter-spacing:-.02em;display:flex;align-items:baseline;gap:3px}
+.ap-hero .hs .v small{font-size:14px;font-weight:400}
+.ap-hero .hs .u{font-size:12px;color:rgba(255,255,255,.8)}
+.ap-num{position:relative;font:inherit;font-variant-numeric:proportional-nums}
 .ap-of{font-size:13px}
 .roll{display:flex;justify-content:flex-end;line-height:1}
 .wh{position:relative;display:inline-block;height:1.15em;overflow:hidden}
@@ -314,12 +329,24 @@ body.modal #scrim{opacity:1;pointer-events:auto}
 .ap-sec{margin-top:20px}
 .ap-h{display:flex;justify-content:space-between;align-items:baseline;font:600 14px/1.3 var(--sans);color:var(--ink);margin-bottom:10px}
 .ap-h{flex-wrap:wrap}.ap-h span{width:100%;margin-top:4px;font-weight:400;font-size:13px;color:var(--ink2)}
+.ap-rc{position:relative;margin-top:2px;padding:16px 16px 14px;border-radius:26px;overflow:hidden;color:#EAF2F6;
+  background:radial-gradient(90% 70% at 50% 115%,rgba(140,205,220,.6),transparent 70%),radial-gradient(70% 60% at 85% 0,rgba(120,110,220,.45),transparent 70%),linear-gradient(180deg,#24314d 0,#2a4562 55%,#3f7488 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 0 22px rgba(255,255,255,.12),0 10px 26px -12px rgba(30,50,80,.6)}
+.ap-rc .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ap-rc .hd b{display:block;font:400 17px/1.2 var(--sans)}.ap-rc .hd span{font-size:12px;color:rgba(234,242,246,.7)}
+.ap-rc .tot{text-align:right}.ap-rc .tot b{font:300 26px/1 var(--sans)}.ap-rc .tot b small{font-size:12px;margin-left:2px}
+.ap-rc svg{display:block;margin-top:8px;overflow:visible}
+.ap-rc .tk{display:flex;justify-content:space-between;margin-top:6px}
+.ap-rc .tk i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font:400 10px/1 var(--sans);font-style:normal;color:rgba(234,242,246,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.ap-rc .tk i.now{background:rgba(255,255,255,.92);color:#24314d;font-weight:600;box-shadow:0 0 14px rgba(255,255,255,.45)}
+.ap-rc .lg{display:flex;gap:14px;margin-top:10px;font-size:11px;color:rgba(234,242,246,.7)}
+.ap-rc .lg em{font-style:normal;display:inline-block;width:14px;height:0;margin-right:5px;vertical-align:middle;border-top:2px solid #fff}.ap-rc .lg em.d{border-top-style:dashed;opacity:.7}
 .ap-meter{position:relative;height:10px;border-radius:5px;background:var(--k-room)}
 .ap-meter i{position:absolute;left:0;top:0;bottom:0;min-width:10px;border-radius:5px;background:var(--k-rain);transition:width .82s cubic-bezier(.65,0,.2,1)}
 .ap-meter s{position:absolute;top:-4px;bottom:-4px;width:2px;border-radius:1px;background:rgba(41,61,50,.35)}
 .ap-meter s b{position:absolute;top:18px;left:-30px;width:60px;text-align:center;font:400 11px/1 var(--sans);color:var(--ink2)}
 .ap-small{margin-top:24px;font-size:11.5px;line-height:1.5;color:rgba(41,61,50,.55)}
-.ap-sim{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.ap-sim{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .ap-sim button{height:32px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.5);font:500 13.5px/32px var(--sans);color:var(--ink);cursor:pointer}
 .ap-sim button[data-on]{background:var(--ink);color:#fff}
 /* how it is decided: folded away, one row per level */
@@ -855,9 +882,11 @@ function roll(el, text, up){
 function meterHTML(E){
   const K = DATA.kinds, V = DATA.lv[E.L], CAP = 10, room = Math.max(0, CAP - E.n), c = E.L ? V.mid : DATA.lv[0].mid;
   const live = K.filter(k => E.by[k] > 0), first = live[0], last = room ? null : live[live.length - 1];
-  let h = `<div class="ap-hero" style="--t:${E.L ? V.txt : DATA.lv[0].txt}"><div class="lv"><span class="k"><i class="lvc" style="--c:${c}"></i>${E.L ? V.k : V.name}</span>
-    <span class="cnt"><span class="ap-num" id="apNum"><span class="sr"></span><span class="roll" aria-hidden="true"></span></span><span class="ap-of" id="apOf"></span></span></div>
-    <div class="a">${E.L ? `<b>${DATA.act[E.L]}${UI.lang === 'en' ? '.' : '。'}</b> ` : ''}${V.act}</div></div>
+  const bars = '<svg width="14" height="11" viewBox="0 0 14 11" fill="#fff"><rect x="0" y="6" width="2" height="5" rx="1"/><rect x="4" y="2" width="2" height="9" rx="1"/><rect x="8" y="4" width="2" height="7" rx="1"/><rect x="12" y="0" width="2" height="11" rx="1"/></svg>';
+  let h = `<div class="ap-hero" data-l="${E.L}"><div class="t1"><i class="lvc" style="--c:${c}"></i>${E.L ? lvName(E.L) : UI.pTitle}</div>
+    <div class="t2">${E.L ? DATA.act[E.L] : V.name}</div><div class="a">${V.act}</div>
+    <div class="ft"><div class="hs">${bars}<span class="v">${RAIN.ok ? RAIN.p24.toFixed(1) : '—'}<small>${UI.mm}</small></span><span class="u">${UI.rainT} · ${UI.rainPast}</span></div>
+    <div class="hs r">${bars}<span class="v"><span class="ap-num" id="apNum"><span class="sr"></span><span class="roll" aria-hidden="true"></span></span></span><span class="u ap-of" id="apOf"></span></div></div></div>
   <div class="ap-bar" id="apBar" aria-hidden="true">`;
   K.forEach((k, n) => { h += `<i class="ap-seg${E.by[k] ? '' : ' z'}${k === first ? ' f' : ''}${k === last ? ' l' : ''}" data-k="${k}" style="--k:var(--k-${k});flex-grow:${E.by[k]};--w:${n * 55}ms"></i>`; });
   h += `<i class="ap-seg room l${first ? '' : ' f'}${room ? '' : ' z'}" style="--k:var(--k-room);flex-grow:${room}"></i></div><div class="ap-chips">`;
@@ -865,8 +894,8 @@ function meterHTML(E){
   h += `</div>`;
   // rain: one line and one meter (0–60 mm, ticks at the heavy-rain and downpour lines)
   const sim = Q.has('demo');
-  h += `<div class="ap-sec"><div class="ap-h">${UI.rainT} · ${UI.rainLv[E.rain]}<span>${RAIN.ok ? `${RAIN.p24.toFixed(1)} ${UI.mm} ${UI.rainPast}` : RAIN.wait ? UI.rainWait : UI.rainFail}</span></div>`;
-  if (RAIN.ok) h += `<div class="ap-meter"><i style="width:${Math.min(100, RAIN.p24 / 60 * 100).toFixed(1)}%"></i><s style="left:41.7%"><b>25 ${UI.mm}</b></s><s style="left:83.3%"><b>50 ${UI.mm}</b></s></div><div style="height:16px"></div>`;
+  h += `<div class="ap-sec">` + (RAIN.ok && RAIN.ser ? '' : `<div class="ap-h">${UI.rainT} · ${UI.rainLv[E.rain]}<span>${RAIN.ok ? `${RAIN.p24.toFixed(1)} ${UI.mm} ${UI.rainPast}` : RAIN.wait ? UI.rainWait : UI.rainFail}</span></div>`);
+  if (RAIN.ok && RAIN.ser) h += rainCard();
   if (sim) h += `<div class="ap-sim">` + UI.sim.map((t, i) => `<button type="button" data-sim="${i}"${(SIM < 0 ? 0 : SIM) === i ? ' data-on' : ''}>${t}</button>`).join('') + '</div>';
   h += `</div>`;
   // how it is decided (folded)
@@ -876,6 +905,30 @@ function meterHTML(E){
     `<div class="ap-cond${ok ? ' ok' : ''}" style="--c:${DATA.lv[l].mid}"><span class="o"></span><span><b style="color:${DATA.lv[l].txt}">${lvName(l)}</b>${t}</span></div>`).join('') +
     `<div class="ap-small" style="margin-top:12px">${UI.note}${RAIN.ok ? '<br>' + UI.rainSrc : ''}${OBS.some(o => o.seed) ? '<br>' + UI.demoData : ''} · ${DATA.version}</div></div></div>`;
   return h;
+}
+// rain chart card: hourly Open-Meteo rainfall, 24 h back and 12 h ahead; the current hour is marked with a drop line
+function curveD(pts){ let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++){ const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)},${Math.min(c1[1], 90).toFixed(1)} ${c2[0].toFixed(1)},${Math.min(c2[1], 90).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`; }
+  return d; }
+function rainCard(){
+  const S = RAIN.ser, n = S.length, k = RAIN.now, W = 294, Hc = 90, mx = Math.max(4, ...S.map(o => o.v)) * 1.2;
+  const pts = S.map((o, i) => [i / (n - 1) * W, Hc - 6 - o.v / mx * (Hc - 18)]);
+  const past = curveD(pts.slice(0, k + 1)), fut = curveD(pts.slice(k)), [nx, ny] = pts[k];
+  const hr = t => String(new Date(t).toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Asia/Shanghai' })).slice(0, 2);
+  const ticks = [0, 6, 12, 18, k, k + 6, n - 1].filter((v, i, a) => v < n && a.indexOf(v) === i).sort((a, b) => a - b);
+  return `<div class="ap-rc"><div class="hd"><div><b>${UI.rainT}</b><span>${UI.rainLv[evaluate().rain]}</span></div>
+    <div class="tot"><b>${RAIN.p24.toFixed(1)}<small>${UI.mm}</small></b><br><span>${UI.rainPast} · ${UI.rainNext} ${RAIN.f12.toFixed(1)} ${UI.mm}</span></div></div>
+    <svg width="${W}" height="${Hc}" viewBox="0 0 ${W} ${Hc}"><defs><linearGradient id="rcF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+      <line x1="0" y1="${Hc - 6}" x2="${W}" y2="${Hc - 6}" stroke="rgba(255,255,255,.18)" stroke-dasharray="2 4"/>
+      <path d="${past} L${nx},${Hc} L0,${Hc} Z" fill="url(#rcF)"/>
+      <path d="${past}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      <path d="${fut}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.6" stroke-dasharray="3 4" stroke-linecap="round"/>
+      <line x1="${nx}" y1="${ny}" x2="${nx}" y2="${Hc}" stroke="rgba(255,255,255,.6)" stroke-width="1"/>
+      <circle cx="${nx}" cy="${ny}" r="11" fill="#fff" fill-opacity=".18"/><circle cx="${nx}" cy="${ny}" r="4.5" fill="#fff"/></svg>
+    <div class="tk">${ticks.map(i => `<i class="${i === k ? 'now' : ''}">${i === k ? UI.now : hr(S[i].t)}</i>`).join('')}</div>
+    <div class="lg"><span><em></em>${UI.rainPast}</span><span><em class="d"></em>${UI.rainNext}</span><span>${UI.mmH}</span></div></div>`;
 }
 function libHTML(){
   const K = DATA.kinds, list = DATA.signs.filter(s => !AP.filter || DATA.kind[s.id] === AP.filter);
@@ -948,7 +1001,10 @@ async function loadRain(){
     const T = j.hourly.time.map(t => new Date(t + ':00+08:00').getTime()), P = j.hourly.precipitation, now = Date.now();
     let p24 = 0, p12 = 0, f12 = 0;
     T.forEach((t, i) => { const v = P[i] || 0, d = now - t; if (d >= 0 && d < 24 * HOUR) p24 += v; if (d >= 0 && d < 12 * HOUR) p12 += v; if (d < 0 && -d <= 12 * HOUR) f12 += v; });
-    RAIN = { ok: true, wait: false, p24, p12, f12 };
+    const ser = [], i0 = T.findIndex(t => t > now - 25 * HOUR);
+    for (let i = Math.max(0, i0); i < T.length && T[i] <= now + 12 * HOUR; i++) ser.push({ t: T[i], v: P[i] || 0 });
+    const fi = ser.findIndex(o => o.t > now), kNow = fi < 0 ? ser.length - 1 : Math.max(0, fi - 1);
+    RAIN = { ok: true, wait: false, p24, p12, f12, ser: ser.length > 2 ? ser : null, now: kNow };
   } catch (e) { RAIN = { ok: false, wait: false, p24: 0, p12: 0, f12: 0 }; }
   village();
 }
@@ -969,7 +1025,7 @@ const img = new Image(); img.onload = () => body.classList.add('ready'); img.src
 if (Q.has('static')) frame.remove();
 setTimeout(() => body.classList.add('ready'), 2500);
 document.addEventListener('gesturestart', e => e.preventDefault());
-window.__app = { push, back, openZone, end, reset, classify, evaluate, openPanel, closePanel, setSim: v => { SIM = v; village(); }, OBS };   // for automated preview
+window.__app = { push, back, openZone, end, reset, classify, evaluate, openPanel, closePanel, setSim: v => { SIM = v; village(); }, setRain: r => { RAIN = r; village(); }, OBS };   // for automated preview
 </script>
 </body>
 </html>

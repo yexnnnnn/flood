@@ -142,9 +142,9 @@
 #cut{position:absolute;left:0;top:26px;width:352px;height:240px}
 #cut .z{cursor:pointer} #cut .z .fl{transition:filter .25s ease}
 #cut.sel .z:not(.on) .fl{filter:saturate(.25) brightness(1.04)}
-#cut .tag rect{fill:#fff;filter:drop-shadow(0 1px 2px rgba(80,30,40,.25))}
-#cut .tag text{font:600 8.8px/1 var(--sans);fill:#4a2630}
-#cut .z.on .tag rect{fill:#FF7A45} #cut .z.on .tag text{fill:#fff}
+#cut .tag .ul{stroke:#4a2630;stroke-opacity:.55;stroke-width:.8}
+#cut .tag text{font:500 8.6px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;fill:#4a2630;paint-order:stroke;stroke:#fbeaec;stroke-width:3.2px;stroke-linejoin:round}
+#cut .tag.on text{fill:#FF5A2A;font-weight:600} #cut .tag.on .ul{stroke:#FF5A2A;stroke-opacity:1;stroke-width:1.4}
 /* bottom sheet for a room or a supply */
 #zone{position:absolute;left:12px;right:12px;bottom:12px;z-index:6;border-radius:30px;background:rgba(255,247,243,.9);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 -10px 40px -10px rgba(90,20,40,.45);transform:translateY(calc(100% + 30px));transition:transform .55s cubic-bezier(.32,.72,0,1);
@@ -183,9 +183,9 @@
 .chips2{display:flex;flex-wrap:wrap;gap:7px}
 .chips2 button{height:32px;padding:0 13px;border:0;border-radius:16px;background:rgba(255,255,255,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);font:500 13px var(--sans);color:#4b4752;cursor:pointer}
 .chips2 button[aria-pressed=true]{background:#fff;color:#1f1c22;font-weight:700;box-shadow:0 4px 12px rgba(120,40,80,.12)}
-.step{display:flex;align-items:center;gap:6px}
+.step{display:flex;align-items:center;gap:10px}
 .step button{width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7);font:300 20px/1 var(--sans);color:#2b2a2f;cursor:pointer}
-.step b{width:52px;text-align:center;font:600 21px var(--sans);color:#1f1c22;font-variant-numeric:tabular-nums}
+.step b{width:78px;text-align:center;font:200 44px/1 var(--sans);letter-spacing:-.03em;color:#1f1c22;font-variant-numeric:tabular-nums}
 .fact{display:flex;gap:8px;margin-top:18px}
 .fact button{height:44px;border:0;border-radius:22px;font:600 14.5px var(--sans);cursor:pointer}
 .fact .cx{flex:1;background:rgba(255,255,255,.4);color:#4b4752}.fact .ok2{flex:2;background:#2b292e;color:#fff}
@@ -213,7 +213,7 @@
             <div class="slow">SLOW</div></div>
           <div class="g a tile health press" style="--i:4"><div class="tt">Health<br>Condition</div>
             <svg class="f" width="171" height="177" viewBox="25 560 171 177"><path id="hglow" d="{{F.curve}}" stroke="#68B4B9" stroke-opacity=".54" stroke-width="2" fill="none" style="filter:blur(2px)"/>
-              <path id="hline" d="{{F.curve}}" stroke="#367882" stroke-opacity=".96" stroke-width="2" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><circle id="hdot" cx="155" cy="662" r="5" fill="#E5FAFA" style="transform-origin:155px 662px;opacity:0"/></svg></div>
+              <path id="hline" d="{{F.curve}}" stroke="#367882" stroke-opacity=".96" stroke-width="2" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><line id="hdrop" x1="155" y1="667" x2="155" y2="737" stroke="#367882" stroke-opacity=".45" stroke-width="1" stroke-dasharray="2 3" style="opacity:0"/><circle cx="155" cy="662" r="10" fill="#E5FAFA" fill-opacity=".35" id="hhalo" style="opacity:0"/><circle id="hdot" cx="155" cy="662" r="5" fill="#E5FAFA" style="transform-origin:155px 662px;opacity:0"/></svg></div>
           <div class="g a tile homeT press" style="--i:5"><div class="tt">Home</div><i class="ar"></i></div>
           <div class="g a ec press" style="--i:6"><div class="tt">Emergency<br>Contact</div>
             <div class="av yz" style="left:196px;top:10px;width:66px;height:66px">YZ</div><i class="plus" style="left:270px;top:10px;width:66px;height:66px"></i></div>
@@ -320,6 +320,8 @@ function paneIn(i, d){
     const L = $('#hline'); L.style.transition = 'none'; L.style.strokeDashoffset = 1; L.getBoundingClientRect(); L.style.transition = `stroke-dashoffset 1.6s ${OUT} ${(d + 500) / 1000}s`; L.style.strokeDashoffset = 0;
     anim($('#hglow'), [{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: d + 1200, fill: 'backwards' });
     anim($('#hdot'), [{ opacity: 0, transform: 'scale(0)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 700, delay: d + 1500, easing: SP, fill: 'forwards' });
+    anim($('#hhalo'), [{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: d + 1650, fill: 'forwards' });
+    anim($('#hdrop'), [{ opacity: 0, transform: 'scaleY(0)', transformOrigin: '155px 667px' }, { opacity: 1, transform: 'scaleY(1)', transformOrigin: '155px 667px' }], { duration: 600, delay: d + 1700, easing: OUT, fill: 'forwards' });
   }
   if (i === 2){
     pane.querySelectorAll('.mn').forEach((e, k) => count(e, +e.dataset.n, { dur: 1200, delay: d + 200 + k * 120, suf: ' min' }));
@@ -520,7 +522,7 @@ function drawCut(){
   const order = ['reg', 'med', 'toilet', 'water', 'rest', 'family', 'entrance'], lift = { reg: 4.6, med: 2.7, toilet: 5.4, water: 3.5, rest: 4.4, family: 2.9, entrance: 2.6 };
   order.forEach(k => { const [x, y, t] = LBL[k], [px, py] = iso(x, y, lift[k]), [bx, by] = iso(x, y, .3), w = t.length * 5.1 + 12;
     g.push(`<g class="z tag" data-z="${k}"><line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#fff" stroke-width="1.2"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="2.2" fill="#fff"/>
-      <rect x="${(px - w / 2).toFixed(1)}" y="${(py - 15).toFixed(1)}" width="${w.toFixed(1)}" height="15" rx="7.5"/><text x="${px.toFixed(1)}" y="${(py - 4.6).toFixed(1)}" text-anchor="middle">${t}</text></g>`); });
+      <line class="ul" x1="${(px - w / 2 + 4).toFixed(1)}" y1="${py.toFixed(1)}" x2="${(px + w / 2 - 4).toFixed(1)}" y2="${py.toFixed(1)}"/><rect x="${(px - w / 2).toFixed(1)}" y="${(py - 15).toFixed(1)}" width="${w.toFixed(1)}" height="16" fill="transparent"/><text x="${px.toFixed(1)}" y="${(py - 4).toFixed(1)}" text-anchor="middle">${t}</text></g>`); });
   const svg = $('#cut'); svg.innerHTML = g.join('');
   svg.querySelectorAll('.z').forEach(el => el.addEventListener('click', () => openZone(el.dataset.z)));
 }

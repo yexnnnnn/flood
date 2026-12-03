@@ -137,7 +137,7 @@ UI = {
    precChip='征兆已计入', precSub='天气征兆单独出现只算蓝色', rainChip='雨情已计入', rainSub='下雨会让天气征兆更可信',
    villageNow='村里现在：', obsN='{n} 条观察', toReach='到{k}还差 ', needRain='大雨', needSigns='再 {n} 种不同征兆', yours='你的观察：',
    pTitle='村庄预警', lib='谚语库', back='返回', figOf='条观察', all='全部',
-   rainT='雨量', rainPast='过去 24 小时', rainNext='未来 12 小时', rainSrc='Open-Meteo 模型数据，不是雨量站实测', rainWait='正在获取雨量…',
+   rainT='雨量', now='现在', mmH='每小时雨量 mm', rainPast='过去 24 小时', rainNext='未来 12 小时', rainSrc='Open-Meteo 模型数据，不是雨量站实测', rainWait='正在获取雨量…',
    rainFail='没取到雨量数据，只用居民报告', rainSim='演示：模拟雨情', sim=['无雨', '有雨', '大雨', '暴雨'], rainLv=['无雨', '有雨', '大雨', '暴雨'],
    how='怎么算', c1='出现任何一条老人说的天气征兆，或开始下雨',
    c2='大雨（24 小时 ≥ 25 mm）加 2 种不同征兆；或者暴雨（24 小时 ≥ 50 mm，或预报 12 小时 ≥ 50 mm）',
@@ -155,7 +155,7 @@ UI = {
    precChip='Sign counted', precSub='A weather sign on its own only makes blue', rainChip='Rain counted', rainSub='Rain makes the weather signs more trustworthy',
    villageNow='Village now: ', obsN='{n} observations', toReach='{k} needs ', needRain='heavy rain', needSigns='{n} more different sign(s)', yours='You said: ',
    pTitle='Village alert', lib='Sayings', back='Back', figOf='observations', all='All',
-   rainT='Rainfall', rainPast='past 24 h', rainNext='next 12 h', rainSrc='Open-Meteo model data, not a rain gauge', rainWait='Getting rainfall…',
+   rainT='Rainfall', now='Now', mmH='mm per hour', rainPast='past 24 h', rainNext='next 12 h', rainSrc='Open-Meteo model data, not a rain gauge', rainWait='Getting rainfall…',
    rainFail="No rainfall data; using residents' reports only", rainSim='Demo: simulate rain', sim=['None', 'Rain', 'Heavy', 'Downpour'], rainLv=['no rain', 'rain', 'heavy rain', 'downpour'],
    how='How it is decided', c1="Any weather sign from the elders' sayings, or rain starts",
    c2='Heavy rain (≥ 25 mm in 24 h) plus 2 different signs; or a downpour (≥ 50 mm in 24 h, or forecast in 12 h)',
@@ -166,7 +166,7 @@ UI = {
    strong='signs stacking up', lvSuffix='', kinds=dict(water='River', ground='Ground', sound='Sound', rain='Rain', sky='Sky', animal='Animals', home='At home'),
    act=['Recorded', 'Watch', 'Get ready', 'Leave the riverbed', 'Evacuate now'], mm='mm', ago='{m} min ago', who='Neighbour'),
 }
-VERSION = 'v16'
+VERSION = 'v17'
 SEEDS = [('06', 'A', 125), ('e2', 'B', 70), ('09', 'C', 35)]   # demo only: sign, household, minutes ago
 
 def build(lang):

@@ -2,7 +2,6 @@
 /* ================= 02 (Myself / Family / Safe plan) and 03 (shelter) pages ==================================
    Rebuilt in HTML from the Figma frames 02-1, 02-2, 02-3, 03-1, 03-2 (positions and colours from the SVG exports),
    so text stays sharp on phones and the pages scroll. No phone frame: on a phone the page fills the screen. */
-@font-face{font-family:'VT323';src:url(assets/fonts/VT323.ttf) format('truetype');font-display:swap}
 #pages{position:absolute;inset:0;z-index:35;pointer-events:none;--sp:cubic-bezier(.2,.9,.25,1.08)}
 @supports(transition-timing-function:linear(0,1)){#pages{--sp:linear(0,.006,.025 2.8%,.101 6.1%,.539 18.9%,.721 25.3%,.849 31.5%,.937 38.1%,.968 41.8%,.991 45.7%,1.006 50.1%,1.015 55%,1.017 63.9%,1.001 85.9%,1)}}
 .pg .grain{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:.14;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -161,7 +160,6 @@
 #zone .x{position:absolute;right:16px;top:14px;width:32px;height:32px;display:grid;place-items:center;font-size:18px;color:#9a5a66;cursor:pointer}
 /* living details, as in the reference */
 .pace .glow{animation:pglow 7s ease-in-out infinite alternate}
-.pace .px{position:absolute;left:18px;top:76px;font:400 100px/1 VT323,ui-monospace,monospace;color:#f3f3f2;letter-spacing:-.02em;text-shadow:1.6px 1.2px 0 rgba(196,202,210,.95)}
 .pace .unit{position:absolute;left:139px;top:130px;font:300 18px var(--sans);color:#EEEEEE}
 .av{overflow:hidden}.av::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.18),transparent 40%);animation:spin 6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -210,7 +208,7 @@
           <div class="t lb" style="left:152px;top:288px;--i:0">MOBILITY</div><div class="chip" style="left:230px;top:275px;width:143px;--i:1">Walking Stick</div>
           <div class="chip" style="left:131px;top:320px;width:242px;--i:2">Requires&nbsp; Accompaniment</div>
           <div class="a pace press" style="--i:3"><i class="glow"></i><div class="t" style="left:23px;top:20px;font:300 19.5px/1 var(--sans);color:#F2FCFE">Pace</div>
-            <span class="px" id="px">0.6</span><span class="unit">m/s</span>
+            <svg class="f" width="354" height="177" viewBox="25 373 354 177"><path d="{{F.pace}}" fill="#EEEEEE"/><path d="{{F.ms}}" fill="#EEEEEE"/></svg>
             <div class="slow">SLOW</div></div>
           <div class="g a tile health press" style="--i:4"><div class="tt">Health<br>Condition</div>
             <svg class="f" width="171" height="177" viewBox="25 560 171 177"><path id="hglow" d="{{F.curve}}" stroke="#68B4B9" stroke-opacity=".54" stroke-width="2" fill="none" style="filter:blur(2px)"/>
@@ -318,7 +316,6 @@ function paneIn(i, d){
   const pane = $(`#p02 .pane[data-p="${i}"]`);
   stagger([...pane.querySelectorAll(':scope > *, #famlist > *, #fwrap > *')].filter(e => e.id !== 'famlist' && e.id !== 'fwrap'), d, 70);
   if (i === 1){
-    pixelCount(d + 350);
     const L = $('#hline'); L.style.transition = 'none'; L.style.strokeDashoffset = 1; L.getBoundingClientRect(); L.style.transition = `stroke-dashoffset 1.6s ${OUT} ${(d + 500) / 1000}s`; L.style.strokeDashoffset = 0;
     anim($('#hglow'), [{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: d + 1200, fill: 'backwards' });
     anim($('#hdot'), [{ opacity: 0, transform: 'scale(0)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 700, delay: d + 1500, easing: SP, fill: 'forwards' });
@@ -328,7 +325,6 @@ function paneIn(i, d){
     const fy = pane.querySelector('.fy'); fy.classList.remove('on'); fy.querySelectorAll('.ck svg').forEach((s, k) => s.style.animationDelay = (d + 700 + k * 150) + 'ms'); fy.offsetWidth; fy.classList.add('on');
   }
 }
-function pixelCount(d){ const seq = ['0.0', '0.1', '0.2', '0.3', '0.4', '0.5', '0.6']; let k = 0; setTimeout(function f(){ $('#px').textContent = seq[k]; if (++k < seq.length) setTimeout(f, 70 + k * 14); }, d); }
 document.querySelectorAll('#p02 .tabs button').forEach(b => b.onclick = () => +b.dataset.t !== TAB && tab(+b.dataset.t));
 enter.p02 = () => { stagger([$('#p02 .nm'), $('#p02 .tabs')], 250, 80, -16); tab(TAB, true); };
 $('#famBtn').addEventListener('click', () => { if (body.classList.contains('focus')) return; TAB = 1; openPage('p02', $('#famBtn')); });

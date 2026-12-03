@@ -166,7 +166,7 @@ UI = {
    strong='signs stacking up', lvSuffix='', kinds=dict(water='River', ground='Ground', sound='Sound', rain='Rain', sky='Sky', animal='Animals', home='At home'),
    act=['Recorded', 'Watch', 'Get ready', 'Leave the riverbed', 'Evacuate now'], mm='mm', ago='{m} min ago', who='Neighbour'),
 }
-VERSION = 'v12'
+VERSION = 'v13'
 SEEDS = [('06', 'A', 125), ('e2', 'B', 70), ('09', 'C', 35)]   # demo only: sign, household, minutes ago
 
 def build(lang):

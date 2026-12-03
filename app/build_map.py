@@ -101,11 +101,16 @@ R("  gl.viewport(0, 0, W, Hh); gl.clearColor(0, 0, 0, 0);", "  placePins(VP);\n 
 # ---- ?focus=school: the shelter page (03-1). Pivot on 集贤小学 instead of the home, and draw the walking route
 # (OSM + DEM route from v2/ui/route_data.json) as a line on the ground, with a marker at each end.
 RD = json.load(open(os.path.join(HERE, '..', 'v2', 'ui', 'route_data.json'), encoding='utf-8'))
-sch = RD['shelters']['school']
 to_xz = lambda p: [round((p[0] - LON0) * KX, 1), round(-(p[1] - LAT0) * KY, 1)]
-SCH = to_xz(sch['pt']); ROUTE = [to_xz(p) for p in sch['path']]
-R("addEventListener('message', e => { const m = e.data || {}; if (m.type === 'pins')", f"""const FOCUS = Q.get('focus') === 'school', SCH = {json.dumps(SCH)}, ROUTE = {json.dumps(ROUTE)};
-if (FOCUS) {{ HOME.tx = (SCH[0] * 2 + {hx}) / 3; HOME.tz = (SCH[1] * 2 + {hz}) / 3; HOME.dist = 1250; HOME.pitch = .92; HOME.yaw = .35; CAM.tx = HOME.tx; CAM.tz = HOME.tz; }}
+RT = {k: {'pt': to_xz(v['pt']), 'path': [to_xz(p) for p in v['path']]} for k, v in RD['shelters'].items()}
+R("addEventListener('message', e => { const m = e.data || {}; if (m.type === 'pins')", f"""const RT = {json.dumps(RT)};
+let FOCUS = RT[Q.get('focus')] ? Q.get('focus') : null, SCH = null, ROUTE = null;
+function setFocus(k, fly) {{ if (!RT[k]) return; FOCUS = k; SCH = RT[k].pt; ROUTE = RT[k].path;
+  HOME.tx = (SCH[0] * 2 + {hx}) / 3; HOME.tz = (SCH[1] * 2 + {hz}) / 3;
+  HOME.dist = 700 + Math.hypot(SCH[0] - {hx}, SCH[1] - {hz}) * .45; HOME.pitch = .92; HOME.yaw = .35;
+  if (fly) {{ goal = Object.assign({{}}, HOME); lastInput = now(); }} else {{ CAM.tx = HOME.tx; CAM.tz = HOME.tz; }} }}
+if (FOCUS) setFocus(FOCUS, false);
+addEventListener('message', e => {{ const m = e.data || {{}}; if (m.type === 'focus') setFocus(m.key, true); }});
 const routeSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
 routeSvg.setAttribute('style', 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible');
 routeSvg.innerHTML = '<polyline id="rtC" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>' +

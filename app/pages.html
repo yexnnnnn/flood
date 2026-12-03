@@ -2,7 +2,24 @@
 /* ================= 02 (Myself / Family / Safe plan) and 03 (shelter) pages ==================================
    Rebuilt in HTML from the Figma frames 02-1, 02-2, 02-3, 03-1, 03-2 (positions and colours from the SVG exports),
    so text stays sharp on phones and the pages scroll. No phone frame: on a phone the page fills the screen. */
-#pages{position:absolute;inset:0;z-index:35;pointer-events:none}
+@font-face{font-family:'VT323';src:url(assets/fonts/VT323.ttf) format('truetype');font-display:swap}
+#pages{position:absolute;inset:0;z-index:35;pointer-events:none;--sp:cubic-bezier(.2,.9,.25,1.08)}
+@supports(transition-timing-function:linear(0,1)){#pages{--sp:linear(0,.006,.025 2.8%,.101 6.1%,.539 18.9%,.721 25.3%,.849 31.5%,.937 38.1%,.968 41.8%,.991 45.7%,1.006 50.1%,1.015 55%,1.017 63.9%,1.001 85.9%,1)}}
+.pg .grain{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:.14;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.pg .glowbg{position:absolute;left:-20%;right:-20%;top:120px;height:300px;background:radial-gradient(closest-side,rgba(240,100,165,.45),transparent);animation:pglow 9s ease-in-out infinite alternate;pointer-events:none}
+@keyframes pglow{to{transform:translate(30px,20px) scale(1.15)}}
+.blob{position:absolute;border-radius:50%;filter:blur(50px);pointer-events:none}
+.blob.b1{left:80px;top:130px;width:240px;height:200px;background:#a5224c;opacity:.6;animation:bl1 11s ease-in-out infinite alternate}
+.blob.b2{left:100px;top:290px;width:200px;height:200px;background:#c0406f;opacity:.6;animation:bl2 13s ease-in-out infinite alternate}
+.blob.b3{left:-40px;top:700px;width:480px;height:260px;background:#e3a88c;opacity:.5;animation:bl1 15s ease-in-out infinite alternate-reverse}
+@keyframes bl1{to{transform:translate(30px,40px) scale(1.12)}}
+@keyframes bl2{to{transform:translate(-36px,-30px) scale(.9)}}
+:where(.pg button){border:0;background:none;padding:0;font:inherit;color:inherit;-webkit-appearance:none;appearance:none;transition:transform .5s var(--sp)} .pg button:active{transform:scale(.94)}
+#vdBox{display:block;padding:0}
+#toast{position:absolute;left:50%;top:86px;z-index:60;display:flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 10px;border-radius:20px;background:rgba(28,36,32,.72);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#fff;font:500 13px var(--sans);white-space:nowrap;transform:translate(-50%,-80px) scale(.8);opacity:0;transition:transform .7s var(--sp),opacity .3s;pointer-events:none}
+#toast.on{transform:translate(-50%,0);opacity:1}
+#toast i{width:22px;height:22px;border-radius:50%;background:#7ee08f;display:grid;place-items:center}
 .pg{position:absolute;left:0;top:0;width:402px;height:var(--H,874px);overflow:hidden;visibility:hidden;pointer-events:none;will-change:clip-path,transform}
 .pg.on{visibility:visible;pointer-events:auto}
 .pg .sc{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
@@ -26,15 +43,12 @@
 .nm{position:absolute;left:0;right:0;top:99px;text-align:center;font:500 24.5px/26px 'Roboto Slab',serif;letter-spacing:1.6px;color:#293D32}
 .tabs{position:absolute;left:22px;top:151px;width:358px;height:47px}
 .tabs .pill{position:absolute;left:0;top:0;width:114px;height:47px;border-radius:23.5px;background:rgba(250,253,253,.92);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),inset 0 2px 6px rgba(255,255,255,.7),0 6px 16px -8px rgba(80,30,60,.35);transition:transform .55s cubic-bezier(.34,1.3,.5,1)}
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 6px 20px rgba(150,30,80,.12);transition:transform .7s var(--sp)}
 .tabs button{position:absolute;top:0;width:114px;height:47px;border:0;background:none;cursor:pointer;font:400 14px/47px var(--sans);letter-spacing:.3px;color:#455C66;transition:color .3s}
 .tabs button.on{color:#293D32}
 /* the three tab panes slide sideways; their cards rise in one after another */
-.pane{position:absolute;left:0;top:0;width:402px;transition:transform .55s cubic-bezier(.32,.72,0,1),opacity .4s ease}
-.pane.off{opacity:0;pointer-events:none}
-.rv{opacity:0;transform:translateY(18px) scale(.985)}
-.show .rv{animation:rv .62s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 55ms + 60ms)}
-@keyframes rv{to{opacity:1;transform:none}}
+.pane{position:absolute;left:0;top:0;width:402px}
+.pane.off{display:none}
 .press{transition:transform .25s cubic-bezier(.34,1.56,.64,1)} .press:active{transform:scale(.97)}
 /* 02-1 Myself */
 .big{left:13px;width:378px;border-radius:33px;--b:15px;--e:.62;background:linear-gradient(180deg,rgba(247,250,252,.1),rgba(222,232,233,.07));box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 6px 18px rgba(41,59,61,.1)}
@@ -116,11 +130,14 @@
 .nb{position:absolute;left:274px;width:105px;height:90px;border-radius:45px;--b:6px;--e:.4;background:rgba(255,243,184,.16);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#FFFDEF}
 .nb b{font:300 21px/1 ui-monospace,Menlo,'Roboto Mono',monospace} .nb span{font:400 11px/1 var(--sans);opacity:.85}
-.s03 .ov1,.s03 .ov2{transition:opacity .45s ease,transform .6s cubic-bezier(.32,.72,0,1)}
-.s03.det .ov1{opacity:0;transform:translateY(-24px) scale(.97);pointer-events:none}
-.s03:not(.det) .ov2{opacity:0;pointer-events:none}
-.s03:not(.det) .ov2 .rv{animation:none}
-.s03.det .ov2 .rv{animation:rv .62s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 55ms + 120ms)}
+.s03 .ov1{transition:opacity .4s,transform .7s var(--sp)}
+.s03.det .ov1{opacity:0;transform:translateY(30px) scale(.95);pointer-events:none}
+.s03:not(.det) .ov2{display:none}
+#dots{position:absolute;left:0;right:0;top:843px;display:flex;justify-content:center;gap:6px;transition:opacity .4s}
+#dots i{width:5px;height:5px;border-radius:3px;background:rgba(255,240,230,.45);transition:width .5s var(--sp),background .3s}
+#dots i.a{width:16px;background:#fff6ee}
+.s03.det #dots{opacity:0}
+.vd button{position:absolute;top:0;height:90px;color:#FFF9ED}.vd .pv{left:0;width:96px;font:300 22px/90px var(--sans)}.vd .nx{right:0;width:96px;font:300 22px/90px var(--sans)}.vd .lbl{left:96px;width:162px;font:600 20.5px/90px var(--sans)}
 /* the school, cut open */
 .cutc{left:25px;top:212px;width:352px;height:286px;border-radius:30px;background:rgba(255,249,245,.9);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 14px 34px -14px rgba(90,20,40,.5)}
 .cutc .cap{position:absolute;left:18px;top:16px;font:500 13px/1 var(--sans);color:#5a2a36}
@@ -145,183 +162,306 @@
 #zone li b{font-weight:600;white-space:nowrap} #zone li b.tbc{font-weight:400;color:#9a5a66}
 #zone .std{margin-top:12px;padding:11px 13px;border-radius:16px;background:rgba(200,69,92,.08);font-size:13px;line-height:1.5}
 #zone .x{position:absolute;right:16px;top:14px;width:32px;height:32px;display:grid;place-items:center;font-size:18px;color:#9a5a66;cursor:pointer}
-@media (prefers-reduced-motion:reduce){.rv,.show .rv,.s03.det .ov2 .rv{animation:none;opacity:1;transform:none}}
+/* living details, as in the reference */
+.pace .glow{animation:pglow 7s ease-in-out infinite alternate}
+.pace .px{position:absolute;left:18px;top:76px;font:400 100px/1 VT323,ui-monospace,monospace;color:#f3f3f2;letter-spacing:-.02em;text-shadow:1.6px 1.2px 0 rgba(196,202,210,.95)}
+.pace .unit{position:absolute;left:139px;top:130px;font:300 18px var(--sans);color:#EEEEEE}
+.av{overflow:hidden}.av::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.18),transparent 40%);animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rc .ph{animation:kb 16s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.1) translate(-8px,4px)}}
+.go{isolation:isolate;display:grid;place-items:center}.go::before{content:'';position:absolute;inset:-2px;border-radius:50%;background:#ff7c4e;filter:blur(5px);z-index:-1;animation:gl 2.4s ease-in-out infinite}
+@keyframes gl{50%{transform:scale(1.08);opacity:.85}}
+.go svg{animation:nudge 2.4s ease-in-out infinite}@keyframes nudge{50%{transform:translateX(3px)}}
+.homeT .ar::before{animation:ping 2.4s cubic-bezier(.16,1,.3,1) infinite}
+@keyframes ping{from{transform:scale(.6);opacity:1}to{transform:scale(2.2);opacity:0}}
+.fy .ck svg{stroke-dasharray:14;stroke-dashoffset:14} .fy.on .ck svg{animation:draw .5s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+/* add family member form */
+#fwrap .form{position:absolute;left:24px;width:354px;border-radius:32px;padding:18px 20px 20px;background:linear-gradient(rgba(240,218,232,.95),rgba(222,206,218,.94));box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.7);font-family:var(--sans)}
+.fhead{display:flex;align-items:center;gap:18px;padding-bottom:14px;border-bottom:1px solid rgba(90,80,95,.15)}
+.fhead .av{position:relative;flex:none;width:66px;height:66px}
+.fhead input{flex:1;min-width:0;height:44px;border:0;background:none;outline:none;font:600 21px var(--sans);color:#1f1c22;letter-spacing:.04em;text-transform:uppercase}
+.fhead input::placeholder{font:400 16px var(--sans);color:#7c7484;letter-spacing:0;text-transform:none}
+.fl{display:block;margin:14px 0 8px;font:400 11.5px var(--sans);color:#6b6872}
+.chips2{display:flex;flex-wrap:wrap;gap:7px}
+.chips2 button{height:32px;padding:0 13px;border:0;border-radius:16px;background:rgba(255,255,255,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);font:500 13px var(--sans);color:#4b4752;cursor:pointer}
+.chips2 button[aria-pressed=true]{background:#fff;color:#1f1c22;font-weight:700;box-shadow:0 4px 12px rgba(120,40,80,.12)}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7);font:300 20px/1 var(--sans);color:#2b2a2f;cursor:pointer}
+.step b{width:52px;text-align:center;font:600 21px var(--sans);color:#1f1c22;font-variant-numeric:tabular-nums}
+.fact{display:flex;gap:8px;margin-top:18px}
+.fact button{height:44px;border:0;border-radius:22px;font:600 14.5px var(--sans);cursor:pointer}
+.fact .cx{flex:1;background:rgba(255,255,255,.4);color:#4b4752}.fact .ok2{flex:2;background:#2b292e;color:#fff}
+.add .plus{transition:transform .5s var(--sp)} .add.open .plus{transform:rotate(45deg)}
+@media (prefers-reduced-motion:reduce){#pages *,#pages *::before,#pages *::after{animation:none!important;transition-duration:.01s!important}}
 <!--HTML-->
   <div id="pages">
-    <section class="pg" id="p02">
+    <section class="pg" id="p02"><i class="glowbg"></i>
       <div class="sc" id="p02sc"><div class="cv" style="height:960px">
         <div class="nm">JESSICA WANG</div>
         <div class="tabs"><i class="pill"></i>
           <button data-t="0" style="left:0">FAMILY</button><button data-t="1" style="left:122px">MYSELF</button><button data-t="2" style="left:244px">SAFE PLAN</button></div>
         <!-- 02-2 Family -->
-        <div class="pane" data-p="0">
-          <div class="g fm a1 rv press" style="top:250px;--i:0"><div class="av yz" style="left:20px;top:17px;width:66px;height:66px">YZ</div>
-            <div class="t role" style="color:#2B5365">Emergency contact</div><hr>
-            <div class="t k" style="left:25px">Age</div><div class="t k" style="left:112px">Mobility</div>
-            <div class="t v" style="left:24px">33</div><div class="t v" style="left:112px">Good</div></div>
-          <div class="g fm a2 rv press" style="top:428px;--i:1"><div class="av iw" style="left:20px;top:17px;width:66px;height:66px">IW</div>
-            <div class="t role" style="color:#41576D">Requires accompaniment</div><hr>
-            <div class="t k" style="left:25px">Age</div><div class="t k" style="left:112px">Mobility</div>
-            <div class="t v" style="left:24px">64</div><div class="t v" style="left:112px">Really Slow</div></div>
-          <div class="a add rv press" style="--i:2"><i class="plus"></i>Add family member</div>
+        <div class="pane" data-p="0"><div id="famlist"></div><div id="fwrap"></div>
+          <div class="a add" id="addf"><i class="plus"></i>Add family member</div>
         </div>
         <!-- 02-1 Myself -->
         <div class="pane" data-p="1">
           <div class="g big" style="top:249px;height:597px"></div>
-          <div class="t lb rv" style="left:43px;top:288px;--i:0">AGE</div><div class="chip rv" style="left:83px;top:275px;width:54px;--i:0">64</div>
-          <div class="t lb rv" style="left:152px;top:288px;--i:0">MOBILITY</div><div class="chip rv" style="left:230px;top:275px;width:143px;--i:1">Walking Stick</div>
-          <div class="chip rv" style="left:131px;top:320px;width:242px;--i:2">Requires&nbsp; Accompaniment</div>
-          <div class="a pace rv press" style="--i:3"><i class="glow"></i><div class="t" style="left:23px;top:20px;font:300 19.5px/1 var(--sans);color:#F2FCFE">Pace</div>
-            <svg class="f" width="354" height="177" viewBox="25 373 354 177"><path d="{{F.pace}}" fill="#EEEEEE"/><path d="{{F.ms}}" fill="#EEEEEE"/></svg>
+          <div class="t lb" style="left:43px;top:288px;--i:0">AGE</div><div class="chip" style="left:83px;top:275px;width:54px;--i:0">64</div>
+          <div class="t lb" style="left:152px;top:288px;--i:0">MOBILITY</div><div class="chip" style="left:230px;top:275px;width:143px;--i:1">Walking Stick</div>
+          <div class="chip" style="left:131px;top:320px;width:242px;--i:2">Requires&nbsp; Accompaniment</div>
+          <div class="a pace press" style="--i:3"><i class="glow"></i><div class="t" style="left:23px;top:20px;font:300 19.5px/1 var(--sans);color:#F2FCFE">Pace</div>
+            <span class="px" id="px">0.6</span><span class="unit">m/s</span>
             <div class="slow">SLOW</div></div>
-          <div class="g a tile health rv press" style="--i:4"><div class="tt">Health<br>Condition</div>
-            <svg class="f" width="171" height="177" viewBox="25 560 171 177"><path d="{{F.curve}}" stroke="#68B4B9" stroke-opacity=".54" stroke-width="2" fill="none" style="filter:blur(2px)"/>
-              <path d="{{F.curve}}" stroke="#367882" stroke-opacity=".96" stroke-width="2" fill="none"/><circle cx="155" cy="662" r="5" fill="#E5FAFA"/></svg></div>
-          <div class="g a tile homeT rv press" style="--i:5"><div class="tt">Home</div><i class="ar"></i></div>
-          <div class="g a ec rv press" style="--i:6"><div class="tt">Emergency<br>Contact</div>
+          <div class="g a tile health press" style="--i:4"><div class="tt">Health<br>Condition</div>
+            <svg class="f" width="171" height="177" viewBox="25 560 171 177"><path id="hglow" d="{{F.curve}}" stroke="#68B4B9" stroke-opacity=".54" stroke-width="2" fill="none" style="filter:blur(2px)"/>
+              <path id="hline" d="{{F.curve}}" stroke="#367882" stroke-opacity=".96" stroke-width="2" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><circle id="hdot" cx="155" cy="662" r="5" fill="#E5FAFA" style="transform-origin:155px 662px;opacity:0"/></svg></div>
+          <div class="g a tile homeT press" style="--i:5"><div class="tt">Home</div><i class="ar"></i></div>
+          <div class="g a ec press" style="--i:6"><div class="tt">Emergency<br>Contact</div>
             <div class="av yz" style="left:196px;top:10px;width:66px;height:66px">YZ</div><i class="plus" style="left:270px;top:10px;width:66px;height:66px"></i></div>
         </div>
         <!-- 02-3 Safe plan -->
         <div class="pane" data-p="2">
           <div class="g big" style="top:250px;height:690px"></div>
-          <div class="a rc rv press" style="--i:0" data-open="p03"><div class="ph"></div>
+          <div class="a rc press" style="--i:0" data-open="p03"><div class="ph"></div>
             <div class="rec"><svg width="14" height="8" viewBox="50.5 286 13 6"><path d="{{F.mount}}" stroke="#18363F" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>Recommend</div>
-            <div class="t mn" style="left:16px">65 min</div><div class="t ml" style="left:17px">Estimated walk</div><i class="dv"></i>
-            <div class="t mn" style="left:194px">76 min</div><div class="t ml" style="left:193px">Rain or night</div><i class="hl"></i>
+            <div class="t mn" style="left:16px" data-n="65">65 min</div><div class="t ml" style="left:17px">Estimated walk</div><i class="dv"></i>
+            <div class="t mn" style="left:194px" data-n="76">76 min</div><div class="t ml" style="left:193px">Rain or night</div><i class="hl"></i>
             <div class="t fx">1.7km route&nbsp; ·&nbsp; 40m climb&nbsp; ·&nbsp; 0 steps<br>No river crossing</div>
             <div class="t fx2">same height as home · 830m from the river</div>
             <button class="go" aria-label="Open shelter"><svg width="58" height="58" viewBox="305 513 58 58"><path d="{{F.arrow}}" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button></div>
-          <div class="g caut rv" style="--i:1"><div class="t h">ROUTE CAUTION</div><div class="t b">Low point near the village center</div>
+          <div class="g caut" style="--i:1"><div class="t h">ROUTE CAUTION</div><div class="t b">Low point near the village center</div>
             <div class="t c">Do not enter floodwater. Confirm the route is passable before leaving.</div></div>
-          <div class="a fy rv" style="--i:2"><div class="t h">For you</div>
-            <div class="t it" style="top:56px"><i class="ck"><svg width="10" height="8" viewBox="52 780.6 9 7"><path d="{{F.check}}" fill="#0B2E9E"/></svg></i>No stairs on the route</div>
-            <div class="t it" style="top:87px"><i class="ck"><svg width="10" height="8" viewBox="52 780.6 9 7"><path d="{{F.check}}" fill="#0B2E9E"/></svg></i>Gentle climb: 40m in total</div>
-            <div class="t it" style="top:118px"><i class="ck"><svg width="10" height="8" viewBox="52 780.6 9 7"><path d="{{F.check}}" fill="#0B2E9E"/></svg></i>Doesn't cross the river</div>
+          <div class="a fy" style="--i:2"><div class="t h">For you</div>
+            <div class="t it" style="top:56px"><i class="ck"><svg width="11" height="10" viewBox="0 0 12 10"><path d="M1.5 5l3 3 6-6" fill="none" stroke="#0B2E9E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>No stairs on the route</div>
+            <div class="t it" style="top:87px"><i class="ck"><svg width="11" height="10" viewBox="0 0 12 10"><path d="M1.5 5l3 3 6-6" fill="none" stroke="#0B2E9E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Gentle climb: 40m in total</div>
+            <div class="t it" style="top:118px"><i class="ck"><svg width="11" height="10" viewBox="0 0 12 10"><path d="M1.5 5l3 3 6-6" fill="none" stroke="#0B2E9E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Doesn't cross the river</div>
             <div class="t it" style="top:149px"><i class="ck w"><svg width="3" height="10" viewBox="54.9 872.4 2 8.6"><path d="{{F.excl}}" fill="#fff"/></svg></i>Needs a companion: YZ, 30min away</div></div>
         </div>
       </div></div>
-      <button class="pgBack" aria-label="Back"><svg viewBox="349 37 21 22"><path d="{{F.back}}" stroke="#F5EEE8" stroke-width="1.98" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+      <i class="grain"></i><button class="pgBack" aria-label="Back"><svg viewBox="349 37 21 22"><path d="{{F.back}}" stroke="#F5EEE8" stroke-width="1.98" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
     </section>
 
-    <section class="pg" id="p03">
+    <section class="pg" id="p03"><i class="blob b3"></i><i class="blob b1"></i><i class="blob b2"></i>
       <div class="sc" id="p03sc"><div class="cv s03" id="s03" style="height:874px">
-        <div class="st"><div class="n">Jixian Primary School</div><div class="d">1.6km</div></div>
+        <div class="st" id="shead"><div class="n" id="sname">Jixian Primary School</div><div class="d" id="skm">1.6km</div></div>
         <div class="ov1">
-          <div class="sx" style="top:208px">Your recommended shelter, about 65 min on foot from home.</div>
-          <div class="a mapc rv" style="--i:0"><div class="ld">Loading the 3D map…</div><iframe id="p31map" title="Route to Jixian Primary School"></iframe>
-            <div class="ov" style="top:12px"><span class="cp">65 min · 1.7 km</span><span class="cp">40 m climb</span></div>
-            <div class="ov" style="bottom:12px"><span class="cp"><i style="background:#2F6BFF"></i>Home</span><span class="cp"><i style="background:#FF7A45"></i>School</span><span class="cp">Drag to turn</span></div></div>
-          <button class="g a ob vd rv" id="vdBtn" style="top:745px;--i:1"><span>‹</span>View detail<span>›</span></button>
+          <div class="sx" id="snote" style="top:208px"></div>
+          <div class="a mapc" style="--i:0"><div class="ld">Loading the 3D map…</div><iframe id="p31map" title="Route to Jixian Primary School"></iframe>
+            <div class="ov" style="top:12px" id="mchips"></div>
+            <div class="ov" style="bottom:12px"><span class="cp"><i style="background:#2F6BFF"></i>Home</span><span class="cp"><i style="background:#FF7A45"></i>Shelter</span><span class="cp">Drag to turn</span></div></div>
+          <div class="g a ob vd" id="vdBox" style="top:745px"><button class="pv" id="sprev" aria-label="Previous shelter">‹</button><button class="lbl" id="vdBtn">View detail</button><button class="nx" id="snext" aria-label="Next shelter">›</button></div>
+          <div id="dots"></div>
         </div>
         <div class="ov2">
-          <div class="a cutc rv" style="--i:0"><div class="cap">Tap a room</div><svg id="cut" viewBox="0 0 352 240"></svg><div class="cap2">Sketch of the layout, to be checked on site</div></div>
+          <div class="a cutc" id="cutc"><div class="cap">Tap a room</div><svg id="cut" viewBox="0 0 352 240"></svg><div class="cap2">Sketch of the layout, to be checked on site</div></div>
           <div id="rows"></div>
         </div>
       </div></div>
       <button class="pgBack" aria-label="Back"><svg viewBox="349 37 21 22"><path d="{{F.back}}" stroke="#F5EEE8" stroke-width="1.98" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
-      <div id="zone"><div class="gr"></div><div class="in"></div></div>
+      <i class="grain"></i><div id="zone"><div class="gr"></div><div class="in"></div></div>
     </section>
+  <div id="toast"><i><svg width="11" viewBox="0 0 12 10"><path d="M1.5 5l3 3 6-6" fill="none" stroke="#123" stroke-width="2.6"/></svg></i><span></span></div>
   </div>
 <!--JS-->
-/* ---------------------------------------------------------- 02 / 03 pages: open from where you tapped, slide between tabs, swipe back */
-const EASE = 'cubic-bezier(.32,.72,0,1)';
-const PG = { stack: [] };   // [{id, from: rect in stage px}]
-function rectOf(el){ const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: (r.left - s.left) / S, y: (r.top - s.top) / S, w: r.width / S, h: r.height / S }; }
-function clipFor(r, rad){ return `inset(${r.y.toFixed(1)}px ${(402 - r.x - r.w).toFixed(1)}px ${(H - r.y - r.h).toFixed(1)}px ${r.x.toFixed(1)}px round ${rad}px)`; }
-function openPage(id, fromEl, after){
-  const pg = $('#' + id), from = fromEl ? rectOf(fromEl) : { x: 380, y: H / 2 - 40, w: 22, h: 80 };
-  const under = PG.stack.length ? $('#' + PG.stack[PG.stack.length - 1].id) : null;
-  PG.stack.push({ id, from }); pg.classList.add('on'); pg.style.zIndex = 10 + PG.stack.length;
-  pg.animate([{ clipPath: clipFor(from, 24) }, { clipPath: clipFor({ x: 0, y: 0, w: 402, h: H }, 0) }], { duration: 620, easing: EASE });
-  pg.querySelector('.cv').animate([{ transform: `translate(${(from.x + from.w / 2 - 201) * .35}px, ${(from.y + from.h / 2 - H / 2) * .35}px) scale(.9)`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 620, easing: EASE });
-  if (under) under.animate([{ transform: 'none' }, { transform: 'scale(.94)' }], { duration: 620, easing: EASE, fill: 'forwards' });
-  else ['#mapWrap', '#overlay'].forEach(q => $(q).animate([{ transform: 'none' }, { transform: 'scale(.94)' }], { duration: 620, easing: EASE, fill: 'forwards' }));
-  after && after();
+/* ---------------------------------------------------------- 02 / 03 pages. Motion follows the reference artifact:
+   a circular reveal from the control you tapped, spring easing, items rising out of a blur one after another,
+   numbers that count, lines that draw. */
+const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const SP = getComputedStyle($('#pages')).getPropertyValue('--sp').trim() || 'cubic-bezier(.2,.9,.25,1.08)';
+const OUT = 'cubic-bezier(.16,1,.3,1)';
+const anim = (el, k, o) => RM || !el ? null : el.animate(k, o);
+function stagger(els, base = 0, gap = 60, dist = 22){ els.forEach((e, i) => anim(e, [{ opacity: 0, transform: `translateY(${dist}px) scale(.97)`, filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 900, delay: base + i * gap, easing: SP, fill: 'backwards' })); }
+function count(el, to, { from = 0, dur = 900, dec = 0, suf = '', delay = 0, fmt } = {}){ const t0 = performance.now() + delay;
+  const f = t => { let q = Math.min(1, Math.max(0, (t - t0) / dur)); q = 1 - Math.pow(1 - q, 4); const v = from + (to - from) * q; el.textContent = (fmt ? fmt(v) : v.toFixed(dec)) + suf; if (q < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f); }
+let tT; function toast(m){ const t = $('#toast'); t.querySelector('span').textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 2300); }
+function centre(el){ const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: (r.left + r.width / 2 - s.left) / S, y: (r.top + r.height / 2 - s.top) / S }; }
+
+/* screens: circular reveal from the tapped control; the map behind steps back */
+const PG = { stack: [] }, enter = {};
+function openPage(id, from){
+  const el = $('#' + id), o = from ? centre(from) : { x: 201, y: H / 2 };
+  el.dataset.ox = o.x; el.dataset.oy = o.y; el.classList.add('on'); PG.stack.push(id); el.style.zIndex = 10 + PG.stack.length;
+  anim(el, [{ clipPath: `circle(0px at ${o.x}px ${o.y}px)` }, { clipPath: `circle(1100px at ${o.x}px ${o.y}px)` }], { duration: 850, easing: OUT });
+  if (PG.stack.length === 1) ['#mapWrap', '#overlay'].forEach(q => anim($(q), [{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(.94)', filter: 'brightness(.85)' }], { duration: 850, easing: OUT, fill: 'forwards' }));
+  enter[id] && enter[id](el);
 }
 function closePage(){
-  const top = PG.stack.pop(); if (!top) return; const pg = $('#' + top.id);
-  const under = PG.stack.length ? $('#' + PG.stack[PG.stack.length - 1].id) : null;
-  const a = pg.animate([{ clipPath: clipFor({ x: 0, y: 0, w: 402, h: H }, 0), transform: pg.style.transform || 'none' }, { clipPath: clipFor(top.from, 24), transform: 'none' }], { duration: 520, easing: EASE, fill: 'forwards' });
-  pg.style.transform = '';
-  pg.querySelector('.cv').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease', fill: 'forwards' }).onfinish = e => e.target.cancel();
-  a.onfinish = () => { pg.classList.remove('on'); a.cancel(); if (top.id === 'p03'){ $('#s03').classList.remove('det'); closeZone(); } };
-  const rev = el => el.getAnimations().forEach(x => { x.reverse(); x.onfinish = () => x.cancel(); });
-  if (under) rev(under); else ['#mapWrap', '#overlay'].forEach(q => rev($(q)));
+  const id = PG.stack.pop(); if (!id) return; const el = $('#' + id), x = el.dataset.ox, y = el.dataset.oy;
+  const a = anim(el, [{ clipPath: `circle(1100px at ${x}px ${y}px)` }, { clipPath: `circle(0px at ${x}px ${y}px)` }], { duration: 600, easing: 'cubic-bezier(.6,0,.4,1)' });
+  if (!PG.stack.length) ['#mapWrap', '#overlay'].forEach(q => { const b = anim($(q), [{ transform: 'scale(.94)', filter: 'brightness(.85)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 700, easing: OUT, fill: 'forwards' }); if (b) b.onfinish = () => $(q).getAnimations().forEach(x => x.cancel()); });
+  const done = () => { el.classList.remove('on'); el.style.transform = ''; if (id === 'p03') collapse(true); };
+  a ? a.onfinish = done : done();
 }
-document.querySelectorAll('.pgBack').forEach(b => b.onclick = closePage);
+document.querySelector('#p02 .pgBack').onclick = closePage;
+document.querySelector('#p03 .pgBack').onclick = () => $('#s03').classList.contains('det') ? collapse() : closePage();
+addEventListener('keydown', e => { if (e.key === 'Escape' && PG.stack.length) closePage(); });
 
-/* tabs: the pill slides, the panes slide in the direction you moved, their cards rise in one by one */
-let TAB = 1;
-function setTab(i, anim){
-  const prev = TAB; TAB = i;
-  $('#p02 .pill').style.transform = `translateX(${i * 122}px)`;
+/* ---------------------------------------------------------- 02: tabs */
+let TAB = 1; const PX = [0, 123, 244];
+function tab(i, instant){
+  const prev = TAB; TAB = i; const pill = $('#p02 .pill');
+  pill.style.transform = `translateX(${PX[i]}px)`;
+  if (!instant && prev !== i) anim(pill, [{ scale: '1 1' }, { scale: '1.12 .9' }, { scale: '1 1' }], { duration: 500, easing: 'ease-out', composite: 'add' });
   document.querySelectorAll('#p02 .tabs button').forEach(b => b.classList.toggle('on', +b.dataset.t === i));
-  document.querySelectorAll('#p02 .pane').forEach(p => {
-    const k = +p.dataset.p; p.classList.toggle('off', k !== i); p.classList.remove('show');
-    p.style.transform = k === i ? 'none' : `translateX(${(k < i ? -1 : 1) * 60}px)`;
-    if (k === i){ if (anim){ p.style.transition = 'none'; p.style.transform = `translateX(${(i > prev ? 1 : -1) * 60}px)`; p.offsetWidth; p.style.transition = ''; p.style.transform = 'none'; }
-      requestAnimationFrame(() => p.classList.add('show')); }
-  });
-  $('#p02 .cv').style.height = [720, 900, 960][i] + 'px';
-  if (anim) $('#p02sc').scrollTo({ top: 0, behavior: 'smooth' });
+  document.querySelectorAll('#p02 .pane').forEach(p => p.classList.toggle('off', +p.dataset.p !== i));
+  const pane = $(`#p02 .pane[data-p="${i}"]`); $('#p02sc').scrollTop = 0;
+  $('#p02 .cv').style.height = [famHeight(), 900, 960][i] + 'px';
+  if (!instant && prev !== i){ const dir = i > prev ? 1 : -1; anim(pane, [{ transform: `translateX(${dir * 40}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: SP }); }
+  paneIn(i, instant ? 350 : 80);
 }
-document.querySelectorAll('#p02 .tabs button').forEach(b => b.onclick = () => +b.dataset.t !== TAB && setTab(+b.dataset.t, true));
-$('#famBtn').addEventListener('click', () => { if (body.classList.contains('focus')) return; setTab(1, false); openPage('p02', $('#famBtn')); });
-$('#tentBtn').addEventListener('click', () => { if (body.classList.contains('focus')) return; openPage('p03', $('#tentBtn'), loadP31); });
-document.querySelectorAll('#p02 [data-open="p03"]').forEach(el => el.onclick = () => openPage('p03', el, loadP31));
+function paneIn(i, d){
+  const pane = $(`#p02 .pane[data-p="${i}"]`);
+  stagger([...pane.querySelectorAll(':scope > *, #famlist > *, #fwrap > *')].filter(e => e.id !== 'famlist' && e.id !== 'fwrap'), d, 70);
+  if (i === 1){
+    pixelCount(d + 350);
+    const L = $('#hline'); L.style.transition = 'none'; L.style.strokeDashoffset = 1; L.getBoundingClientRect(); L.style.transition = `stroke-dashoffset 1.6s ${OUT} ${(d + 500) / 1000}s`; L.style.strokeDashoffset = 0;
+    anim($('#hglow'), [{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: d + 1200, fill: 'backwards' });
+    anim($('#hdot'), [{ opacity: 0, transform: 'scale(0)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 700, delay: d + 1500, easing: SP, fill: 'forwards' });
+  }
+  if (i === 2){
+    pane.querySelectorAll('.mn').forEach((e, k) => count(e, +e.dataset.n, { dur: 1200, delay: d + 200 + k * 120, suf: ' min' }));
+    const fy = pane.querySelector('.fy'); fy.classList.remove('on'); fy.querySelectorAll('.ck svg').forEach((s, k) => s.style.animationDelay = (d + 700 + k * 150) + 'ms'); fy.offsetWidth; fy.classList.add('on');
+  }
+}
+function pixelCount(d){ const seq = ['0.0', '0.1', '0.2', '0.3', '0.4', '0.5', '0.6']; let k = 0; setTimeout(function f(){ $('#px').textContent = seq[k]; if (++k < seq.length) setTimeout(f, 70 + k * 14); }, d); }
+document.querySelectorAll('#p02 .tabs button').forEach(b => b.onclick = () => +b.dataset.t !== TAB && tab(+b.dataset.t));
+enter.p02 = () => { stagger([$('#p02 .nm'), $('#p02 .tabs')], 250, 80, -16); tab(TAB, true); };
+$('#famBtn').addEventListener('click', () => { if (body.classList.contains('focus')) return; TAB = 1; openPage('p02', $('#famBtn')); });
+$('#tentBtn').addEventListener('click', () => { if (body.classList.contains('focus')) return; openPage('p03', $('#tentBtn')); });
+document.querySelectorAll('#p02 [data-open="p03"]').forEach(el => el.onclick = e => openPage('p03', e.target.closest('.go') || el));
 
-/* gestures on the pages: swipe sideways between tabs; drag from the left edge to go back */
-(() => {
-  let g = null;
-  $('#pages').addEventListener('pointerdown', e => {
-    const top = PG.stack[PG.stack.length - 1]; if (!top || e.target.closest('#zone')) return;
-    const sr = stage.getBoundingClientRect(), x = (e.clientX - sr.left) / S;
-    g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, edge: x < 26, pg: $('#' + top.id), dir: null };
-  });
-  addEventListener('pointermove', e => {
-    if (!g || e.pointerId !== g.id) return;
-    const dx = (e.clientX - g.x0) / S, dy = (e.clientY - g.y0) / S;
+/* family: the two members from the frame, plus anyone added */
+const FAM = [{ i: 'YZ', r: 'Emergency contact', a: 33, m: 'Good', g: 0 }, { i: 'IW', r: 'Requires accompaniment', a: 64, m: 'Really Slow', g: 1 }];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const famCard = (f, k) => `<div class="g fm ${f.g ? 'a2' : 'a1'} press" style="top:${250 + k * 178}px"><div class="av ${f.g ? 'iw' : 'yz'}" style="left:20px;top:17px;width:66px;height:66px">${esc(f.i)}</div>
+  <div class="t role" style="color:${f.g ? '#41576D' : '#2B5365'}">${esc(f.r)}</div><hr>
+  <div class="t k" style="left:25px">Age</div><div class="t k" style="left:112px">Mobility</div>
+  <div class="t v" style="left:24px">${esc(f.a)}</div><div class="t v" style="left:112px">${esc(f.m)}</div></div>`;
+const FFM = { a: 30, m: 'Good', r: 'Emergency contact' };
+function famHeight(){ return 250 + FAM.length * 178 + ($('#fwrap').firstChild ? 420 : 0) + 110; }
+function layoutFam(){ const y = 250 + FAM.length * 178; const f = $('#fwrap .form'); if (f) f.style.top = y + 'px'; $('#addf').style.top = (y + (f ? f.offsetHeight + 16 : 0)) + 'px'; if (TAB === 0) $('#p02 .cv').style.height = famHeight() + 'px'; }
+function renderFam(){ $('#famlist').innerHTML = FAM.map(famCard).join(''); layoutFam(); }
+const chipRow = (k, opts) => `<div class="chips2" data-k="${k}">${opts.map(o => `<button type="button" aria-pressed="${FFM[k] === o}">${o}</button>`).join('')}</div>`;
+function toggleForm(force){
+  const w = $('#fwrap'), btn = $('#addf'), isOpen = !!w.firstChild, want = force ?? !isOpen;
+  if (want && !isOpen){
+    Object.assign(FFM, { a: 30, m: 'Good', r: 'Emergency contact' });
+    w.innerHTML = `<form class="form" id="fform"><div class="fhead"><span class="av ${FAM.length % 2 ? 'iw' : 'yz'}" id="fav">+</span><input id="fn" placeholder="Name initials, e.g. LM" maxlength="3" autocomplete="off"></div>
+      <span class="fl">Role</span>${chipRow('r', ['Emergency contact', 'Requires accompaniment', 'Lives nearby'])}
+      <span class="fl">Age</span><div class="step"><button type="button" data-d="-1" aria-label="Younger">−</button><b id="fage">30</b><button type="button" data-d="1" aria-label="Older">+</button></div>
+      <span class="fl">Mobility</span>${chipRow('m', ['Good', 'Slow', 'Really Slow', 'Wheelchair'])}
+      <div class="fact"><button type="button" class="cx" id="fcancel">Cancel</button><button class="ok2">Add member</button></div></form>`;
+    const f = $('#fform'); layoutFam(); stagger([f], 0, 0, -10); stagger([...f.querySelectorAll('.fhead,.fl,.chips2,.step,.fact')], 80, 40, 10);
+    btn.classList.add('open'); f.onsubmit = submitFam;
+    $('#fn').oninput = e => { $('#fav').textContent = e.target.value.toUpperCase() || '+'; anim($('#fav'), [{ transform: 'scale(.9)' }, { transform: 'scale(1)' }], { duration: 400, easing: SP }); };
+    f.querySelectorAll('.chips2 button').forEach(b => b.onclick = () => { const row = b.parentNode; FFM[row.dataset.k] = b.textContent; row.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+    f.querySelectorAll('.step button').forEach(b => b.onclick = () => { FFM.a = Math.max(0, Math.min(110, FFM.a + +b.dataset.d)); $('#fage').textContent = FFM.a;
+      anim($('#fage'), [{ transform: `translateY(${-b.dataset.d * 8}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 350, easing: OUT }); });
+    $('#fcancel').onclick = () => toggleForm(false);
+  } else if (!want && isOpen){
+    const f = w.firstChild, a = anim(f, [{ opacity: 1 }, { opacity: 0, transform: 'scale(.95)', filter: 'blur(4px)' }], { duration: 260 });
+    btn.classList.remove('open'); const rm = () => { w.innerHTML = ''; layoutFam(); }; a ? a.onfinish = rm : rm();
+  }
+}
+function submitFam(e){
+  e.preventDefault(); const n = $('#fn').value.trim().toUpperCase();
+  if (!n){ anim($('.fhead'), [{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 350 }); $('#fn').focus(); return; }
+  FAM.push({ i: n, a: FFM.a, m: FFM.m, r: FFM.r, g: FAM.length % 2 }); $('#fwrap').innerHTML = ''; $('#addf').classList.remove('open'); renderFam();
+  anim($('#famlist').lastChild, [{ opacity: 0, transform: 'translateY(30px) scale(.9)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 900, easing: SP });
+  toast('Family member added');
+}
+$('#addf').onclick = () => toggleForm(); renderFam();
+document.querySelector('#p02 .ec .plus').onclick = () => { tab(0); setTimeout(() => toggleForm(true), 250); };
+
+/* swipe sideways between tabs or shelters; drag from the left edge to go back */
+(() => { let g = null;
+  $('#pages').addEventListener('pointerdown', e => { const id = PG.stack[PG.stack.length - 1]; if (!id || e.target.closest('#zone,input,.form')) return;
+    const sr = stage.getBoundingClientRect(); g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, edge: (e.clientX - sr.left) / S < 26, pg: $('#' + id), dir: null }; });
+  addEventListener('pointermove', e => { if (!g || e.pointerId !== g.id) return; const dx = (e.clientX - g.x0) / S, dy = (e.clientY - g.y0) / S;
     if (!g.dir && Math.hypot(dx, dy) > 8) g.dir = Math.abs(dx) > Math.abs(dy) * 1.3 ? 'x' : 'y';
-    if (g.dir === 'x' && g.edge && dx > 0){ g.pg.style.transition = 'none'; g.pg.style.transform = `translateX(${dx}px)`; }
-  });
-  addEventListener('pointerup', e => {
-    if (!g || e.pointerId !== g.id) return; const dx = (e.clientX - g.x0) / S, gg = g; g = null;
-    if (gg.dir !== 'x') return;
-    if (gg.edge){ if (dx > 110) closePage(); else { gg.pg.style.transition = 'transform .4s ' + EASE; gg.pg.style.transform = ''; } return; }
-    if (gg.pg.id === 'p02' && Math.abs(dx) > 50){ const n = Math.max(0, Math.min(2, TAB + (dx < 0 ? 1 : -1))); if (n !== TAB) setTab(n, true); }
-  });
+    if (g.dir === 'x' && g.edge && dx > 0) g.pg.style.transform = `translateX(${dx}px)`; });
+  addEventListener('pointerup', e => { if (!g || e.pointerId !== g.id) return; const dx = (e.clientX - g.x0) / S, gg = g; g = null; if (gg.dir !== 'x') return;
+    if (gg.edge){ if (dx > 110) closePage(); else anim(gg.pg, [{ transform: gg.pg.style.transform }, { transform: 'none' }], { duration: 400, easing: SP }), gg.pg.style.transform = ''; return; }
+    if (Math.abs(dx) < 60) return;
+    if (gg.pg.id === 'p02'){ const n = TAB + (dx < 0 ? 1 : -1); if (n >= 0 && n < 3) tab(n); }
+    if (gg.pg.id === 'p03' && !$('#s03').classList.contains('det')) swap(dx < 0 ? 1 : -1); });
 })();
 
-/* 03: the route map loads the first time the page opens; View detail swaps the map for the school and its supplies */
-function loadP31(){
-  $('#s03').classList.add('show');
+/* ---------------------------------------------------------- 03: shelters. Distances, times and climbs are the OSM + DEM
+   routes from home (v2/ui/route_data.json) at 0.6 m/s, and 0.5 m/s for rain or night. */
+const SPH = 'Sphere Handbook 2018';
+const SHEL = [
+  { key: 'school', n: 'Jixian Primary School', km: 1.7, t: 65, tn: 76, up: 40, river: 835,
+    note: 'Your recommended shelter, about 65 min on foot from home.', cut: true,
+    sup: [
+      { k: 'Restrooms', n: 6, u: 'toilets', z: 'toilet', why: `${SPH}: at most 20 people per toilet. 120 people need 6.` },
+      { k: 'Drinking Water', n: 60, u: 'barrels', z: 'water', why: 'Drinking water for 3 days: 120 people × 3 L × 3 days = 1,080 L, which is 57 barrels of 18.9 L. Rounded up to 60.' },
+      { k: 'Sleeping', n: 120, u: 'places', z: 'rest', why: `${SPH}: at least 3.5 m² of covered space per person, so 120 places need about 420 m², roughly six classrooms.` },
+      { k: 'Blankets', n: 120, u: 'one each', z: 'rest', why: 'One blanket for every sleeping place.' },
+      { k: 'Sleeping Mats', n: 120, u: 'one each', z: 'rest', why: 'One mat for every sleeping place, so nobody sleeps on the bare floor.' },
+      { k: 'Meals', n: 1080, u: '3 days', z: 'reg', why: '3 meals a day for 3 days for 120 people. Handed out at registration.' },
+      { k: 'First-aid Kits', n: null, u: 'to confirm', z: 'med', why: 'Kept at the medical point. No standard number; ask the village doctor.' }] },
+  { key: 'village', n: 'Village Committee', km: 1.2, t: 51, tn: 59, up: 29, river: 443,
+    note: 'The closest, about 51 min on foot. It sits 12 m lower than your home and 443 m from the river.', cut: false,
+    sup: [{ k: 'Restrooms', n: null, u: 'to confirm' }, { k: 'Drinking Water', n: null, u: 'to confirm' }, { k: 'Sleeping', n: null, u: 'to confirm' }] },
+  { key: 'fire', n: 'Fire Station', km: 2.5, t: 91, tn: 107, up: 56, river: 163,
+    note: 'About 91 min on foot, and only 163 m from the river. Use it if the other two cannot be reached.', cut: false,
+    sup: [{ k: 'Restrooms', n: null, u: 'to confirm' }, { k: 'Drinking Water', n: null, u: 'to confirm' }, { k: 'Sleeping', n: null, u: 'to confirm' }] },
+];
+let SI = 0;
+function renderShel(countUp){
+  const s = SHEL[SI];
+  $('#sname').textContent = s.n;
+  countUp ? count($('#skm'), s.km, { dec: 1, suf: 'km', dur: 1000 }) : $('#skm').textContent = s.km.toFixed(1) + 'km';
+  $('#snote').textContent = s.note;
+  $('#mchips').innerHTML = `<span class="cp">${s.t} min · ${s.km} km</span><span class="cp">${s.up} m climb</span><span class="cp">${s.tn} min in rain or at night</span>`;
+  $('#dots').innerHTML = SHEL.map((_, i) => `<i class="${i === SI ? 'a' : ''}"></i>`).join('');
+  try { const f = $('#p31map'); f.src && f.contentWindow.postMessage({ type: 'focus', key: s.key }, '*'); } catch (e) {}
+}
+function loadMap(){
   const f = $('#p31map'); if (f.src) return;
   f.onload = () => setTimeout(() => f.classList.add('on'), 1800);
-  f.src = 'map3d.html?focus=school&bg=E6EDE0&spin=0';
-  $('#s03').classList.add('show');
+  f.src = 'map3d.html?focus=' + SHEL[SI].key + '&bg=E6EDE0&spin=0';
 }
-$('#vdBtn').onclick = () => { drawCut(); $('#s03').classList.add('det'); $('#s03').style.height = (520 + SUP.length * 104 + 30) + 'px'; $('#p03sc').scrollTo({ top: 0 }); };
-document.querySelector('#p03 .pgBack').onclick = () => { const s = $('#s03'); if (s.classList.contains('det')){ closeZone(); s.classList.remove('det'); s.style.height = '874px'; $('#p03sc').scrollTo({ top: 0, behavior: 'smooth' }); } else closePage(); };
-
-/* supplies. Quantities are sized for the 120 sleeping places: Sphere Handbook 2018 minimums, 3 days of stock.
-   Where a number is not set by a standard it says so. */
-const SPH = 'Sphere Handbook 2018';
-const SUP = [
-  { k: 'Restrooms', n: '6', u: 'toilets', z: 'toilet', why: `${SPH}: at most 20 people per toilet. 120 people need 6.` },
-  { k: 'Drinking Water', n: '60', u: 'barrels', z: 'water', why: 'Drinking water for 3 days: 120 people × 3 L × 3 days = 1,080 L, which is 57 barrels of 18.9 L. Rounded up to 60.' },
-  { k: 'Sleeping', n: '120', u: 'places', z: 'rest', why: `${SPH}: at least 3.5 m² of covered space per person, so 120 places need about 420 m², roughly six classrooms.` },
-  { k: 'Blankets', n: '120', u: 'one each', z: 'rest', why: 'One blanket for every sleeping place.' },
-  { k: 'Sleeping Mats', n: '120', u: 'one each', z: 'rest', why: 'One mat for every sleeping place, so nobody sleeps on the bare floor.' },
-  { k: 'Meals', n: '1,080', u: '3 days', z: 'reg', why: '3 meals a day for 3 days for 120 people. Handed out at registration.' },
-  { k: 'First-aid Kits', n: '—', u: 'to confirm', z: 'med', why: 'Kept at the medical point. No standard number; ask the village doctor.' },
-];
-function rowsHTML(){
-  return SUP.map((s, i) => `<button class="g a ob rv" style="top:${520 + i * 104}px;width:234px;--i:${i + 1}" data-sup="${i}"><span class="l">${s.k}</span></button>
-    <div class="g nb rv" style="top:${520 + i * 104}px;--i:${i + 1}"><b>${s.n}</b><span>${s.u}</span></div>`).join('');
+enter.p03 = () => { SI = 0; renderShel(true); loadMap(); stagger([$('#sname'), $('#skm'), $('#snote'), $('.mapc'), $('#vdBox'), $('#dots')], 250, 90, 24); };
+function swap(dir){
+  const h = [$('#shead'), $('#snote')], a = anim($('#shead'), [{ transform: 'none', opacity: 1, filter: 'blur(0)' }, { transform: `translateX(${-dir * 60}px)`, opacity: 0, filter: 'blur(8px)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
+  anim($('#snote'), [{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
+  const go = () => { SI = (SI + dir + SHEL.length) % SHEL.length; renderShel(true);
+    h.forEach((e, k) => anim(e, [{ transform: `translateX(${dir * 60}px)`, opacity: 0, filter: 'blur(8px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 800, delay: k * 60, easing: SP, fill: 'forwards' })); };
+  a ? a.onfinish = go : go();
 }
-$('#rows').innerHTML = rowsHTML();
-document.querySelectorAll('#rows [data-sup]').forEach(b => b.onclick = () => openSup(+b.dataset.sup));
-
+$('#sprev').onclick = () => swap(-1); $('#snext').onclick = () => swap(1);
+function rowsHTML(s){
+  const top = s.cut ? 520 : 212;
+  return s.sup.map((r, i) => `<button class="g a ob" style="top:${top + i * 104}px;width:234px" data-sup="${i}"><span class="l">${r.k}</span></button>
+    <div class="g nb" style="top:${top + i * 104}px"><b data-n="${r.n ?? ''}">${r.n == null ? '—' : r.n}</b><span>${r.u}</span></div>`).join('') +
+    (s.cut ? '' : `<div class="sx" style="top:${top + s.sup.length * 104 + 6}px">No numbers yet for this shelter. Ask the village committee what is stored here.</div>`);
+}
+function rowsIn(d){
+  const rows = [...$('#rows').querySelectorAll('.ob')];
+  rows.forEach((r, i) => { const n = r.nextElementSibling;
+    [r, n].forEach(e => anim(e, [{ opacity: 0, transform: 'translateY(60px) scale(.92)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 1000, delay: d + i * 90, easing: SP, fill: 'backwards' }));
+    const b = n.querySelector('b'); if (b.dataset.n) count(b, +b.dataset.n, { dur: 1100, delay: d + 200 + i * 90, fmt: v => Math.round(v).toLocaleString('en-US') }); });
+}
+$('#vdBtn').onclick = () => {
+  const s = SHEL[SI], c = $('#s03'); c.classList.add('det');
+  $('#cutc').style.display = s.cut ? '' : 'none'; if (s.cut) { drawCut(); stagger([$('#cutc')], 80, 0, 30); }
+  $('#rows').innerHTML = rowsHTML(s); $('#rows').querySelectorAll('[data-sup]').forEach(b => b.onclick = () => openSup(+b.dataset.sup));
+  c.style.height = ((s.cut ? 520 : 212) + s.sup.length * 104 + 80) + 'px'; $('#p03sc').scrollTop = 0; rowsIn(120);
+};
+function collapse(instant){
+  const c = $('#s03'); if (!c.classList.contains('det')) return; closeZone();
+  const fin = () => { c.classList.remove('det'); c.style.height = '874px'; $('#rows').innerHTML = ''; };
+  if (instant) return fin();
+  [...$('#rows').children].reverse().forEach((r, i) => anim(r, [{ opacity: 1 }, { opacity: 0, transform: 'translateY(40px)' }], { duration: 350, delay: i * 30, fill: 'forwards' }));
+  anim($('#cutc'), [{ opacity: 1 }, { opacity: 0, transform: 'translateY(30px) scale(.96)' }], { duration: 350, fill: 'forwards' });
+  setTimeout(() => { fin(); $('#cutc').getAnimations().forEach(a => a.cancel()); stagger([$('.mapc'), $('#vdBox'), $('#dots')], 0, 80, 24); }, 450);
+}
 /* the school, cut open. A sketch: there is no survey or floor plan of 集贤小学 yet, so every room is a planned use. */
 const ZONES = {
   entrance: { t: 'Entrance', sub: 'Main gate', p: 'Where you come in. Follow the route from home; someone at the gate points you to registration.', li: [['Signs to registration', null], ['Torches for night arrivals', null]] },
@@ -376,7 +516,7 @@ function drawCut(){
   [[.9, 8], [1.2, 11.6], [19.2, 7], [19, 12.8], [7.6, 13.2]].forEach(([x, y]) => { const [cx, cy] = iso(x, y, 0);
     g.push(`<ellipse cx="${cx.toFixed(1)}" cy="${(cy + 1).toFixed(1)}" rx="7" ry="3" fill="rgba(60,90,40,.2)"/><circle cx="${cx.toFixed(1)}" cy="${(cy - 9).toFixed(1)}" r="8" fill="#7DBB6A"/><circle cx="${(cx - 2.5).toFixed(1)}" cy="${(cy - 11.5).toFixed(1)}" r="4" fill="#97CE84"/>`); });
   // labels
-  const LBL = { reg: [3.2, 3, 'Registration'], med: [6.5, 3, 'Medical'], toilet: [9, 3, 'Toilets'], water: [10.8, 3, 'Water'], rest: [13.7, 3, 'Rest Area'], family: [17.1, 3, 'Family'], entrance: [4.5, 13.5, 'Entrance'] };
+  const LBL = { reg: [3.2, 3, 'Registration'], med: [6.5, 5, 'Medical'], toilet: [9, 3, 'Toilets'], water: [10.8, 1.2, 'Water'], rest: [13.7, 3, 'Rest Area'], family: [17.1, 3, 'Family'], entrance: [4.5, 13.5, 'Entrance'] };
   const order = ['reg', 'med', 'toilet', 'water', 'rest', 'family', 'entrance'], lift = { reg: 4.6, med: 2.7, toilet: 5.4, water: 3.5, rest: 4.4, family: 2.9, entrance: 2.6 };
   order.forEach(k => { const [x, y, t] = LBL[k], [px, py] = iso(x, y, lift[k]), [bx, by] = iso(x, y, .3), w = t.length * 5.1 + 12;
     g.push(`<g class="z tag" data-z="${k}"><line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#fff" stroke-width="1.2"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="2.2" fill="#fff"/>
@@ -392,8 +532,8 @@ function openZone(k){
     Z.li.map(([n, v]) => `<li><span>${n}</span>${v ? `<b>${v}</b>` : '<b class="tbc">to confirm</b>'}</li>`).join('') + '</ul>');
 }
 function openSup(i){
-  const s = SUP[i]; hi(s.z);
-  sheet(`<h3>${s.k}</h3><div class="sub">${ZONES[s.z].t}</div><ul><li><span>Amount</span><b>${s.n} ${s.u === 'to confirm' ? '' : s.u}</b></li></ul><div class="std">${s.why}</div>`);
+  const s = SHEL[SI].sup[i]; if (!s.z){ sheet(`<h3>${s.k}</h3><div class="sub">${SHEL[SI].n}</div><div class="std">Not known yet. Ask the village committee what is stored at the ${SHEL[SI].n.toLowerCase()}.</div>`); return; } hi(s.z);
+  sheet(`<h3>${s.k}</h3><div class="sub">${ZONES[s.z].t}</div><ul><li><span>Amount</span><b>${s.n == null ? 'to confirm' : s.n.toLocaleString('en-US') + ' ' + s.u}</b></li></ul><div class="std">${s.why}</div>`);
 }
 function closeZone(){ $('#zone').classList.remove('on'); hi(null); }
 (() => {   // drag the sheet down to close it
@@ -402,5 +542,6 @@ function closeZone(){ $('#zone').classList.remove('on'); hi(null); }
   addEventListener('pointermove', e => { if (y0 === null) return; const d = Math.max(0, (e.clientY - y0) / S); z.style.transform = `translateY(${d}px)`; });
   addEventListener('pointerup', e => { if (y0 === null) return; const d = (e.clientY - y0) / S; y0 = null; z.style.transition = ''; z.style.transform = ''; if (d > 70) closeZone(); });
 })();
-function push(id){ id === 'p03' || id === 'p31' ? openPage('p03', null, loadP31) : (setTab(1, false), openPage('p02', null)); }
+
+function push(id){ id === 'p02' ? (TAB = 1, openPage('p02', null)) : openPage('p03', null); }
 function back(){ closePage(); }

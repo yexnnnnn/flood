@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>What do you see? · 沈家庵村 booklet 草稿</title>
+<style>
+@font-face{font-family:Hanuman;src:url(../app/assets/fonts/Hanuman.ttf)}
+@font-face{font-family:Inter;src:url(../app/assets/fonts/Inter.ttf)}
+@font-face{font-family:SC;src:url(fonts/NotoSansSC-Regular.otf);font-weight:400}
+@font-face{font-family:SC;src:url(fonts/NotoSansSC-Bold.otf);font-weight:700}
+@font-face{font-family:SCS;src:url(fonts/NotoSerifSC-Regular.otf)}
+@page{size:106mm 231mm;margin:0}
+:root{--paper:#F6F3EE;--ink:#293D32;--ink2:#5d6b63;--blue:#2f6bff;--yel:#ffb800;--yelT:#c48a00;--ora:#ff5a0a;--red:#ff1450;
+  --why:linear-gradient(180deg,#F9B9E7 0,#F56BA7 24%,#9F617F 54%,#374A31 82%,#DFE5DC 100%);
+  --sans:Inter,SC,sans-serif;--serif:Hanuman,SCS,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#888}
+body{font-family:var(--sans);color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.p{position:relative;width:106mm;height:231mm;overflow:hidden;background:var(--paper);page-break-after:always;break-after:page}
+@media screen{.p{margin:0 auto 6mm}}
+.pad{position:absolute;inset:12mm 9mm 12mm}
+.fol{position:absolute;left:9mm;right:9mm;bottom:6.5mm;display:flex;justify-content:space-between;font:400 6pt/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;opacity:.55}
+.sec{font:400 7pt/1 var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.sec b{font-weight:400;opacity:.5;margin-right:2mm}
+h1{font:450 30pt/1.02 var(--serif);letter-spacing:-.01em}
+h2{font:450 19pt/1.12 var(--serif);margin-top:5mm}
+h2 small{display:block;font:400 9pt/1.4 var(--sans);opacity:.6;margin-top:1.5mm}
+p{font:400 8.6pt/1.75 var(--sans);margin-top:3.2mm}
+.en{font:400 7pt/1.55 var(--sans);opacity:.6;margin-top:2mm}
+.shot{display:block;width:100%;border-radius:4.6mm;box-shadow:0 1.5mm 4mm rgba(40,30,30,.18)}
+.full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dark{color:#FFF9ED}
+.why{background:var(--why)}
+.tool{background:#E6EDE0}
+.hand{background:#E44538 url(../app/assets/pages/bg03.svg) 0 0/100% 100% no-repeat;color:#FFF9ED}
+.num{font:300 34pt/1 var(--sans);letter-spacing:-.03em}
+.num small{font-size:11pt;margin-left:1mm;font-weight:400}
+.lab{font:400 7pt/1.4 var(--sans);opacity:.7;margin-top:1mm}
+.row{display:flex;gap:4mm}
+.ph{display:grid;place-items:center;height:96mm;margin-top:6mm;border-radius:4mm;border:.3mm dashed currentColor;font:400 7.5pt/1.5 var(--sans);text-align:center;opacity:.7;padding:4mm}
+.lv{display:flex;gap:3mm;align-items:flex-start;padding:6.5mm 0;border-top:.25mm solid rgba(41,61,50,.15)}
+.lv i{flex:none;width:5mm;height:5mm;border-radius:50%;margin-top:.6mm;background:var(--c);box-shadow:0 0 0 1.2mm color-mix(in srgb,var(--c) 22%,transparent)}
+.lv b{display:block;font:700 11pt/1.3 var(--sans);color:var(--t,var(--c))}
+.lv span{font:400 8.6pt/1.65 var(--sans)}
+.step{display:flex;gap:3.5mm;padding:7.5mm 0;border-top:.25mm solid rgba(255,249,237,.35)}
+.step em{flex:none;font:300 24pt/1 var(--sans);font-style:normal;width:9mm}
+.step b{display:block;font:700 11pt/1.35 var(--sans)}
+.step span{font:400 8.6pt/1.6 var(--sans);opacity:.9}
+table{width:100%;border-collapse:collapse;margin-top:4mm;font:400 7.4pt/1.35 var(--sans)}
+td,th{padding:2mm 1mm;border-top:.25mm solid rgba(255,249,237,.35);text-align:left;vertical-align:top}
+th{font-weight:400;opacity:.7;font-size:6.4pt;letter-spacing:.04em}
+td.n{font:300 11pt/1 var(--sans)}
+.card{border-radius:4mm;padding:4mm;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 .3mm rgba(255,255,255,.8)}
+.prov{font:400 10.5pt/1.75 SCS,serif}
+.flow{margin-top:7mm;display:flex;flex-direction:column;gap:2.4mm}
+.flow .b{border-radius:3.5mm;padding:4.5mm 4mm;background:#fff;font:400 7.6pt/1.5 var(--sans)}
+.flow .b b{display:block;font-weight:700;font-size:8.6pt}
+.flow .ar{text-align:center;font:300 10pt/1 var(--sans);opacity:.5}
+.big-q{position:absolute;left:9mm;right:9mm;top:56mm;font:400 39pt/1.25 SCS,serif;writing-mode:vertical-rl;height:150mm}
+</style>
+</head>
+<body>
+
+<!-- 1 cover -->
+<section class="p why dark">
+  <div class="pad">
+    <div class="sec" style="opacity:.85">沈家庵村 · 涞水 · 拒马河</div>
+    <h1 style="margin-top:52mm;font-size:40pt">What<br>do you<br>see?</h1>
+    <p style="font-size:10pt;margin-top:7mm">一个让全村一起看天、看水的洪水预警工具</p>
+    <div class="en" style="opacity:.8">A village flood early-warning tool built on what people see, hear and remember.</div>
+  </div>
+  <div class="fol" style="opacity:.8"><span>Booklet · draft 1</span><span>2026</span></div>
+</section>
+
+<!-- 2 statement -->
+<section class="p">
+  <div class="pad">
+    <div class="sec"><b>01</b>Statement</div>
+    <h2>洪水来之前，<br>村子其实早就知道。</h2>
+    <p>山戴了帽，溪水变黄，燕子飞得很低。村里的老人一眼就看得出来，这些说法一代代传下来，变成了谚语。</p>
+    <p>可是这些知识只在嘴上。说的人越来越少，听的人越来越少；真到下大雨的夜里，也没有一个地方能把大家看到的事情放在一起。</p>
+    <p><b>What do you see?</b> 把每一位村民变成一个观察点：把看到、听到的说出来，老人的谚语和真实雨量一起判断，告诉全村现在是什么等级、该做什么、往哪里走。</p>
+    <div class="en">Before a flood, the village already knows. This tool lets everyone report what they notice, and turns old sayings and real rainfall into one clear alert.</div>
+  </div>
+  <div class="fol"><span>Statement</span><span>02</span></div>
+</section>
+
+<!-- 3 statement: one saying -->
+<section class="p" style="background:#fff">
+  <div class="pad">
+    <div class="sec"><b>01</b>Statement</div>
+    <div class="en" style="margin-top:3mm">老人说</div>
+  </div>
+  <div class="big-q">有雨山戴帽<br>无雨云拦腰</div>
+  <div class="pad" style="top:auto;bottom:16mm">
+    <p style="font-size:7.6pt">山顶被云盖住，说明山里水汽多。要接着看云是不是继续变低、变厚。</p>
+    <div class="en">Source: 中国天气网；水利部山洪防御科普资料</div>
+  </div>
+  <div class="fol"><span>Statement</span><span>03</span></div>
+</section>
+
+<!-- 4 why: the river -->
+<section class="p why dark">
+  <div class="pad">
+    <div class="sec"><b>02</b>Why</div>
+    <h2>村子就在河边<small>The village sits beside the Juma River</small></h2>
+    <p>沈家庵村紧挨拒马河。山里下的雨，会顺着沟谷和河道很快下来。</p>
+    <div class="ph">此处放：拒马河洪水照片<br>或村里被淹的影像<br>（待你提供，不用网图）</div>
+    <p>预警发布到县、到乡；可村里的人真正需要知道的是：我家门口现在怎么样，我该走哪条路。</p>
+  </div>
+  <div class="fol" style="opacity:.8"><span>Why</span><span>04</span></div>
+</section>
+
+<!-- 5 why: her -->
+<section class="p why dark">
+  <div class="pad">
+    <div class="sec"><b>02</b>Why</div>
+    <h2>她走得慢<small>She walks slowly</small></h2>
+    <p>她住在一渡新新小镇 1 期，拄拐杖，出门要人陪。村里留下的多是像她这样的老人：走得慢，但最会看天。</p>
+    <div class="row" style="margin-top:8mm;justify-content:space-between">
+      <div><div class="num">64<small>岁</small></div><div class="lab">年龄</div></div>
+      <div><div class="num">0.6<small>m/s</small></div><div class="lab">步行速度</div></div>
+    </div>
+    <div class="row" style="margin-top:14mm;justify-content:space-between">
+      <div><div class="num">1.7<small>km</small></div><div class="lab">到集贤小学</div></div>
+      <div><div class="num">65<small>分</small></div><div class="lab">走过去要多久<br>雨天或夜里 76 分</div></div>
+    </div>
+    <p style="margin-top:9mm">所以预警必须早。等河水涨了再走，她就来不及了。</p>
+  </div>
+  <div class="fol" style="opacity:.8"><span>Why</span><span>05</span></div>
+</section>
+
+<!-- 6 tool: see hear notice -->
+<section class="p tool">
+  <div class="pad">
+    <div class="sec"><b>03</b>Tool</div>
+    <h2>看 · 听 · 察<small>See · Hear · Notice</small></h2>
+    <p>首页只问一个问题，三个动词轮流出现。按住麦克风，说出你看到的就行，不用打字。</p>
+    <div class="row" style="margin-top:6mm">
+      <img class="shot" src="shots/home.png" style="width:50%">
+      <img class="shot" src="shots/hear.png" style="width:50%">
+    </div>
+    <div class="row" style="margin-top:3mm;font:400 6.8pt/1.45 var(--sans)">
+      <div style="width:50%">See → 云、水<br>Notice → 动物、地面</div>
+      <div style="width:50%">Hear → 天空、声音</div>
+    </div>
+  </div>
+  <div class="fol"><span>Tool</span><span>06</span></div>
+</section>
+
+<!-- 7 tool: how it decides -->
+<section class="p tool">
+  <div class="pad">
+    <div class="sec"><b>03</b>Tool</div>
+    <h2>它怎么判断<small>A rule engine, not AI</small></h2>
+    <div class="flow">
+      <div class="b"><b>居民报告</b>邻居说出看到的现象，地图上出现一个点</div>
+      <div class="ar">+</div>
+      <div class="b"><b>老人的谚语</b>23 条天气征兆，8 种河水和山坡异常</div>
+      <div class="ar">+</div>
+      <div class="b"><b>真实雨量</b>Open-Meteo，村子坐标，每 15 分钟更新</div>
+      <div class="ar">↓</div>
+      <div class="b" style="background:#293D32;color:#fff"><b>全村一个等级</b>蓝 · 黄 · 橙 · 红</div>
+    </div>
+    <p style="font-size:7.4pt">天气征兆单独出现，最多到蓝色。黄色要大雨加两种不同征兆，或者暴雨。河水、山坡异常直接到橙色。</p>
+  </div>
+  <div class="fol"><span>Tool</span><span>07</span></div>
+</section>
+
+<!-- 8 tool: alert panel, full bleed -->
+<section class="p">
+  <img class="full" src="shots/alert.png">
+</section>
+
+<!-- 9 tool: family + plan -->
+<section class="p tool">
+  <div class="pad">
+    <div class="sec"><b>03</b>Tool</div>
+    <h2>为她准备的路<small>Myself · Family · Safe plan</small></h2>
+    <p>按她的速度算路线：没有台阶，爬升 40 m，不过河。家里谁是紧急联系人、谁要人陪，都在这里。</p>
+    <div class="row" style="margin-top:6mm">
+      <img class="shot" src="shots/my.png" style="width:50%">
+      <img class="shot" src="shots/plan.png" style="width:50%">
+    </div>
+  </div>
+  <div class="fol"><span>Tool</span><span>09</span></div>
+</section>
+
+<!-- 10 handbook: how to report -->
+<section class="p hand">
+  <div class="pad">
+    <div class="sec"><b>04</b>Handbook on how</div>
+    <h2>怎么报告<small>How to report</small></h2>
+    <div style="margin-top:6mm">
+      <div class="step"><em>1</em><div><b>看到、听到就说</b><span>山戴帽、水变黄、夜里闷雷、燕子低飞，都算。</span></div></div>
+      <div class="step"><em>2</em><div><b>按住麦克风</b><span>说一句话就行。往上滑可以取消。</span></div></div>
+      <div class="step"><em>3</em><div><b>确认</b><span>屏幕会显示它听懂的现象，点确认。</span></div></div>
+      <div class="step"><em>4</em><div><b>看地图上的点</b><span>你的报告变成地图上的一个点，邻居都能看到。</span></div></div>
+      <div class="step"><em>5</em><div><b>看右上角 BE ALERT</b><span>它的颜色就是全村现在的等级。</span></div></div>
+    </div>
+  </div>
+  <div class="fol" style="opacity:.8"><span>Handbook</span><span>10</span></div>
+</section>
+
+<!-- 11 handbook: what each level means -->
+<section class="p">
+  <div class="pad">
+    <div class="sec"><b>04</b>Handbook on how</div>
+    <h2>每一级做什么<small>What to do at each level</small></h2>
+    <div style="margin-top:5mm">
+      <div class="lv" style="--c:var(--blue)"><i></i><div><b>蓝 · 留意</b><span>山地天气可能发生变化，请开始关注云层和天气变化。</span></div></div>
+      <div class="lv" style="--c:var(--yel);--t:var(--yelT)"><i></i><div><b>黄 · 准备</b><span>天气可能向强降雨发展，请准备避险，远离河沟和低洼区域。</span></div></div>
+      <div class="lv" style="--c:var(--ora)"><i></i><div><b>橙 · 离开河沟</b><span>请立即远离河道、沟谷和危险坡体，向安全地点转移。</span></div></div>
+      <div class="lv" style="--c:var(--red)"><i></i><div><b>红 · 立即撤离</b><span>立即向沟谷两侧高处撤离，不要停留观察，不要返回取物。</span></div></div>
+    </div>
+    <p style="font-size:7.4pt">她走得慢，黄色就要动身。</p>
+  </div>
+  <div class="fol"><span>Handbook</span><span>11</span></div>
+</section>
+
+<!-- 12 handbook: where to go -->
+<section class="p hand">
+  <div class="pad">
+    <div class="sec"><b>04</b>Handbook on how</div>
+    <h2>往哪里走<small>Where to go</small></h2>
+    <img class="shot" src="shots/shel.png" style="width:62%;margin:5mm auto 0">
+    <table>
+      <tr><th>避难点</th><th>距离</th><th>步行</th><th>离河</th></tr>
+      <tr><td><b>集贤小学</b><br>推荐</td><td class="n">1.7<small>km</small></td><td>65 分<br>雨夜 76</td><td>835 m</td></tr>
+      <tr><td>村委会<br>最近，比家低 12 m</td><td class="n">1.2<small>km</small></td><td>51 分<br>雨夜 59</td><td>443 m</td></tr>
+      <tr><td>防火站<br>前两个去不了时</td><td class="n">2.5<small>km</small></td><td>91 分<br>雨夜 107</td><td>163 m</td></tr>
+    </table>
+  </div>
+  <div class="fol" style="opacity:.8"><span>Handbook</span><span>12</span></div>
+</section>
+
+<!-- 13 handbook: at the shelter -->
+<section class="p hand">
+  <div class="pad">
+    <div class="sec"><b>04</b>Handbook on how</div>
+    <h2>到了集贤小学<small>At the shelter</small></h2>
+    <img class="shot" src="shots/cut.png" style="width:62%;margin:5mm auto 0">
+    <table>
+      <tr><th colspan="2">按 120 人、住 3 天准备（Sphere 2018）</th></tr>
+      <tr><td>厕所</td><td class="n">6</td></tr>
+      <tr><td>饮用水（18.9 L 桶）</td><td class="n">60</td></tr>
+      <tr><td>床位 · 被子 · 垫子</td><td class="n">120</td></tr>
+      <tr><td>餐</td><td class="n">1080</td></tr>
+      <tr><td>急救包</td><td>待确认</td></tr>
+    </table>
+  </div>
+  <div class="fol" style="opacity:.8"><span>Handbook</span><span>13</span></div>
+</section>
+
+<!-- 14 handbook: sayings card -->
+<section class="p" style="background:#fff">
+  <div class="pad">
+    <div class="sec"><b>04</b>Handbook on how</div>
+    <h2>记住这几句<small>Sayings to remember · 剪下来贴在门后</small></h2>
+    <div class="card" style="margin-top:5mm;background:#F6F3EE;border:.3mm dashed rgba(41,61,50,.35);box-shadow:none">
+      <div class="lv" style="--c:var(--blue);border:0;padding-top:0"><i></i><div><b>天</b><span class="prov">有雨山戴帽，无雨云拦腰<br>天上钩钩云，地下雨淋淋<br>天上灰布悬，雨丝定连绵</span></div></div>
+      <div class="lv" style="--c:#81C784"><i></i><div><b style="color:#3f8a45">动物 · 家里</b><span class="prov">燕子低飞要下雨<br>蚂蚁搬家蛇过道，大雨不久就来到<br>水缸穿裙，大雨淋淋</span></div></div>
+      <div class="lv" style="--c:var(--ora)"><i></i><div><b>水 · 山（马上离开）</b><span class="prov">清水忽变黄，山洪在上方<br>溪水突然涨，树枝顺水淌<br>溪水突然断，山沟莫久看</span></div></div>
+      <div class="lv" style="--c:var(--red)"><i></i><div><b>马上往高处跑</b><span class="prov">山洪响，河水涨</span></div></div>
+    </div>
+  </div>
+  <div class="fol"><span>Handbook</span><span>14</span></div>
+</section>
+
+<!-- 15 notes -->
+<section class="p">
+  <div class="pad">
+    <div class="sec">Notes</div>
+    <h2>还要核实的<small>To confirm</small></h2>
+    <p style="font-size:7.6pt">· 雨量等级参考 GB/T 28592-2012《降水量等级》，数值待核对原文。<br>· 物资按 120 人、3 天、18.9 L 一桶估算，待村委会确认。<br>· 集贤小学剖面图是示意，房间位置待实地核对。<br>· 动物和家里的谚语出处待核实。</p>
+    <h2 style="font-size:13pt;margin-top:9mm">数据来源<small>Sources</small></h2>
+    <p style="font-size:7.6pt">路线和建筑：OpenStreetMap，高程 DEM<br>雨量：Open-Meteo（模型数据，不是雨量站实测）<br>避难所物资：Sphere Handbook 2018<br>谚语解释：中国天气网、水利部、国家应急广播、各地应急管理局科普资料</p>
+  </div>
+  <div class="fol"><span>Notes</span><span>15</span></div>
+</section>
+
+<!-- 16 back cover -->
+<section class="p why dark">
+  <div class="pad" style="display:flex;flex-direction:column;justify-content:flex-end;bottom:18mm">
+    <div class="prov" style="font-size:16pt;line-height:1.6">老人说的话，<br>是村子自己的预警。</div>
+    <div class="en" style="opacity:.8;margin-top:5mm">What do you see? · 沈家庵村洪水预警</div>
+    <div class="ph" style="width:24mm;height:24mm;margin-top:6mm;font-size:6pt;padding:1mm">二维码<br>打开 app</div>
+  </div>
+</section>
+
+</body>
+</html>

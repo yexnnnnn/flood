@@ -225,3 +225,95 @@ open(f'{OUT}/profile.svg', 'w').write(''.join(o))
 stats['low'] = round(lz); stats['high'] = round(hz)
 json.dump(stats, open(f'{OUT}/stats.json', 'w'), ensure_ascii=False, indent=1)
 print(json.dumps(stats, ensure_ascii=False))
+
+
+# ================================================================ booklet v3 figures
+SANS, INTER = 'Noto Sans SC', 'Inter'
+def svgdoc(W, H, body): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">{body}</svg>'
+def txt(x, y, t, size=8, w=400, fill='#293D32', anchor='start', fam=SANS, halo=False):
+    h = ' paint-order="stroke" stroke="#F6F3EE" stroke-width="2.6" stroke-linejoin="round"' if halo else ''
+    return f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" font-family="{fam}" font-size="{size}" font-weight="{w}" fill="{fill}"{h}>{t}</text>'
+
+# 5 ridgeline: the DEM as stacked west-east profiles, north at the back (heights you can read, not a flat map)
+W5, H5 = 250, 250; rows_ = list(range(0, NR, 3)); EX = 0.1   # pt per metre
+gap = (H5 - 112) / len(rows_); o = []
+hr = min(range(NR), key=lambda r: abs((Y1 - (r + .5) * CS) - HOME[1])); hr = min(rows_, key=lambda r: abs(r - hr))
+for k, r in enumerate(rows_):
+    base_y = 96 + k * gap; lat = Y1 - (r + .5) * CS
+    pts = [(c / (NC - 1) * W5, base_y - (Z[r][c] - zmin) * EX) for c in range(NC)]
+    d = 'M0,%.1f ' % (base_y + 2) + ' '.join('L%.1f,%.1f' % p for p in pts) + ' L%d,%.1f Z' % (W5, base_y + 2)
+    o.append(f'<path d="{d}" fill="#F6F3EE" stroke="{"#E8431F" if r == hr else "#293D32"}" stroke-width="{1.1 if r == hr else .45}" stroke-opacity="{1 if r == hr else .75}"/>')
+    # river along this row: low DEM cells within 120 m of the centreline
+    seg = []
+    for c in range(NC):
+        lon = X0 + (c + .5) * CS
+        if hand(lon, lat)[1] < 90: seg.append(pts[c])
+        elif seg: o.append('<polyline points="%s" fill="none" stroke="#3a86a8" stroke-width="1.2" stroke-linecap="round"/>' % ' '.join('%.1f,%.1f' % p for p in seg)); seg = []
+    if seg: o.append('<polyline points="%s" fill="none" stroke="#3a86a8" stroke-width="1.6"/>' % ' '.join('%.1f,%.1f' % p for p in seg))
+    if r == hr:
+        hc = (HOME[0] - X0) / CS - .5; hx = hc / (NC - 1) * W5; hy = base_y - (zat(*HOME) - zmin) * EX
+        o.append(f'<circle cx="{hx:.1f}" cy="{hy:.1f}" r="3.4" fill="#2F6BFF" stroke="#fff" stroke-width="1.2"/>' + txt(hx + 6, hy - 6, '家', 8.5, 700, '#2F6BFF', halo=True))
+o.insert(0, f'<rect width="{W5}" height="{H5}" fill="#F6F3EE"/>')
+pk = max(((r, c) for r in range(NR) for c in range(NC)), key=lambda rc: Z[rc[0]][rc[1]])
+o.append(f'<rect width="{W5}" height="28" fill="#F6F3EE"/>' + txt(4, 11, f'最高 {zmax:.0f} m · 最低 {zmin:.0f} m', 7.5, 400, '#5d6b63') + txt(4, 22, '每条线是一条东西向的地面剖面，北在后', 7, 400, '#5d6b63'))
+o.append(txt(4, H5 - 4, '西', 7, 400, '#5d6b63') + txt(W5 - 4, H5 - 4, '东', 7, 400, '#5d6b63', 'end') + txt(W5 / 2, H5 - 4, f'宽约 {NC * CS * KX / 1000:.1f} km，高度放大约 {EX / (W5 / (NC * CS * KX)):.0f} 倍', 7, 400, '#5d6b63', 'middle'))
+open(f'{OUT}/ridgeline.svg', 'w').write(svgdoc(W5, H5, ''.join(o)))
+stats['zmin'], stats['zmax'] = round(zmin), round(zmax)
+
+# 6 cross-section: 集贤小学 -> home -> across the Juma River (DEM along the line)
+a, b = SH['school']['pt'], HOME
+vx, vy = (b[0] - a[0]) * KX, (b[1] - a[1]) * KY; Lh = math.hypot(vx, vy); ux, uy = vx / Lh, vy / Lh; Ltot = Lh + 1200
+N6 = 240; sec = []
+for i in range(N6 + 1):
+    m = i / N6 * Ltot; lon = a[0] + ux * m / KX; lat = a[1] + uy * m / KY; sec.append((m, zat(lon, lat), hand(lon, lat)[1]))
+W6, H6 = 250, 120; s0 = min(z for _, z, _ in sec) - 4; s1 = max(z for _, z, _ in sec) + 6
+Xs = lambda m: 10 + m / Ltot * (W6 - 20); Ys = lambda z: H6 - 22 - (z - s0) / (s1 - s0) * (H6 - 46)
+ln = ' L'.join(f'{Xs(m):.1f},{Ys(z):.1f}' for m, z, _ in sec)
+o = [f'<path d="M{ln} L{Xs(Ltot):.1f},{H6 - 22} L{Xs(0):.1f},{H6 - 22} Z" fill="#D9D2C6"/><path d="M{ln}" fill="none" stroke="#293D32" stroke-width="1"/>']
+riv = [(m, z) for m, z, d in sec if d < 60]
+if riv:
+    rm = min(riv, key=lambda q: q[1]); o.append(f'<path d="M{Xs(riv[0][0]):.1f},{Ys(rm[1]) - 1:.1f} H{Xs(riv[-1][0]):.1f}" stroke="#3a86a8" stroke-width="3"/>' + txt(Xs(rm[0]), Ys(rm[1]) - 12, '拒马河', 7.5, 400, '#3a86a8', 'middle'))
+for m, lab_, col, an in ((0, '集贤小学', '#E8431F', 'start'), (Lh, '家', '#2F6BFF', 'middle')):
+    z = zat(a[0] + ux * m / KX, a[1] + uy * m / KY)
+    o.append(f'<circle cx="{Xs(m):.1f}" cy="{Ys(z):.1f}" r="3" fill="{col}" stroke="#fff" stroke-width="1"/>' + txt(Xs(m) - (4 if an == 'start' else 0), Ys(z) - 7, lab_, 7.5, 700, col, an))
+o.append(f'<line x1="10" y1="{H6 - 22}" x2="{W6 - 10}" y2="{H6 - 22}" stroke="#293D32" stroke-opacity=".3"/>' + txt(10, H6 - 10, '0', 7, 400, '#5d6b63', fam=INTER) + txt(W6 - 10, H6 - 10, f'{Ltot / 1000:.1f} km', 7, 400, '#5d6b63', 'end', INTER) + txt(W6 / 2, H6 - 10, '剖面：集贤小学 → 家 → 过河往东', 7, 400, '#5d6b63', 'middle'))
+open(f'{OUT}/section.svg', 'w').write(svgdoc(W6, H6, ''.join(o)))
+
+# 7 warning chain (diagram, not data)
+W7, H7 = 250, 290; lv7 = ['气象局', '省', '市', '县', '乡镇', '村委会']; o = []
+for i, t in enumerate(lv7):
+    y = 8 + i * 34; w = 150 - i * 12; x = 20 + (150 - w) / 2
+    o.append(f'<rect x="{x:.1f}" y="{y}" width="{w}" height="24" rx="12" fill="#fff" stroke="#293D32" stroke-opacity=".25"/>' + txt(95, y + 15.5, t, 9, 400, anchor='middle'))
+    o.append(f'<path d="M95,{y + 25} V{y + 33} M91,{y + 29} L95,{y + 33} L99,{y + 29}" fill="none" stroke="#293D32" stroke-width="1"/>')
+yb = 8 + 6 * 34
+o.append(f'<rect x="35" y="{yb}" width="120" height="30" rx="15" fill="#293D32"/>' + txt(95, yb + 19, '村民：收到一个颜色和一句话', 8.5, 700, '#FFF9ED', 'middle'))
+o.append(f'<path d="M160,{yb + 15} C210,{yb + 15} 215,120 175,40" fill="none" stroke="#E8431F" stroke-width="1.1" stroke-dasharray="3 3"/>'
+         f'<path d="M187,{yb - 52} l8,8 m0,-8 l-8,8" stroke="#E8431F" stroke-width="1.6"/>' + txt(200, yb - 40, '看到的', 8, 700, '#E8431F') + txt(200, yb - 29, '传不回去', 8, 700, '#E8431F'))
+o.append(txt(95, H7 - 4, '示意：预警从上往下走一条路', 7, 400, '#5d6b63', 'middle'))
+open(f'{OUT}/chain.svg', 'w').write(svgdoc(W7, H7, ''.join(o)))
+
+# 8 village state (illustration of how reports look on the map; positions are not real reports)
+W8, H8 = 250, 300; box8 = crop(HOME[0] - .0012, HOME[1] + .0012, W8, H8, 1500); P8, s8 = frame(box8, W8, H8)
+o = base(box8, W8, H8, P8, s8, places=False)
+gr = {'b': ('#2f6bff', '#8fb3ff'), 'y': ('#ffb800', '#ffdd55')}
+o.append(''.join(f'<radialGradient id="g{k}"><stop offset="0" stop-color="#fff"/><stop offset=".15" stop-color="{c}" stop-opacity=".9"/><stop offset=".45" stop-color="{c}" stop-opacity=".45"/><stop offset=".75" stop-color="{h}" stop-opacity=".15"/><stop offset="1" stop-color="{h}" stop-opacity="0"/></radialGradient>' for k, (c, h) in gr.items()))
+for dx, dy, k, r in ((-260, 180, 'b', 34), (-190, 140, 'b', 30), (-230, 250, 'y', 40), (140, -120, 'b', 28), (-320, -60, 'b', 26)):
+    x, y = P8(HOME[0] + dx / KX, HOME[1] + dy / KY); o.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="url(#g{k})"/>')
+o.append('<rect x="7" y="8" width="112" height="20" rx="3" fill="#fff" fill-opacity=".85"/>' + txt(12, 21, '示意：圆点位置不是真实报告', 7.5, 400, '#5d6b63'))
+open(f'{OUT}/map_state.svg', 'w').write(finish(o, P8, s8, W8, H8, keys=('school', 'village')))
+
+# 9 shelters by height relative to home and distance from the river
+hz0 = R['home_z']; W9, H9 = 250, 150; o = []
+items = [('家', hz0, R['home_river'], '#2F6BFF')] + [(NAME[k], SH[k]['z'], SH[k]['river'], COL[k]) for k in ('school', 'village', 'fire')]
+Yh = lambda z: 75 - (z - hz0) * 3.2; Xr = lambda d: 30 + d / 900 * (W9 - 100)
+o.append(f'<line x1="22" y1="{Yh(hz0):.1f}" x2="{W9 - 8}" y2="{Yh(hz0):.1f}" stroke="#2F6BFF" stroke-opacity=".4" stroke-dasharray="3 3"/>' + txt(W9 - 8, Yh(hz0) + 10, '和家一样高', 7, 400, '#2F6BFF', 'end'))
+o.append(f'<line x1="22" y1="{H9 - 24}" x2="{W9 - 8}" y2="{H9 - 24}" stroke="#293D32" stroke-opacity=".3"/>' + f'<rect x="12" y="10" width="6" height="{H9 - 34}" fill="#8FC8DE"/>' + txt(15, H9 - 12, '河', 7.5, 700, '#3a86a8', 'middle'))
+for t in (0, 300, 600, 900): o.append(txt(Xr(t), H9 - 12, f'{t} m', 6.5, 400, '#5d6b63', 'middle', INTER))
+o.append(txt(W9 - 8, H9 - 12, '离河距离', 6.5, 400, '#5d6b63', 'end'))
+for n, z, d, c in items:
+    x, y = Xr(min(d, 900)), Yh(z); o.append(f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{x:.1f}" y2="{H9 - 24}" stroke="{c}" stroke-opacity=".4"/><circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="{c}" stroke="#fff" stroke-width="1.4"/>')
+    dy = {'家': 12, '防火站': -6}.get(n, 3)
+    o.append(txt(x + 7, y + dy, f'{n} {z - hz0:+.0f} m', 8, 700, c, halo=True))
+open(f'{OUT}/heights.svg', 'w').write(svgdoc(W9, H9, ''.join(o)))
+json.dump(stats, open(f'{OUT}/stats.json', 'w'), ensure_ascii=False, indent=1)
+print('v3 figures done')

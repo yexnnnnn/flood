@@ -55,7 +55,7 @@
   const LEG = 0.0105;             // half spacing of the double wire
   const BASE_Z = -R * 0.6;        // where the closed stack sits on the ring
   const DROOP = 0.012;            // pages sag slightly away from the wire
-  const BEND = 0.12;              // max page curl while turning
+  const BEND = 0.2;               // max page curl while turning
   const GROUND_Y = -H / 2 - 0.07;
   const HINGE = 0;                // leaves turn right at the fold
   const RB0 = 0.006;              // roll radius of the front cover at the spine
@@ -973,23 +973,14 @@
   // on release a spring brings the book back to its resting pose (whole turns
   // are kept, so a hard fling spins it round before it settles). While idle
   // the book leans slightly toward the pointer.
-  // Closed, the book stands turned well round toward its sewn spine, seen a
-  // little from above and leaning, like the Stripe Press books; open, it
-  // faces the viewer squarely for reading.
+  // Closed, the book rests turned a little toward its wire edge (like a
+  // spine-forward shelf pose); open, it faces the viewer for reading.
   const REST_PITCH = 0.04;
   const restYaw = () => {
     const n = flippedCount();
-    return n === 0 ? 0.66 : n === leaves.length ? -0.66 : 0;
+    return n === 0 ? 0.42 : n === leaves.length ? -0.42 : 0;
   };
-  const restTilt = () => {
-    const n = flippedCount();
-    return n === 0 || n === leaves.length ? 0.16 : 0;
-  };
-  const restRoll = () => {
-    const n = flippedCount();
-    return n === 0 ? -0.07 : n === leaves.length ? 0.07 : 0;
-  };
-  const rot = { yaw: 0.66, pitch: REST_PITCH + 0.16, roll: -0.07, vy: 0, vp: 0, turns: 0 };
+  const rot = { yaw: 0.42, pitch: REST_PITCH, vy: 0, vp: 0, turns: 0 };
   const hover = { x: 0, y: 0, sx: 0, sy: 0, on: false };
   let rotQ = [0, 0, 0, 1];
   let view = M4.ident(), proj = M4.ident(), vp = M4.ident(), eye = [0, 0, 0];
@@ -1002,18 +993,15 @@
     return M4.chain(M4.fromQuat(rotQ), M4.trans(-c, 0, 0));
   }
 
-  // Leaves are stiff and all turn about one hinge line through the middle of
-  // the spine (x = 0, z = Z_MID). A turned leaf lands at its mirror height,
-  // so the left stack is the right stack upside down: both halves of an open
-  // book lie flat, every fore-edge lines up, and the book closed on its back
-  // is the same object as the closed front, turned over.
-  const Z_MID = (leaves[0].zR + CARD_T / 2 + leaves[leaves.length - 1].zR - CARD_T / 2) / 2;
+  // Leaves sit in the clamp at their stack height. A turned leaf folds with a
+  // radius that grows by its depth in the stack, so turned leaves land on
+  // top of each other in order. pickModel is the plane of the flat part.
   function leafMatrix(lf, book) {
     const a = Math.PI * lf.t;
-    lf.theta = 0;
-    lf.rb = 1;
-    const m = M4.chain(book, M4.trans(0, 0, Z_MID), M4.rotY(-a), M4.trans(0, 0, lf.zR - Z_MID));
-    lf.pickModel = m;
+    lf.theta = a;
+    lf.rb = RB0 + (leaves[0].zR - lf.zR);
+    const m = M4.mul(book, M4.trans(0, 0, lf.zR));
+    lf.pickModel = M4.chain(m, M4.trans(HINGE + lf.rb * Math.sin(a), 0, lf.rb * (1 - Math.cos(a))), M4.rotY(-a), M4.trans(-(HINGE + lf.rb * a), 0, 0));
     return m;
   }
   function leafUniforms(prog, lf) {
@@ -1113,7 +1101,7 @@
     const k = 2 * Math.tan(cam.fov / 2), asp = cam.asp, portrait = asp < 0.8;
     const open = leaves[0].t * (1 - leaves[leaves.length - 1].t);
     const wide = lerp(W + 0.12, 2 * W + 0.15, open);
-    return Math.max(H * (portrait ? 1.5 : 1.2) / k, wide * (portrait ? 1.18 : 1.25) / (k * asp));
+    return Math.max(H * (portrait ? 1.5 : 1.32) / k, wide * (portrait ? 1.18 : 1.25) / (k * asp));
   }
   function updateCamera(a) {
     cam.d = fitDist();
@@ -1192,7 +1180,7 @@
       hover.sx = lerp(hover.sx, hover.on && !drag ? hover.x : 0, 1 - Math.exp(-dt * 4));
       hover.sy = lerp(hover.sy, hover.on && !drag ? hover.y : 0, 1 - Math.exp(-dt * 4));
       const lean = 1 / cam.z;   // hold still while zoomed in
-      const ty = restYaw() + rot.turns * Math.PI * 2 + hover.sx * 0.14 * lean, tp = REST_PITCH + restTilt() * lean + hover.sy * 0.09 * lean;
+      const ty = restYaw() + rot.turns * Math.PI * 2 + hover.sx * 0.14 * lean, tp = REST_PITCH + hover.sy * 0.09 * lean;
       const n = 4, h = dt / n;
       for (let i = 0; i < n; i++) {
         rot.vy += (-K * (rot.yaw - ty) - C * rot.vy) * h;
@@ -1201,8 +1189,7 @@
         rot.pitch += rot.vp * h;
       }
     }
-    rot.roll = lerp(rot.roll, restRoll() / cam.z, 1 - Math.exp(-dt * 5));
-    rotQ = Q.mul(Q.axisAngle([0, 0, 1], rot.roll), Q.mul(Q.axisAngle([1, 0, 0], rot.pitch), Q.axisAngle([0, 1, 0], rot.yaw)));
+    rotQ = Q.mul(Q.axisAngle([1, 0, 0], rot.pitch), Q.axisAngle([0, 1, 0], rot.yaw));
   }
   function release(vy, vp) {
     rot.vy = clamp(vy, -40, 40);

@@ -6,19 +6,37 @@
  * wire ring (radius R) and turns around it. The whole book is then laid flat
  * (Rx -90deg) and rotated by the user.
  */
-(() => {
+(async () => {
   'use strict';
+
+  // Pages are pre-rendered from the PDF: pages/p01.jpg ... p24.jpg, printed
+  // double-sided. Leaf k carries page 2k-1 on its front and 2k on its back.
+  const PAGE_COUNT = 24;
+  const pageSrc = (n) => `pages/p${String(n).padStart(2, '0')}.jpg`;
+  const loadImg = (src) => new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = () => rej(new Error('Failed to load ' + src));
+    im.src = src;
+  });
+  let firstPage;
+  try { firstPage = await loadImg(pageSrc(1)); } catch (e) {
+    document.getElementById('loading').textContent = 'Could not load the pages.';
+    console.error(e);
+    return;
+  }
+  const ASPECT = firstPage.naturalWidth / firstPage.naturalHeight;
 
   // ---------------------------------------------------------------- config
   const PX = 500;                 // design px per world unit (1 unit = 100 mm)
   const CW = 580;                 // content width of the original page (px)
   const BIND = 24;                // extra paper on the bound edge for the holes
-  const DW = CW + BIND, DH = 1480;
+  const DW = CW + BIND, DH = Math.round(CW / ASPECT);
   const W = DW / PX, H = DH / PX; // leaf size in world units
   const HX = 30 / PX;             // hole centre distance from bound edge
   const HOLE_W = 17, HOLE_H = 23; // hole size in design px
   const PITCH = 0.0847;           // 3:1 Wire-O pitch (8.47 mm)
-  const HOLES = 33;
+  const HOLES = (() => { const n = Math.floor((H - 0.14) / PITCH) + 1; return n % 2 ? n : n - 1; })();
   const R = 0.044;                // wire ring radius
   const WR = 0.0034;              // wire thickness (radius)
   const LEG = 0.0105;             // half spacing of the double wire
@@ -27,15 +45,7 @@
   const BEND = 0.2;               // max page curl while turning
   const GROUND_Y = -R - WR - 0.001;
 
-  const PAPER = '#f1efe9';
-  const CARD = '#d3cfc6';
-  const INK = '#1d1d1b';
-  const GREY = '#8d8b86';
-  const LINE = '#4d4c48';
-  const RULE = '#cbc8c1';
-  const SANS = '"Inter", "Helvetica Neue", Helvetica, Arial, sans-serif';
-  const SERIF = '"IBM Plex Serif", Georgia, "Times New Roman", serif';
-  const MONO = '"IBM Plex Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
+  const PAPER = '#f2f0ea';
 
   const stage = document.getElementById('stage');
   const loading = document.getElementById('loading');
@@ -173,7 +183,8 @@
     return;
   }
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
-  const SCALE = Math.min(2.4, gl.getParameter(gl.MAX_TEXTURE_SIZE) / DH);
+  const TEX_H = Math.min(screen.width, screen.height) < 700 ? 1400 : 1900;
+  const SCALE = Math.min(TEX_H, gl.getParameter(gl.MAX_TEXTURE_SIZE)) / DH;
 
   // ---------------------------------------------------------------- shaders
   const VS = `#version 300 es
@@ -573,216 +584,47 @@
     x.restore();
   }
 
-  // ---------------------------------------------------------------- page artwork (design px, 580 x 1480)
-  function wrapText(x, text, left, y, maxW, lh) {
-    const words = text.split(' ');
-    let line = '';
-    for (const w of words) {
-      const test = line ? line + ' ' + w : w;
-      if (x.measureText(test).width > maxW && line) {
-        x.fillText(line, left, y);
-        line = w;
-        y += lh;
-      } else line = test;
-    }
-    if (line) { x.fillText(line, left, y); y += lh; }
-    return y;
-  }
-
-  function arrow(x, x1, y1, x2, y2, dashed) {
+  // ---------------------------------------------------------------- leaves
+  // Back sides are stored mirrored so they read correctly from behind.
+  function placePage(x, img, back) {
     x.save();
-    if (dashed) x.setLineDash([4, 3.5]);
-    x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
-    x.setLineDash([]);
-    const a = Math.atan2(y2 - y1, x2 - x1), s = 5.5, w = 0.42;
-    x.beginPath();
-    x.moveTo(x2 - s * Math.cos(a - w), y2 - s * Math.sin(a - w));
-    x.lineTo(x2, y2);
-    x.lineTo(x2 - s * Math.cos(a + w), y2 - s * Math.sin(a + w));
-    x.stroke();
+    if (back) { x.translate(DW, 0); x.scale(-1, 1); } else x.translate(BIND, 0);
+    x.drawImage(img, 0, 0, CW, DH);
     x.restore();
   }
 
-  function numberDot(x, cx, cy, n, fill) {
-    x.beginPath();
-    x.arc(cx, cy, 7.5, 0, Math.PI * 2);
-    x.fillStyle = fill;
-    x.fill();
-    x.lineWidth = 0.8;
-    x.strokeStyle = LINE;
-    x.stroke();
-    x.fillStyle = INK;
-    x.font = `500 8.5px ${SANS}`;
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.fillText(String(n), cx, cy + 0.4);
-    x.textAlign = 'left';
-    x.textBaseline = 'alphabetic';
-  }
-
-  function rule(x, y) {
-    x.fillStyle = RULE;
-    x.fillRect(32, y, CW - 64, 0.8);
-  }
-
-  const BODY = 'In China’s warning system, data circulates and decision-making or institutional factors have played a clear role. Flood warnings travel in one direction. They are issued by the weather bureau, passed down through each administrative level, and arrive in the village as a color and an instruction. Residents sit at the end of this chain: they receive notices and warnings passively, but they do not contribute to them.';
-
-  const LEGEND = [
-    ['1', 'Satellites, radars, 230+ weather stations, water and slope sensors.'],
-    ['2', 'CMA-BJ 3.0 runs hourly; forecasters overlay all sources.'],
-    ['3', 'Weather, water and planning bureaus issue. Orange and red need city leaders’ approval.'],
-    ['4', 'City Early Warning Center triggers all channels.'],
-    ['5', 'District flood control HQ refines it for each subdistrict and township.'],
-    ['6', 'Township work groups; grid workers forward to residents’ groups.'],
-    ['7', 'One-tap call reaches village cadres: loudspeakers, gongs, knocking on doors.'],
-    ['arrow', 'Broadcast to phones within 10 minutes, past every ring.'],
-    ['dash', 'Zero reports and hourly reports go back to the city flood control HQ.'],
-  ];
-
-  function drawPage02(x, fill) {
-    x.fillStyle = INK;
-    x.font = `400 10.5px ${MONO}`;
-    x.fillText('02 WHY', 32, 38);
-    x.textAlign = 'right';
-    x.fillText('Warnings travel one way', CW - 32, 38);
-    x.textAlign = 'left';
-
-    x.font = `400 19px ${SANS}`;
-    x.letterSpacing = '-0.15px';
-    wrapText(x, BODY, 32, 82, 438, 25);
-    x.font = `400 31px ${SANS}`;
-    x.letterSpacing = '-0.4px';
-    x.fillText('Beijing', 32, 522);
-    x.letterSpacing = '0px';
-    rule(x, 546);
-
-    drawDiagram(x, 290, 843, fill);
-    drawLegend(x, 1130, fill);
-    rule(x, 1446);
-  }
-
-  function drawDiagram(x, cx, cy, fill) {
-    const rings = [59, 107, 154, 202];
-    const labels = ['City', 'District', 'Subdistrict', 'Village/Community'];
-    x.lineWidth = 0.8;
-    x.strokeStyle = LINE;
-    rings.forEach((r) => { x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke(); });
-
-    x.font = `400 12.5px ${SERIF}`;
-    x.fillStyle = GREY;
-    x.textAlign = 'center';
-    rings.forEach((r, i) => x.fillText(labels[i], cx, cy - r + 20));
-    x.fillText('Residents', cx, cy - 232);
-    x.textAlign = 'left';
-
-    // residents: a ring of open dots
-    const DOTS = 44, RR = 250, off = Math.PI / DOTS;
-    const dot = (a, r = RR) => {
-      x.beginPath();
-      x.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 3.3, 0, Math.PI * 2);
-      x.fillStyle = fill; x.fill(); x.stroke();
-    };
-    for (let i = 0; i < DOTS; i++) dot(off + (i / DOTS) * Math.PI * 2);
-
-    // broadcast: straight from the city to residents' phones
-    const targets = [2, 4, 6].map((i) => off + (i / DOTS) * Math.PI * 2);
-    const starts = [[cx + 34.5, cy + 2], null, null];
-    const startAngles = [0, 0.42, 0.78];
-    targets.forEach((a, i) => {
-      const ex = cx + Math.cos(a) * (RR - 4.5), ey = cy + Math.sin(a) * (RR - 4.5);
-      const s = starts[i] || [cx + Math.cos(startAngles[i]) * 59, cy + Math.sin(startAngles[i]) * 59];
-      arrow(x, s[0], s[1], ex, ey, false);
-      if (i === 0) {
-        const ang = Math.atan2(ey - s[1], ex - s[0]);
-        x.save();
-        x.translate(s[0] + (ex - s[0]) * 0.40, s[1] + (ey - s[1]) * 0.40);
-        x.rotate(ang);
-        x.font = `400 12px ${SERIF}`;
-        x.fillStyle = GREY;
-        x.fillText('Broadcast, 10 min', 0, -5);
-        x.restore();
-      }
-    });
-
-    // reports flowing back to the city (dashed)
-    const ra = Math.PI * 0.75;
-    arrow(x, cx + Math.cos(ra) * 202, cy + Math.sin(ra) * 202, cx + Math.cos(ra) * 62, cy + Math.sin(ra) * 62, true);
-
-    // the chain: city -> district -> subdistrict -> village -> residents
-    const vx = cx - 9;
-    const nodes = [[5, cy + 83], [6, cy + 130], [7, cy + 178]];
-    let y0 = cy + 7.5;
-    nodes.forEach(([, ny]) => { arrow(x, vx, y0, vx, ny - 7.8, false); y0 = ny + 7.5; });
-    arrow(x, vx, y0, vx, cy + 210.5, false);
-    x.beginPath(); x.arc(vx, cy + 214, 3.3, 0, Math.PI * 2); x.fillStyle = fill; x.fill(); x.stroke();
-    nodes.forEach(([n, ny]) => numberDot(x, vx, ny, n, fill));
-    [1, 2, 3, 4].forEach((n, i) => numberDot(x, cx - 27 + i * 18, cy, n, fill));
-  }
-
-  function drawLegend(x, y, fill) {
-    x.lineWidth = 0.8;
-    x.strokeStyle = LINE;
-    for (const [mark, text] of LEGEND) {
-      const my = y - 4.5;
-      if (mark === 'arrow') arrow(x, 34, my, 47, my, false);
-      else if (mark === 'dash') {
-        x.save(); x.setLineDash([4, 3]); x.beginPath(); x.moveTo(34, my); x.lineTo(47, my); x.stroke(); x.restore();
-      } else numberDot(x, 40, my, mark, fill);
-      x.font = `400 13.4px ${SERIF}`;
-      x.fillStyle = '#3a3936';
-      y = wrapText(x, text, 70, y, 472, 18) + 6;
+  // the printed page is multiplied into the stock, so the paper colour and
+  // tooth show through; the other side shows faintly through thin paper
+  // a few sheets of blank stock are made once and reused for every side
+  const stockCache = new Map();
+  function stock(seed, grain) {
+    const key = (seed % 4) + ':' + grain;
+    if (!stockCache.has(key)) {
+      const [c, x] = makeCanvas();
+      x.fillStyle = PAPER;
+      x.fillRect(0, 0, DW, DH);
+      paperize(x, 11 + (seed % 4), grain);
+      stockCache.set(key, c);
     }
+    return stockCache.get(key);
   }
 
-  function drawCover(x) {
-    x.fillStyle = INK;
-    x.font = `400 10.5px ${MONO}`;
-    x.fillText('Booklet', 32, 38);
-    x.font = `400 31px ${SANS}`;
-    x.letterSpacing = '-0.4px';
-    x.fillText('Uphills', 32, 92);
-    x.letterSpacing = '0px';
-    x.font = `400 10.5px ${MONO}`;
-    x.fillText('Beijing', 32, DH - 34);
-    x.textAlign = 'right';
-    x.fillText('Flood early warning', CW - 32, DH - 34);
-    x.textAlign = 'left';
-  }
-
-  function drawBackCover(x) {
-    x.fillStyle = INK;
-    x.font = `400 10.5px ${MONO}`;
-    x.fillText('Uphills', 32, DH - 34);
-  }
-
-  // content layer in UV space; back sides are drawn as seen, then mirrored
-  function layer(draw, back, fill) {
+  function sideCanvas(own, ownBack, through, throughBack, throughA, seed, grain) {
     const [c, x] = makeCanvas();
-    if (back) { x.translate(DW, 0); x.scale(-1, 1); } else x.translate(BIND, 0);
-    draw(x, fill);
-    return c;
-  }
-
-  function sideCanvas(base, own, through, throughAlpha, seed, grain) {
-    const [c, x] = makeCanvas();
-    x.fillStyle = base;
-    x.fillRect(0, 0, DW, DH);
-    if (through) { x.globalAlpha = throughAlpha; x.drawImage(through, 0, 0, DW, DH); x.globalAlpha = 1; }
-    if (own) x.drawImage(own, 0, 0, DW, DH);
-    paperize(x, seed, grain);
+    x.drawImage(stock(seed, grain), 0, 0, DW, DH);
+    x.globalCompositeOperation = 'multiply';
+    if (through) { x.globalAlpha = throughA; placePage(x, through, throughBack); x.globalAlpha = 1; }
+    if (own) placePage(x, own, ownBack);
+    x.globalCompositeOperation = 'source-over';
     punchHoles(x);
     return c;
   }
 
-  // ---------------------------------------------------------------- leaves
-  // Add more leaves here to extend the booklet.
-  const LEAF_DEFS = [
-    { stock: CARD, thick: 0.006, front: drawCover, back: null },
-    { stock: PAPER, thick: 0.003, front: drawPage02, back: null },
-    { stock: CARD, thick: 0.006, front: null, back: drawBackCover },
-  ];
-
-  const leaves = LEAF_DEFS.map((d, i) => ({ ...d, i, t: 0, anim: null, dir: 1, bendDir: 1, bend: 0, model: null }));
+  const LEAF_COUNT = PAGE_COUNT / 2;
+  const leaves = [...Array(LEAF_COUNT)].map((_, i) => {
+    const cover = i === 0 || i === LEAF_COUNT - 1;
+    return { i, cover, thick: cover ? 0.005 : 0.003, front: 2 * i + 1, back: 2 * i + 2, t: 0, anim: null, dir: 1, bendDir: 1, bend: 0, model: null };
+  });
   {
     let below = 0;
     for (let i = leaves.length - 1; i >= 0; i--) { leaves[i].zR = BASE_Z + below + leaves[i].thick / 2; below += leaves[i].thick; }
@@ -790,25 +632,33 @@
     for (let i = 0; i < leaves.length; i++) { leaves[i].zL = BASE_Z + below + leaves[i].thick / 2; below += leaves[i].thick; }
   }
 
-  function buildTextures() {
-    leaves.forEach((lf, i) => {
-      const card = lf.stock === CARD;
-      const fl = lf.front ? layer(lf.front, false, lf.stock) : null;
-      const bl = lf.back ? layer(lf.back, true, lf.stock) : null;
-      const throughA = card ? 0.0 : 0.05;
-      lf.texFront = uploadCanvas(sideCanvas(lf.stock, fl, bl, throughA, 11 + i * 2, card ? 1.2 : 1), true);
-      lf.texBack = uploadCanvas(sideCanvas(lf.stock, bl, fl, throughA, 12 + i * 2, card ? 1.2 : 1), true);
-    });
+  // blank paper until a leaf's pages have loaded
+  const blank = uploadCanvas(sideCanvas(null, false, null, false, 0, 3, 1), true);
+  leaves.forEach((lf) => { lf.texFront = blank; lf.texBack = blank; });
+
+  const pageImgs = [...Array(PAGE_COUNT)].map((_, i) => (i === 0 ? Promise.resolve(firstPage) : loadImg(pageSrc(i + 1))));
+  const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 120 }) : setTimeout(r, 16)));
+
+  async function buildLeaf(lf) {
+    let f = null, b = null;
+    try { [f, b] = await Promise.all([pageImgs[lf.front - 1], pageImgs[lf.back - 1]]); } catch (e) { console.warn(e); }
+    const a = lf.cover ? 0.02 : 0.045, g = lf.cover ? 1.1 : 1;
+    lf.texFront = uploadCanvas(sideCanvas(f, false, b, true, a, 11 + lf.i * 2, g), true);
+    await idle();
+    lf.texBack = uploadCanvas(sideCanvas(b, true, f, false, a, 12 + lf.i * 2, g), true);
   }
   const grainTex = uploadCanvas(grainCanvas(), false, true);
 
   // ---------------------------------------------------------------- scene state
-  const INIT_Q = Q.mul(Q.axisAngle([1, 0, 0], 0.0), Q.axisAngle([0, 1, 0], -0.1));
-  let rotQ = INIT_Q.slice();
-  let rotVel = [0, 0];
-  let resetAnim = null;
+  // Rotation works like the Stripe Press books: grab and spin with momentum;
+  // on release a spring brings the book back to its resting pose (whole turns
+  // are kept, so a hard fling spins it round before it settles). While idle
+  // the book leans slightly toward the pointer.
+  const REST_YAW = -0.1, REST_PITCH = 0;
+  const rot = { yaw: REST_YAW, pitch: REST_PITCH, vy: 0, vp: 0, target: REST_YAW };
+  const hover = { x: 0, y: 0, sx: 0, sy: 0, on: false };
+  let rotQ = [0, 0, 0, 1];
   let view = M4.ident(), proj = M4.ident(), vp = M4.ident(), eye = [0, 0, 0];
-  const camRight = () => [view[0], view[4], view[8]];
 
   const SPAN = W - HX + R;
   function bookMatrix() {
@@ -846,7 +696,8 @@
   }
   function updateUi() {
     const n = flippedCount();
-    countEl.textContent = n === 0 ? 'Cover' : n === leaves.length ? 'Back' : `${n} / ${leaves.length - 1}`;
+    const pp = (v) => String(v).padStart(2, '0');
+    countEl.textContent = n === 0 ? 'Cover' : n === leaves.length ? 'Back' : `${pp(2 * n - 1)}–${pp(2 * n)}`;
     prevBtn.disabled = n === 0;
     nextBtn.disabled = n === leaves.length;
   }
@@ -859,7 +710,7 @@
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
     const asp = cw / ch, fov = 26 * Math.PI / 180, k = 2 * Math.tan(fov / 2);
-    const d = Math.max(3.55 / k, 3.0 / (k * asp)) * 1.0;
+    const d = Math.max(H * 1.2 / k, (2 * W + 0.15) * 1.2 / (k * asp));
     const el = 54 * Math.PI / 180;
     eye = [0, d * Math.sin(el), d * Math.cos(el)];
     view = M4.lookAt(eye, [0, -0.08, 0.06], [0, 1, 0]);
@@ -912,16 +763,40 @@
   let drag = null;
   let lastTap = 0;
 
+  const ROT_K = 0.0062;
   function rotateBy(dx, dy) {
-    const k = 0.0058;
-    const qy = Q.axisAngle([0, 1, 0], dx * k);
-    const qx = Q.axisAngle(camRight(), dy * k);
-    rotQ = Q.norm(Q.mul(qx, Q.mul(qy, rotQ)));
+    rot.yaw += dx * ROT_K;
+    rot.pitch = clamp(rot.pitch + dy * ROT_K, -1.35, 1.35);
+  }
+  function nearestRestYaw(yaw) {
+    return REST_YAW + Math.round((yaw - REST_YAW) / (Math.PI * 2)) * Math.PI * 2;
+  }
+  function stepRotation(dt) {
+    if (!drag || drag.type !== 'rotate') {
+      // under-damped spring (slight overshoot), sub-stepped for stability
+      const K = 34, C = 7.2;
+      hover.sx = lerp(hover.sx, hover.on && !drag ? hover.x : 0, 1 - Math.exp(-dt * 4));
+      hover.sy = lerp(hover.sy, hover.on && !drag ? hover.y : 0, 1 - Math.exp(-dt * 4));
+      const ty = rot.target + hover.sx * 0.09, tp = REST_PITCH + hover.sy * 0.07;
+      const n = 4, h = dt / n;
+      for (let i = 0; i < n; i++) {
+        rot.vy += (-K * (rot.yaw - ty) - C * rot.vy) * h;
+        rot.vp += (-K * (rot.pitch - tp) - C * rot.vp) * h;
+        rot.yaw += rot.vy * h;
+        rot.pitch += rot.vp * h;
+      }
+    }
+    rotQ = Q.mul(Q.axisAngle([1, 0, 0], rot.pitch), Q.axisAngle([0, 1, 0], rot.yaw));
+  }
+  function release(vy, vp) {
+    rot.vy = clamp(vy, -40, 40);
+    rot.vp = clamp(vp, -20, 20);
+    // predict where the fling would coast to and settle on that whole turn
+    rot.target = nearestRestYaw(rot.yaw + rot.vy * 0.32);
   }
 
   canvas.addEventListener('pointerdown', (e) => {
     canvas.setPointerCapture(e.pointerId);
-    resetAnim = null;
     const hit = pick(e.clientX, e.clientY);
     const base = { x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, lt: performance.now(), moved: false, hit };
     if (hit && hit.u > 0.36) {
@@ -931,9 +806,9 @@
       const len = Math.max(140, Math.hypot(axis[0], axis[1]));
       drag = { ...base, type: 'page', leaf: hit.leaf, t0: hit.leaf.t, axis: [axis[0] / len, axis[1] / len], len, v: 0 };
     } else {
-      drag = { ...base, type: 'rotate' };
+      drag = { ...base, type: 'rotate', vy: 0, vp: 0 };
+      rot.vy = rot.vp = 0;
     }
-    rotVel = [0, 0];
     canvas.classList.add('dragging');
   });
 
@@ -954,7 +829,8 @@
         lf.t = t;
       } else {
         rotateBy(ddx, ddy);
-        rotVel = [lerp(rotVel[0], ddx / dt * 16, 0.5), lerp(rotVel[1], ddy / dt * 16, 0.5)];
+        drag.vy = lerp(drag.vy, ddx * ROT_K / (dt / 1000), 0.5);
+        drag.vp = lerp(drag.vp, ddy * ROT_K / (dt / 1000), 0.5);
       }
     }
     drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = now;
@@ -965,14 +841,17 @@
     const d = drag;
     drag = null;
     canvas.classList.remove('dragging');
-    if (performance.now() - d.lt > 80) rotVel = [0, 0];
+    if (d.type === 'rotate') {
+      const stale = performance.now() - d.lt > 80;
+      release(stale ? 0 : d.vy, stale ? 0 : d.vp);
+    }
     if (!d.moved) {
       if (d.hit) {
         const lf = d.hit.leaf;
         flipTo(lf, targetOf(lf) === 1 ? 0 : 1);
       } else {
         const now = performance.now();
-        if (now - lastTap < 320) resetAnim = { from: rotQ.slice(), start: now };
+        if (now - lastTap < 320) rot.target = nearestRestYaw(rot.yaw);
         lastTap = now;
       }
     } else if (d.type === 'page') {
@@ -985,13 +864,18 @@
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('dblclick', (e) => {
-    if (!pick(e.clientX, e.clientY)) resetAnim = { from: rotQ.slice(), start: performance.now() };
+    if (!pick(e.clientX, e.clientY)) rot.target = nearestRestYaw(rot.yaw);
   });
   canvas.addEventListener('pointermove', (e) => {
+    hover.on = e.pointerType === 'mouse';
+    hover.x = clamp((e.clientX / cw) * 2 - 1, -1, 1);
+    hover.y = clamp((e.clientY / ch) * 2 - 1, -1, 1);
     if (drag) return;
     const hit = pick(e.clientX, e.clientY);
     canvas.style.cursor = hit ? (hit.u > 0.36 ? 'pointer' : 'grab') : 'grab';
   });
+
+  canvas.addEventListener('pointerleave', () => { hover.on = false; });
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
@@ -1038,16 +922,7 @@
       lf.bendDir = lerp(lf.bendDir, lf.dir, 1 - Math.exp(-dt * 10));
       lf.bend = -lf.bendDir * BEND * Math.sin(Math.PI * lf.t);
     }
-    if (!drag && !resetAnim && (Math.abs(rotVel[0]) + Math.abs(rotVel[1]) > 0.01)) {
-      rotateBy(rotVel[0] * dt * 60 / 16, rotVel[1] * dt * 60 / 16);
-      const f = Math.exp(-dt * 4.5);
-      rotVel = [rotVel[0] * f, rotVel[1] * f];
-    }
-    if (resetAnim) {
-      const k = clamp((now - resetAnim.start) / 900, 0, 1);
-      rotQ = Q.slerp(resetAnim.from, INIT_Q, easeInOut(k));
-      if (k >= 1) resetAnim = null;
-    }
+    stepRotation(dt);
 
     const book = bookMatrix();
     for (const lf of leaves) lf.model = leafMatrix(lf, book);
@@ -1075,8 +950,7 @@
 
     gl.enable(gl.CULL_FACE);
     for (const lf of leaves) {
-      const card = lf.stock === CARD;
-      gl.uniform1f(progMain.u.uGrainAmt, card ? 0.0012 : 0.0008);
+      gl.uniform1f(progMain.u.uGrainAmt, lf.cover ? 0.0011 : 0.0008);
       gl.cullFace(gl.BACK);
       draw(progMain, leafMesh, lf.model, 0, lf.bend, lf.texFront);
       gl.cullFace(gl.FRONT);
@@ -1096,22 +970,13 @@
   }
 
   // ---------------------------------------------------------------- boot
-  function fontsReady() {
-    if (!document.fonts) return Promise.resolve();
-    const wanted = [`400 19px ${SANS}`, `500 9px ${SANS}`, `400 13px ${SERIF}`, `400 11px ${MONO}`];
-    const all = Promise.all(wanted.map((f) => document.fonts.load(f).catch(() => null)));
-    return Promise.race([all, new Promise((r) => setTimeout(r, 3000))]);
-  }
-
-  fontsReady().then(() => {
-    buildTextures();
-    updateUi();
-    loading.classList.add('done');
-    requestAnimationFrame((t) => { lastT = t; frame(t); });
-    // open the cover once so the inside is visible
-    setTimeout(() => { if (flippedCount() === 0 && !drag) { flipTo(leaves[0], 1); updateUi(); } }, 900);
-  });
-
+  await buildLeaf(leaves[0]);
+  updateUi();
+  loading.classList.add('done');
+  requestAnimationFrame((t) => { lastT = t; frame(t); });
   // exposed for debugging in the console
-  window.booklet = { next, prev, leaves, setRotation: (q) => { rotQ = Q.norm(q); } };
+  window.booklet = { next, prev, leaves, rot };
+  for (const lf of leaves.slice(1)) { await idle(); await buildLeaf(lf); }
+  window.booklet.ready = true;
+
 })();

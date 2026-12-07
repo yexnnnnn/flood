@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Ants Move Uphills · Stab-bound</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="ui top">
+    <span>The Ants Move Uphills</span>
+    <span>Shenjia'an, Laishui</span>
+  </header>
+
+  <aside class="finish" role="group" aria-label="Cover finish">
+    <div class="opt" data-key="card">
+      <span class="label">Board</span>
+      <button type="button" data-val="white">White</button>
+      <button type="button" data-val="olive">Olive</button>
+      <button type="button" data-val="brown">Brown</button>
+    </div>
+    <div class="opt" data-key="foil">
+      <span class="label">Foil</span>
+      <button type="button" data-val="gold">Gold</button>
+      <button type="button" data-val="silver">Silver</button>
+    </div>
+    <div class="opt" data-key="text">
+      <span class="label">Cover type</span>
+      <button type="button" data-val="foil">Foil</button>
+      <button type="button" data-val="ink">Ink</button>
+    </div>
+    <div class="opt" data-key="photo">
+      <span class="label">Photo</span>
+      <button type="button" data-val="print">Direct</button>
+      <button type="button" data-val="base">White base</button>
+    </div>
+    <div class="opt" data-key="photofoil">
+      <span class="label">Photo foil</span>
+      <button type="button" data-val="on">Ring &amp; highlights</button>
+      <button type="button" data-val="off">None</button>
+    </div>
+    <div class="opt" data-key="thread">
+      <span class="label">Thread</span>
+      <button type="button" data-val="white">Linen white</button>
+      <button type="button" data-val="grey">Silver grey</button>
+      <button type="button" data-val="black">Black</button>
+    </div>
+    <div class="opt" data-key="back">
+      <span class="label">Back cover</span>
+      <button type="button" data-val="print">Ink</button>
+      <button type="button" data-val="white">White ink</button>
+    </div>
+  </aside>
+
+  <footer class="ui bottom">
+    <span class="hint">Drag to spin &middot; Click a page to turn &middot; Pinch or scroll wheel to zoom, then drag to look around</span>
+    <div class="right">
+      <nav class="zoom" aria-label="Zoom">
+        <button id="zoomout" type="button" aria-label="Zoom out">&minus;</button>
+        <button id="zoomlevel" type="button" aria-label="Reset zoom">100%</button>
+        <button id="zoomin" type="button" aria-label="Zoom in">+</button>
+      </nav>
+      <nav>
+        <button id="prev" type="button" aria-label="Previous spread"><svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1"><path d="M13 5H1M5 1L1 5l4 4"/></svg></button>
+        <span id="count">Cover</span>
+        <button id="next" type="button" aria-label="Next spread"><svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1"><path d="M1 5h12M9 1l4 4-4 4"/></svg></button>
+      </nav>
+    </div>
+  </footer>
+
+  <div id="loading" class="ui">Loading</div>
+  <noscript><p class="ui fallback">This booklet needs JavaScript and WebGL 2.</p></noscript>
+
+  <script src="main.js"></script>
+</body>
+</html>

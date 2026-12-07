@@ -1,0 +1,1117 @@
+/*
+ * Wire-O bound booklet in plain WebGL 2 (no dependencies).
+ *
+ * Book space: the wire's axis runs along +Y through the origin; pages lie in
+ * the XY plane with their printed front facing +Z. Each leaf hangs on the
+ * wire ring (radius R) and turns around it. The whole book is then laid flat
+ * (Rx -90deg) and rotated by the user.
+ */
+(() => {
+  'use strict';
+
+  // ---------------------------------------------------------------- config
+  const PX = 500;                 // design px per world unit (1 unit = 100 mm)
+  const CW = 580;                 // content width of the original page (px)
+  const BIND = 24;                // extra paper on the bound edge for the holes
+  const DW = CW + BIND, DH = 1480;
+  const W = DW / PX, H = DH / PX; // leaf size in world units
+  const HX = 30 / PX;             // hole centre distance from bound edge
+  const HOLE_W = 17, HOLE_H = 23; // hole size in design px
+  const PITCH = 0.0847;           // 3:1 Wire-O pitch (8.47 mm)
+  const HOLES = 33;
+  const R = 0.044;                // wire ring radius
+  const WR = 0.0034;              // wire thickness (radius)
+  const LEG = 0.0105;             // half spacing of the double wire
+  const BASE_Z = -R * 0.6;        // where the closed stack sits on the ring
+  const DROOP = 0.012;            // pages sag slightly away from the wire
+  const BEND = 0.2;               // max page curl while turning
+  const GROUND_Y = -R - WR - 0.001;
+
+  const PAPER = '#f1efe9';
+  const CARD = '#d3cfc6';
+  const INK = '#1d1d1b';
+  const GREY = '#8d8b86';
+  const LINE = '#4d4c48';
+  const RULE = '#cbc8c1';
+  const SANS = '"Inter", "Helvetica Neue", Helvetica, Arial, sans-serif';
+  const SERIF = '"IBM Plex Serif", Georgia, "Times New Roman", serif';
+  const MONO = '"IBM Plex Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
+
+  const stage = document.getElementById('stage');
+  const loading = document.getElementById('loading');
+  const countEl = document.getElementById('count');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+
+  // ---------------------------------------------------------------- math
+  const V3 = {
+    sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+    add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+    scale: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
+    dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+    cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+    len: (a) => Math.hypot(a[0], a[1], a[2]),
+    norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+  };
+
+  const M4 = {
+    ident() { const m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; },
+    mul(a, b) {
+      const o = new Float32Array(16);
+      for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+        o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+      }
+      return o;
+    },
+    chain(...ms) { return ms.reduce((acc, m) => M4.mul(acc, m)); },
+    trans(x, y, z) { const m = M4.ident(); m[12] = x; m[13] = y; m[14] = z; return m; },
+    rotX(a) { const c = Math.cos(a), s = Math.sin(a), m = M4.ident(); m[5] = c; m[6] = s; m[9] = -s; m[10] = c; return m; },
+    rotY(a) { const c = Math.cos(a), s = Math.sin(a), m = M4.ident(); m[0] = c; m[2] = -s; m[8] = s; m[10] = c; return m; },
+    fromQuat([x, y, z, w]) {
+      const m = M4.ident();
+      m[0] = 1 - 2 * (y * y + z * z); m[1] = 2 * (x * y + z * w); m[2] = 2 * (x * z - y * w);
+      m[4] = 2 * (x * y - z * w); m[5] = 1 - 2 * (x * x + z * z); m[6] = 2 * (y * z + x * w);
+      m[8] = 2 * (x * z + y * w); m[9] = 2 * (y * z - x * w); m[10] = 1 - 2 * (x * x + y * y);
+      return m;
+    },
+    persp(fovy, asp, n, f) {
+      const t = 1 / Math.tan(fovy / 2), m = new Float32Array(16);
+      m[0] = t / asp; m[5] = t; m[10] = (f + n) / (n - f); m[11] = -1; m[14] = 2 * f * n / (n - f);
+      return m;
+    },
+    ortho(l, r, b, t, n, f) {
+      const m = M4.ident();
+      m[0] = 2 / (r - l); m[5] = 2 / (t - b); m[10] = -2 / (f - n);
+      m[12] = -(r + l) / (r - l); m[13] = -(t + b) / (t - b); m[14] = -(f + n) / (f - n);
+      return m;
+    },
+    lookAt(e, t, up) {
+      const z = V3.norm(V3.sub(e, t)), x = V3.norm(V3.cross(up, z)), y = V3.cross(z, x);
+      const m = M4.ident();
+      m[0] = x[0]; m[4] = x[1]; m[8] = x[2];
+      m[1] = y[0]; m[5] = y[1]; m[9] = y[2];
+      m[2] = z[0]; m[6] = z[1]; m[10] = z[2];
+      m[12] = -V3.dot(x, e); m[13] = -V3.dot(y, e); m[14] = -V3.dot(z, e);
+      return m;
+    },
+    invert(m) {
+      const inv = new Float32Array(16);
+      inv[0] = m[5] * m[10] * m[15] - m[5] * m[11] * m[14] - m[9] * m[6] * m[15] + m[9] * m[7] * m[14] + m[13] * m[6] * m[11] - m[13] * m[7] * m[10];
+      inv[4] = -m[4] * m[10] * m[15] + m[4] * m[11] * m[14] + m[8] * m[6] * m[15] - m[8] * m[7] * m[14] - m[12] * m[6] * m[11] + m[12] * m[7] * m[10];
+      inv[8] = m[4] * m[9] * m[15] - m[4] * m[11] * m[13] - m[8] * m[5] * m[15] + m[8] * m[7] * m[13] + m[12] * m[5] * m[11] - m[12] * m[7] * m[9];
+      inv[12] = -m[4] * m[9] * m[14] + m[4] * m[10] * m[13] + m[8] * m[5] * m[14] - m[8] * m[6] * m[13] - m[12] * m[5] * m[10] + m[12] * m[6] * m[9];
+      inv[1] = -m[1] * m[10] * m[15] + m[1] * m[11] * m[14] + m[9] * m[2] * m[15] - m[9] * m[3] * m[14] - m[13] * m[2] * m[11] + m[13] * m[3] * m[10];
+      inv[5] = m[0] * m[10] * m[15] - m[0] * m[11] * m[14] - m[8] * m[2] * m[15] + m[8] * m[3] * m[14] + m[12] * m[2] * m[11] - m[12] * m[3] * m[10];
+      inv[9] = -m[0] * m[9] * m[15] + m[0] * m[11] * m[13] + m[8] * m[1] * m[15] - m[8] * m[3] * m[13] - m[12] * m[1] * m[11] + m[12] * m[3] * m[9];
+      inv[13] = m[0] * m[9] * m[14] - m[0] * m[10] * m[13] - m[8] * m[1] * m[14] + m[8] * m[2] * m[13] + m[12] * m[1] * m[10] - m[12] * m[2] * m[9];
+      inv[2] = m[1] * m[6] * m[15] - m[1] * m[7] * m[14] - m[5] * m[2] * m[15] + m[5] * m[3] * m[14] + m[13] * m[2] * m[7] - m[13] * m[3] * m[6];
+      inv[6] = -m[0] * m[6] * m[15] + m[0] * m[7] * m[14] + m[4] * m[2] * m[15] - m[4] * m[3] * m[14] - m[12] * m[2] * m[7] + m[12] * m[3] * m[6];
+      inv[10] = m[0] * m[5] * m[15] - m[0] * m[7] * m[13] - m[4] * m[1] * m[15] + m[4] * m[3] * m[13] + m[12] * m[1] * m[7] - m[12] * m[3] * m[5];
+      inv[14] = -m[0] * m[5] * m[14] + m[0] * m[6] * m[13] + m[4] * m[1] * m[14] - m[4] * m[2] * m[13] - m[12] * m[1] * m[6] + m[12] * m[2] * m[5];
+      inv[3] = -m[1] * m[6] * m[11] + m[1] * m[7] * m[10] + m[5] * m[2] * m[11] - m[5] * m[3] * m[10] - m[9] * m[2] * m[7] + m[9] * m[3] * m[6];
+      inv[7] = m[0] * m[6] * m[11] - m[0] * m[7] * m[10] - m[4] * m[2] * m[11] + m[4] * m[3] * m[10] + m[8] * m[2] * m[7] - m[8] * m[3] * m[6];
+      inv[11] = -m[0] * m[5] * m[11] + m[0] * m[7] * m[9] + m[4] * m[1] * m[11] - m[4] * m[3] * m[9] - m[8] * m[1] * m[7] + m[8] * m[3] * m[5];
+      inv[15] = m[0] * m[5] * m[10] - m[0] * m[6] * m[9] - m[4] * m[1] * m[10] + m[4] * m[2] * m[9] + m[8] * m[1] * m[6] - m[8] * m[2] * m[5];
+      let det = m[0] * inv[0] + m[1] * inv[4] + m[2] * inv[8] + m[3] * inv[12];
+      det = det ? 1 / det : 0;
+      for (let i = 0; i < 16; i++) inv[i] *= det;
+      return inv;
+    },
+    point(m, p) {
+      const x = p[0], y = p[1], z = p[2];
+      const w = m[3] * x + m[7] * y + m[11] * z + m[15];
+      return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w, (m[2] * x + m[6] * y + m[10] * z + m[14]) / w];
+    },
+    dir(m, d) {
+      return [m[0] * d[0] + m[4] * d[1] + m[8] * d[2], m[1] * d[0] + m[5] * d[1] + m[9] * d[2], m[2] * d[0] + m[6] * d[1] + m[10] * d[2]];
+    },
+  };
+
+  const Q = {
+    axisAngle(ax, a) { const s = Math.sin(a / 2); const n = V3.norm(ax); return [n[0] * s, n[1] * s, n[2] * s, Math.cos(a / 2)]; },
+    mul(a, b) {
+      return [
+        a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+        a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+        a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+        a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
+      ];
+    },
+    norm(q) { const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1; return q.map((v) => v / l); },
+    slerp(a, b, t) {
+      let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+      if (d < 0) { b = b.map((v) => -v); d = -d; }
+      if (d > 0.9995) return Q.norm(a.map((v, i) => v + (b[i] - v) * t));
+      const th = Math.acos(d), s = Math.sin(th);
+      const wa = Math.sin((1 - t) * th) / s, wb = Math.sin(t * th) / s;
+      return a.map((v, i) => v * wa + b[i] * wb);
+    },
+  };
+
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---------------------------------------------------------------- GL setup
+  const canvas = document.createElement('canvas');
+  stage.appendChild(canvas);
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
+  if (!gl) {
+    loading.textContent = 'This booklet needs WebGL 2.';
+    return;
+  }
+  const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+  const SCALE = Math.min(2.4, gl.getParameter(gl.MAX_TEXTURE_SIZE) / DH);
+
+  // ---------------------------------------------------------------- shaders
+  const VS = `#version 300 es
+  precision highp float;
+  layout(location=0) in vec3 aPos;
+  layout(location=1) in vec3 aNor;
+  layout(location=2) in vec2 aUv;
+  uniform mat4 uModel, uVP, uLightVP;
+  uniform float uBend;
+  uniform vec3 uL;
+  out vec3 vPos; out vec3 vNor; out vec2 vUv; out vec4 vLight;
+  void main() {
+    vec3 p = aPos; vec3 n = aNor;
+    if (uBend != 0.0) {
+      float u = clamp((p.x + ${HX.toFixed(5)}) / ${W.toFixed(5)}, 0.0, 1.0);
+      p.z += uBend * u * u;
+      n = normalize(vec3(-2.0 * uBend * u / ${W.toFixed(5)}, 0.0, 1.0));
+    }
+    vec4 wp = uModel * vec4(p, 1.0);
+    vec3 wn = normalize(mat3(uModel) * n);
+    vPos = wp.xyz; vNor = wn; vUv = aUv;
+    float side = dot(wn, uL) >= 0.0 ? 1.0 : -1.0;
+    vLight = uLightVP * vec4(wp.xyz + wn * side * 0.006, 1.0);
+  #ifdef SHADOW
+    gl_Position = uLightVP * wp;
+  #else
+    gl_Position = uVP * wp;
+  #endif
+  }`;
+
+  const POISSON = `const vec2 PD[16] = vec2[16](
+    vec2(-0.94201624,-0.39906216), vec2(0.94558609,-0.76890725), vec2(-0.09418410,-0.92938870), vec2(0.34495938,0.29387760),
+    vec2(-0.91588581,0.45771432), vec2(-0.81544232,-0.87912464), vec2(-0.38277543,0.27676845), vec2(0.97484398,0.75648379),
+    vec2(0.44323325,-0.97511554), vec2(0.53742981,-0.47373420), vec2(-0.26496911,-0.41893023), vec2(0.79197514,0.19090188),
+    vec2(-0.24188840,0.99706507), vec2(-0.81409955,0.91437590), vec2(0.19984126,0.78641367), vec2(0.14383161,-0.14100790));`;
+
+  const FS = `#version 300 es
+  precision highp float;
+  in vec3 vPos; in vec3 vNor; in vec2 vUv; in vec4 vLight;
+  uniform int uMode;            // 0 paper, 1 wire, 2 ground shadow
+  uniform sampler2D uTex, uGrain;
+  uniform highp sampler2D uShadow;
+  uniform vec3 uL, uEye;
+  uniform vec2 uGrainRep;
+  uniform float uGrainAmt;
+  out vec4 frag;
+  ${POISSON}
+  const float TEXEL = 1.0 / 2048.0;
+
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+
+  // contact-hardening soft shadow (PCSS-lite)
+  float shadow(vec4 lp) {
+    vec3 c = lp.xyz / lp.w * 0.5 + 0.5;
+    if (c.x < 0.0 || c.x > 1.0 || c.y < 0.0 || c.y > 1.0 || c.z > 1.0) return 1.0;
+    float d = c.z - 0.0004;
+    float a = hash(gl_FragCoord.xy) * 6.2831853;
+    mat2 rot = mat2(cos(a), sin(a), -sin(a), cos(a));
+    float sum = 0.0, cnt = 0.0;
+    for (int i = 0; i < 16; i++) {
+      float z = texture(uShadow, c.xy + rot * PD[i] * (18.0 * TEXEL)).r;
+      if (z < d) { sum += z; cnt += 1.0; }
+    }
+    if (cnt < 0.5) return 1.0;
+    float pen = clamp((d - sum / cnt) * 0.30, 1.2 * TEXEL, 34.0 * TEXEL);
+    float lit = 0.0;
+    for (int i = 0; i < 16; i++) {
+      float z = texture(uShadow, c.xy + rot * PD[i] * pen).r;
+      lit += z < d ? 0.0 : 1.0;
+    }
+    return lit / 16.0;
+  }
+
+  vec3 studio(vec3 r, float sh) {
+    vec3 L = normalize(uL);
+    vec3 base = mix(vec3(0.06), vec3(0.46, 0.46, 0.45), smoothstep(-0.4, 0.9, r.y));
+    float box = smoothstep(0.88, 0.98, dot(r, L)) * 2.2 * mix(0.25, 1.0, sh);
+    float fill = smoothstep(0.80, 0.95, dot(r, normalize(vec3(0.75, 0.35, 0.55)))) * 0.9;
+    float strip = smoothstep(0.93, 0.99, dot(r, normalize(vec3(0.0, 0.25, 1.0)))) * 0.6;
+    return base + vec3(box + fill + strip);
+  }
+
+  vec3 tone(vec3 c) {
+    // linear through the midtones, soft shoulder for highlights
+    vec3 k = max(c - 0.78, 0.0);
+    return min(c, 0.78) + (1.0 - exp(-k * 4.5)) * 0.22;
+  }
+
+  void main() {
+    vec3 L = normalize(uL);
+    vec3 V = normalize(uEye - vPos);
+    float fd = gl_FrontFacing ? 1.0 : -1.0;
+    vec3 N = normalize(vNor) * fd;
+    float sh = shadow(vLight);
+    vec3 col;
+
+    if (uMode == 2) {
+      float fade = smoothstep(3.4, 1.2, length(vPos.xz));
+      frag = vec4(0.0, 0.0, 0.0, (1.0 - sh) * 0.42 * fade);
+      return;
+    }
+
+    if (uMode == 0) {
+      vec4 tex = texture(uTex, vUv);
+      if (tex.a < 0.5) discard;
+      // paper tooth: bump from a tiling grain texture
+      float h = texture(uGrain, vUv * uGrainRep).r * uGrainAmt;
+      vec3 dpx = dFdx(vPos), dpy = dFdy(vPos);
+      vec3 r1 = cross(dpy, N), r2 = cross(N, dpx);
+      float det = dot(dpx, r1) * fd;
+      vec3 grad = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
+      vec3 Nb = normalize(abs(det) * N - grad);
+      if (abs(det) < 1e-12) Nb = N;
+
+      float ndl = dot(Nb, L);
+      vec3 key = vec3(1.0, 0.972, 0.935) * max(ndl, 0.0) * sh * 0.66;
+      vec3 through = vec3(1.0, 0.95, 0.86) * max(-dot(N, L), 0.0) * sh * 0.16;   // light through thin paper
+      vec3 amb = mix(vec3(0.36, 0.352, 0.342), vec3(0.47, 0.475, 0.48), Nb.y * 0.5 + 0.5);
+      col = tex.rgb * (key + amb + through);
+      vec3 hv = normalize(L + V);
+      col += pow(max(dot(Nb, hv), 0.0), 14.0) * 0.028 * sh;
+    } else {
+      vec3 r = reflect(-V, N);
+      float f = 0.6 + 0.4 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
+      col = studio(r, sh) * vec3(0.74, 0.74, 0.75) * f;
+      col *= mix(0.55, 1.0, sh);
+    }
+
+    col = tone(col);
+    col = pow(col, vec3(1.0 / 2.2));
+    col += (hash(gl_FragCoord.xy + 7.0) - 0.5) / 255.0;
+    frag = vec4(col, 1.0);
+  }`;
+
+  const FS_SHADOW = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  uniform int uMode;
+  uniform sampler2D uTex;
+  out vec4 frag;
+  void main() {
+    if (uMode == 0 && texture(uTex, vUv).a < 0.5) discard;
+    frag = vec4(1.0);
+  }`;
+
+  function compile(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  function program(vs, fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u = {};
+    const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) {
+      const name = gl.getActiveUniform(p, i).name;
+      u[name] = gl.getUniformLocation(p, name);
+    }
+    return { p, u };
+  }
+  const progMain = program(VS, FS);
+  const progShadow = program(VS.replace('precision highp float;', 'precision highp float;\n#define SHADOW'), FS_SHADOW);
+
+  // ---------------------------------------------------------------- geometry
+  function makeMesh(pos, nor, uv, idx) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const put = (data, loc, size) => {
+      const b = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    };
+    put(pos, 0, 3); put(nor, 1, 3); put(uv, 2, 2);
+    const ib = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, count: idx.length, type: idx instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
+  }
+
+  function planeMesh(nx, ny) {
+    const pos = [], nor = [], uv = [], idx = [];
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+      const u = i / nx, v = j / ny;
+      pos.push(u * W - HX, (v - 0.5) * H, 0);
+      nor.push(0, 0, 1);
+      uv.push(u, v);
+    }
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1;
+      idx.push(a, b, d, a, d, c);
+    }
+    return makeMesh(new Float32Array(pos), new Float32Array(nor), new Float32Array(uv), new Uint16Array(idx));
+  }
+
+  const holeY = [...Array(HOLES)].map((_, k) => (k - (HOLES - 1) / 2) * PITCH);
+
+  // Wire-O: one continuous wire forming a hairpin loop through every hole.
+  function wirePoints() {
+    const g = 0.2, c = 0.16;
+    const A = -Math.PI / 2 + g, B = A + 2 * Math.PI - 2 * g;
+    const pts = [];
+    const add = (a, y) => pts.push([R * Math.cos(a), y, R * Math.sin(a)]);
+    const bez = (p0, p1, p2, p3, n) => {
+      for (let i = 1; i <= n; i++) {
+        const t = i / n, s = 1 - t;
+        const k0 = s * s * s, k1 = 3 * s * s * t, k2 = 3 * s * t * t, k3 = t * t * t;
+        add(k0 * p0[0] + k1 * p1[0] + k2 * p2[0] + k3 * p3[0], k0 * p0[1] + k1 * p1[1] + k2 * p2[1] + k3 * p3[1]);
+      }
+    };
+    const arc = (a0, a1, y, n, skipFirst) => {
+      for (let i = skipFirst ? 1 : 0; i <= n; i++) add(lerp(a0, a1, i / n), y);
+    };
+    let prevTop = null;
+    holeY.forEach((yk, k) => {
+      const y1 = yk - LEG, y2 = yk + LEG;
+      if (prevTop !== null) bez([A + c, prevTop], [A + c - c * 1.4, prevTop], [A + c - c * 1.4, y1], [A + c, y1], 14);
+      arc(A + c, B, y1, 96, k > 0);
+      bez([B, y1], [B + c * 1.4, y1], [B + c * 1.4, y2], [B, y2], 14);
+      arc(B, A + c, y2, 96, true);
+      prevTop = y2;
+    });
+    return pts;
+  }
+
+  function tubeMesh(pts, radius, radial) {
+    const n = pts.length;
+    const pos = new Float32Array(n * radial * 3), nor = new Float32Array(n * radial * 3), uv = new Float32Array(n * radial * 2);
+    let N = null;
+    for (let i = 0; i < n; i++) {
+      const T = V3.norm(V3.sub(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)]));
+      if (!N) {
+        const ref = Math.abs(T[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+        N = V3.norm(V3.cross(ref, T));
+      } else {
+        N = V3.norm(V3.sub(N, V3.scale(T, V3.dot(N, T))));
+      }
+      const Bv = V3.cross(T, N);
+      for (let j = 0; j < radial; j++) {
+        const a = (j / radial) * Math.PI * 2;
+        const d = V3.add(V3.scale(N, Math.cos(a)), V3.scale(Bv, Math.sin(a)));
+        const o = (i * radial + j) * 3;
+        pos[o] = pts[i][0] + d[0] * radius; pos[o + 1] = pts[i][1] + d[1] * radius; pos[o + 2] = pts[i][2] + d[2] * radius;
+        nor[o] = d[0]; nor[o + 1] = d[1]; nor[o + 2] = d[2];
+      }
+    }
+    const idx = new Uint32Array((n - 1) * radial * 6);
+    let k = 0;
+    for (let i = 0; i < n - 1; i++) for (let j = 0; j < radial; j++) {
+      const a = i * radial + j, b = i * radial + ((j + 1) % radial), c = a + radial, d = b + radial;
+      idx[k++] = a; idx[k++] = c; idx[k++] = b; idx[k++] = b; idx[k++] = c; idx[k++] = d;
+    }
+    return makeMesh(pos, nor, uv, idx);
+  }
+
+  const leafMesh = planeMesh(56, 4);
+  const wireMesh = tubeMesh(wirePoints(), WR, 8);
+  const groundMesh = makeMesh(
+    new Float32Array([-8, 0, -8, 8, 0, -8, 8, 0, 8, -8, 0, 8]),
+    new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]),
+    new Float32Array(8),
+    new Uint16Array([0, 2, 1, 0, 3, 2]),
+  );
+
+  // ---------------------------------------------------------------- shadow map
+  const SHADOW_SIZE = 2048;
+  const shadowTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHADOW_SIZE, SHADOW_SIZE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const shadowFbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowTex, 0);
+  gl.drawBuffers([gl.NONE]);
+  gl.readBuffer(gl.NONE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+  const LIGHT = V3.norm([-0.62, 1.0, -0.34]);
+  const lightVP = M4.mul(M4.ortho(-2.6, 2.6, -2.6, 2.6, 0.5, 12.5), M4.lookAt(V3.scale(LIGHT, 6.5), [0, 0, 0], [0, 1, 0]));
+
+  // ---------------------------------------------------------------- textures
+  function uploadCanvas(c, srgb, repeat) {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, srgb ? gl.SRGB8_ALPHA8 : gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    const wrap = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    return t;
+  }
+
+  function noiseCanvas(w, h, rand, amp) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    const img = x.createImageData(w, h);
+    for (let i = 0; i < w * h; i++) {
+      const v = 128 + (rand() - 0.5) * amp;
+      img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+      img.data[i * 4 + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+    return c;
+  }
+
+  // tiling height map for the paper tooth (box-blurred so it wraps cleanly)
+  function grainCanvas() {
+    const n = 256, rand = rng(7);
+    const raw = new Float32Array(n * n).map(() => rand());
+    const out = new Float32Array(n * n);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      let s = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) s += raw[((y + dy + n) % n) * n + ((x + dx + n) % n)];
+      out[y * n + x] = s / 9 * 0.7 + raw[y * n + x] * 0.3;
+    }
+    const c = document.createElement('canvas');
+    c.width = c.height = n;
+    const x = c.getContext('2d');
+    const img = x.createImageData(n, n);
+    for (let i = 0; i < n * n; i++) {
+      const v = clamp((out[i] - 0.5) * 2.4 + 0.5, 0, 1) * 255;
+      img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+      img.data[i * 4 + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+    return c;
+  }
+
+  function makeCanvas() {
+    const c = document.createElement('canvas');
+    c.width = Math.round(DW * SCALE);
+    c.height = Math.round(DH * SCALE);
+    const x = c.getContext('2d');
+    x.scale(SCALE, SCALE);
+    return [c, x];
+  }
+
+  // uncoated stock: cloudy formation, fine tooth, a few fibres
+  function paperize(x, seed, strength) {
+    const rand = rng(seed);
+    x.save();
+    x.globalCompositeOperation = 'soft-light';
+    x.imageSmoothingEnabled = true;
+    x.globalAlpha = 0.28 * strength;
+    x.drawImage(noiseCanvas(30, 74, rand, 60), 0, 0, DW, DH);
+    x.globalAlpha = 0.35 * strength;
+    x.drawImage(noiseCanvas(120, 296, rand, 50), 0, 0, DW, DH);
+    x.globalAlpha = 0.5 * strength;
+    const pat = x.createPattern(noiseCanvas(256, 256, rand, 46), 'repeat');
+    pat.setTransform(new DOMMatrix([1 / SCALE, 0, 0, 1 / SCALE, 0, 0]));
+    x.fillStyle = pat;
+    x.fillRect(0, 0, DW, DH);
+    x.restore();
+
+    x.save();
+    x.lineCap = 'round';
+    for (let i = 0; i < 700; i++) {
+      const px = rand() * DW, py = rand() * DH, len = 3 + rand() * 11, a = rand() * Math.PI * 2;
+      const bend = (rand() - 0.5) * 4;
+      x.strokeStyle = rand() < 0.6 ? 'rgba(120,108,90,0.06)' : 'rgba(255,255,255,0.18)';
+      x.lineWidth = 0.25 + rand() * 0.35;
+      x.beginPath();
+      x.moveTo(px, py);
+      x.quadraticCurveTo(px + Math.cos(a) * len / 2 - Math.sin(a) * bend, py + Math.sin(a) * len / 2 + Math.cos(a) * bend, px + Math.cos(a) * len, py + Math.sin(a) * len);
+      x.stroke();
+    }
+    x.restore();
+  }
+
+  function punchHoles(x) {
+    x.save();
+    x.globalCompositeOperation = 'destination-out';
+    x.fillStyle = '#000';
+    for (const yk of holeY) {
+      const cy = DH / 2 - yk * PX;
+      x.beginPath();
+      x.roundRect(HX * PX - HOLE_W / 2, cy - HOLE_H / 2, HOLE_W, HOLE_H, 3.5);
+      x.fill();
+    }
+    x.restore();
+  }
+
+  // ---------------------------------------------------------------- page artwork (design px, 580 x 1480)
+  function wrapText(x, text, left, y, maxW, lh) {
+    const words = text.split(' ');
+    let line = '';
+    for (const w of words) {
+      const test = line ? line + ' ' + w : w;
+      if (x.measureText(test).width > maxW && line) {
+        x.fillText(line, left, y);
+        line = w;
+        y += lh;
+      } else line = test;
+    }
+    if (line) { x.fillText(line, left, y); y += lh; }
+    return y;
+  }
+
+  function arrow(x, x1, y1, x2, y2, dashed) {
+    x.save();
+    if (dashed) x.setLineDash([4, 3.5]);
+    x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
+    x.setLineDash([]);
+    const a = Math.atan2(y2 - y1, x2 - x1), s = 5.5, w = 0.42;
+    x.beginPath();
+    x.moveTo(x2 - s * Math.cos(a - w), y2 - s * Math.sin(a - w));
+    x.lineTo(x2, y2);
+    x.lineTo(x2 - s * Math.cos(a + w), y2 - s * Math.sin(a + w));
+    x.stroke();
+    x.restore();
+  }
+
+  function numberDot(x, cx, cy, n, fill) {
+    x.beginPath();
+    x.arc(cx, cy, 7.5, 0, Math.PI * 2);
+    x.fillStyle = fill;
+    x.fill();
+    x.lineWidth = 0.8;
+    x.strokeStyle = LINE;
+    x.stroke();
+    x.fillStyle = INK;
+    x.font = `500 8.5px ${SANS}`;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillText(String(n), cx, cy + 0.4);
+    x.textAlign = 'left';
+    x.textBaseline = 'alphabetic';
+  }
+
+  function rule(x, y) {
+    x.fillStyle = RULE;
+    x.fillRect(32, y, CW - 64, 0.8);
+  }
+
+  const BODY = 'In China’s warning system, data circulates and decision-making or institutional factors have played a clear role. Flood warnings travel in one direction. They are issued by the weather bureau, passed down through each administrative level, and arrive in the village as a color and an instruction. Residents sit at the end of this chain: they receive notices and warnings passively, but they do not contribute to them.';
+
+  const LEGEND = [
+    ['1', 'Satellites, radars, 230+ weather stations, water and slope sensors.'],
+    ['2', 'CMA-BJ 3.0 runs hourly; forecasters overlay all sources.'],
+    ['3', 'Weather, water and planning bureaus issue. Orange and red need city leaders’ approval.'],
+    ['4', 'City Early Warning Center triggers all channels.'],
+    ['5', 'District flood control HQ refines it for each subdistrict and township.'],
+    ['6', 'Township work groups; grid workers forward to residents’ groups.'],
+    ['7', 'One-tap call reaches village cadres: loudspeakers, gongs, knocking on doors.'],
+    ['arrow', 'Broadcast to phones within 10 minutes, past every ring.'],
+    ['dash', 'Zero reports and hourly reports go back to the city flood control HQ.'],
+  ];
+
+  function drawPage02(x, fill) {
+    x.fillStyle = INK;
+    x.font = `400 10.5px ${MONO}`;
+    x.fillText('02 WHY', 32, 38);
+    x.textAlign = 'right';
+    x.fillText('Warnings travel one way', CW - 32, 38);
+    x.textAlign = 'left';
+
+    x.font = `400 19px ${SANS}`;
+    x.letterSpacing = '-0.15px';
+    wrapText(x, BODY, 32, 82, 438, 25);
+    x.font = `400 31px ${SANS}`;
+    x.letterSpacing = '-0.4px';
+    x.fillText('Beijing', 32, 522);
+    x.letterSpacing = '0px';
+    rule(x, 546);
+
+    drawDiagram(x, 290, 843, fill);
+    drawLegend(x, 1130, fill);
+    rule(x, 1446);
+  }
+
+  function drawDiagram(x, cx, cy, fill) {
+    const rings = [59, 107, 154, 202];
+    const labels = ['City', 'District', 'Subdistrict', 'Village/Community'];
+    x.lineWidth = 0.8;
+    x.strokeStyle = LINE;
+    rings.forEach((r) => { x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke(); });
+
+    x.font = `400 12.5px ${SERIF}`;
+    x.fillStyle = GREY;
+    x.textAlign = 'center';
+    rings.forEach((r, i) => x.fillText(labels[i], cx, cy - r + 20));
+    x.fillText('Residents', cx, cy - 232);
+    x.textAlign = 'left';
+
+    // residents: a ring of open dots
+    const DOTS = 44, RR = 250, off = Math.PI / DOTS;
+    const dot = (a, r = RR) => {
+      x.beginPath();
+      x.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 3.3, 0, Math.PI * 2);
+      x.fillStyle = fill; x.fill(); x.stroke();
+    };
+    for (let i = 0; i < DOTS; i++) dot(off + (i / DOTS) * Math.PI * 2);
+
+    // broadcast: straight from the city to residents' phones
+    const targets = [2, 4, 6].map((i) => off + (i / DOTS) * Math.PI * 2);
+    const starts = [[cx + 34.5, cy + 2], null, null];
+    const startAngles = [0, 0.42, 0.78];
+    targets.forEach((a, i) => {
+      const ex = cx + Math.cos(a) * (RR - 4.5), ey = cy + Math.sin(a) * (RR - 4.5);
+      const s = starts[i] || [cx + Math.cos(startAngles[i]) * 59, cy + Math.sin(startAngles[i]) * 59];
+      arrow(x, s[0], s[1], ex, ey, false);
+      if (i === 0) {
+        const ang = Math.atan2(ey - s[1], ex - s[0]);
+        x.save();
+        x.translate(s[0] + (ex - s[0]) * 0.40, s[1] + (ey - s[1]) * 0.40);
+        x.rotate(ang);
+        x.font = `400 12px ${SERIF}`;
+        x.fillStyle = GREY;
+        x.fillText('Broadcast, 10 min', 0, -5);
+        x.restore();
+      }
+    });
+
+    // reports flowing back to the city (dashed)
+    const ra = Math.PI * 0.75;
+    arrow(x, cx + Math.cos(ra) * 202, cy + Math.sin(ra) * 202, cx + Math.cos(ra) * 62, cy + Math.sin(ra) * 62, true);
+
+    // the chain: city -> district -> subdistrict -> village -> residents
+    const vx = cx - 9;
+    const nodes = [[5, cy + 83], [6, cy + 130], [7, cy + 178]];
+    let y0 = cy + 7.5;
+    nodes.forEach(([, ny]) => { arrow(x, vx, y0, vx, ny - 7.8, false); y0 = ny + 7.5; });
+    arrow(x, vx, y0, vx, cy + 210.5, false);
+    x.beginPath(); x.arc(vx, cy + 214, 3.3, 0, Math.PI * 2); x.fillStyle = fill; x.fill(); x.stroke();
+    nodes.forEach(([n, ny]) => numberDot(x, vx, ny, n, fill));
+    [1, 2, 3, 4].forEach((n, i) => numberDot(x, cx - 27 + i * 18, cy, n, fill));
+  }
+
+  function drawLegend(x, y, fill) {
+    x.lineWidth = 0.8;
+    x.strokeStyle = LINE;
+    for (const [mark, text] of LEGEND) {
+      const my = y - 4.5;
+      if (mark === 'arrow') arrow(x, 34, my, 47, my, false);
+      else if (mark === 'dash') {
+        x.save(); x.setLineDash([4, 3]); x.beginPath(); x.moveTo(34, my); x.lineTo(47, my); x.stroke(); x.restore();
+      } else numberDot(x, 40, my, mark, fill);
+      x.font = `400 13.4px ${SERIF}`;
+      x.fillStyle = '#3a3936';
+      y = wrapText(x, text, 70, y, 472, 18) + 6;
+    }
+  }
+
+  function drawCover(x) {
+    x.fillStyle = INK;
+    x.font = `400 10.5px ${MONO}`;
+    x.fillText('Booklet', 32, 38);
+    x.font = `400 31px ${SANS}`;
+    x.letterSpacing = '-0.4px';
+    x.fillText('Uphills', 32, 92);
+    x.letterSpacing = '0px';
+    x.font = `400 10.5px ${MONO}`;
+    x.fillText('Beijing', 32, DH - 34);
+    x.textAlign = 'right';
+    x.fillText('Flood early warning', CW - 32, DH - 34);
+    x.textAlign = 'left';
+  }
+
+  function drawBackCover(x) {
+    x.fillStyle = INK;
+    x.font = `400 10.5px ${MONO}`;
+    x.fillText('Uphills', 32, DH - 34);
+  }
+
+  // content layer in UV space; back sides are drawn as seen, then mirrored
+  function layer(draw, back, fill) {
+    const [c, x] = makeCanvas();
+    if (back) { x.translate(DW, 0); x.scale(-1, 1); } else x.translate(BIND, 0);
+    draw(x, fill);
+    return c;
+  }
+
+  function sideCanvas(base, own, through, throughAlpha, seed, grain) {
+    const [c, x] = makeCanvas();
+    x.fillStyle = base;
+    x.fillRect(0, 0, DW, DH);
+    if (through) { x.globalAlpha = throughAlpha; x.drawImage(through, 0, 0, DW, DH); x.globalAlpha = 1; }
+    if (own) x.drawImage(own, 0, 0, DW, DH);
+    paperize(x, seed, grain);
+    punchHoles(x);
+    return c;
+  }
+
+  // ---------------------------------------------------------------- leaves
+  // Add more leaves here to extend the booklet.
+  const LEAF_DEFS = [
+    { stock: CARD, thick: 0.006, front: drawCover, back: null },
+    { stock: PAPER, thick: 0.003, front: drawPage02, back: null },
+    { stock: CARD, thick: 0.006, front: null, back: drawBackCover },
+  ];
+
+  const leaves = LEAF_DEFS.map((d, i) => ({ ...d, i, t: 0, anim: null, dir: 1, bendDir: 1, bend: 0, model: null }));
+  {
+    let below = 0;
+    for (let i = leaves.length - 1; i >= 0; i--) { leaves[i].zR = BASE_Z + below + leaves[i].thick / 2; below += leaves[i].thick; }
+    below = 0;
+    for (let i = 0; i < leaves.length; i++) { leaves[i].zL = BASE_Z + below + leaves[i].thick / 2; below += leaves[i].thick; }
+  }
+
+  function buildTextures() {
+    leaves.forEach((lf, i) => {
+      const card = lf.stock === CARD;
+      const fl = lf.front ? layer(lf.front, false, lf.stock) : null;
+      const bl = lf.back ? layer(lf.back, true, lf.stock) : null;
+      const throughA = card ? 0.0 : 0.05;
+      lf.texFront = uploadCanvas(sideCanvas(lf.stock, fl, bl, throughA, 11 + i * 2, card ? 1.2 : 1), true);
+      lf.texBack = uploadCanvas(sideCanvas(lf.stock, bl, fl, throughA, 12 + i * 2, card ? 1.2 : 1), true);
+    });
+  }
+  const grainTex = uploadCanvas(grainCanvas(), false, true);
+
+  // ---------------------------------------------------------------- scene state
+  const INIT_Q = Q.mul(Q.axisAngle([1, 0, 0], 0.0), Q.axisAngle([0, 1, 0], -0.1));
+  let rotQ = INIT_Q.slice();
+  let rotVel = [0, 0];
+  let resetAnim = null;
+  let view = M4.ident(), proj = M4.ident(), vp = M4.ident(), eye = [0, 0, 0];
+  const camRight = () => [view[0], view[4], view[8]];
+
+  const SPAN = W - HX + R;
+  function bookMatrix() {
+    const first = leaves[0].t, last = leaves[leaves.length - 1].t;
+    const shift = -SPAN / 2 * (1 - first) + SPAN / 2 * last;
+    return M4.chain(M4.fromQuat(rotQ), M4.rotX(-Math.PI / 2), M4.trans(shift, 0, 0));
+  }
+
+  function leafMatrix(lf, book) {
+    const phi = lerp(Math.asin(lf.zR / R), Math.PI - Math.asin(lf.zL / R), lf.t);
+    const theta = lerp(-DROOP, Math.PI + DROOP, lf.t);
+    return M4.chain(book, M4.trans(R * Math.cos(phi), 0, R * Math.sin(phi)), M4.rotY(-theta));
+  }
+
+  function flipTo(lf, to) {
+    const dist = Math.abs(to - lf.t);
+    if (dist < 1e-4) { lf.t = to; lf.anim = null; return; }
+    const mid = lf.t > 0.02 && lf.t < 0.98;
+    lf.anim = { from: lf.t, to, start: performance.now(), dur: 380 + 820 * dist, ease: mid ? easeOut : easeInOut };
+    lf.dir = Math.sign(to - lf.t);
+  }
+
+  const targetOf = (lf) => (lf.anim ? lf.anim.to : Math.round(lf.t));
+  const flippedCount = () => leaves.filter((l) => targetOf(l) === 1).length;
+
+  function next() {
+    const lf = leaves.find((l) => targetOf(l) === 0);
+    if (lf) flipTo(lf, 1);
+    updateUi();
+  }
+  function prev() {
+    const lf = [...leaves].reverse().find((l) => targetOf(l) === 1);
+    if (lf) flipTo(lf, 0);
+    updateUi();
+  }
+  function updateUi() {
+    const n = flippedCount();
+    countEl.textContent = n === 0 ? 'Cover' : n === leaves.length ? 'Back' : `${n} / ${leaves.length - 1}`;
+    prevBtn.disabled = n === 0;
+    nextBtn.disabled = n === leaves.length;
+  }
+
+  // ---------------------------------------------------------------- camera
+  let cw = 1, ch = 1;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = window.innerWidth; ch = window.innerHeight;
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    const asp = cw / ch, fov = 26 * Math.PI / 180, k = 2 * Math.tan(fov / 2);
+    const d = Math.max(3.55 / k, 3.0 / (k * asp)) * 1.0;
+    const el = 54 * Math.PI / 180;
+    eye = [0, d * Math.sin(el), d * Math.cos(el)];
+    view = M4.lookAt(eye, [0, -0.08, 0.06], [0, 1, 0]);
+    proj = M4.persp(fov, asp, 0.1, 60);
+    vp = M4.mul(proj, view);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function screenRay(px, py) {
+    const inv = M4.invert(vp);
+    const nx = (px / cw) * 2 - 1, ny = 1 - (py / ch) * 2;
+    const a = M4.point(inv, [nx, ny, -1]), b = M4.point(inv, [nx, ny, 1]);
+    return { o: a, d: V3.norm(V3.sub(b, a)) };
+  }
+  function toScreen(p) {
+    const c = M4.point(vp, p);
+    return [(c[0] * 0.5 + 0.5) * cw, (0.5 - c[1] * 0.5) * ch];
+  }
+
+  // ray vs. curled leaf: z = bend * ((x + HX) / W)^2 in leaf space
+  function pick(px, py) {
+    const ray = screenRay(px, py);
+    let best = null;
+    for (const lf of leaves) {
+      if (!lf.model) continue;
+      const inv = M4.invert(lf.model);
+      const o = M4.point(inv, ray.o), d = M4.dir(inv, ray.d);
+      const k = lf.bend / (W * W), X0 = o[0] + HX;
+      const a2 = k * d[0] * d[0], a1 = 2 * k * X0 * d[0] - d[2], a0 = k * X0 * X0 - o[2];
+      const ts = [];
+      if (Math.abs(a2) < 1e-9) { if (Math.abs(a1) > 1e-12) ts.push(-a0 / a1); } else {
+        const disc = a1 * a1 - 4 * a2 * a0;
+        if (disc >= 0) { const s = Math.sqrt(disc); ts.push((-a1 - s) / (2 * a2), (-a1 + s) / (2 * a2)); }
+      }
+      for (const t of ts.filter((v) => v > 0).sort((p, q) => p - q)) {
+        const x = o[0] + d[0] * t, y = o[1] + d[1] * t;
+        const u = (x + HX) / W;
+        if (u < 0 || u > 1 || Math.abs(y) > H / 2) continue;
+        const wp = M4.point(lf.model, [x, y, o[2] + d[2] * t]);
+        const dist = V3.len(V3.sub(wp, ray.o));
+        if (!best || dist < best.dist) best = { leaf: lf, u, dist };
+        break;
+      }
+    }
+    return best;
+  }
+
+  // ---------------------------------------------------------------- input
+  let drag = null;
+  let lastTap = 0;
+
+  function rotateBy(dx, dy) {
+    const k = 0.0058;
+    const qy = Q.axisAngle([0, 1, 0], dx * k);
+    const qx = Q.axisAngle(camRight(), dy * k);
+    rotQ = Q.norm(Q.mul(qx, Q.mul(qy, rotQ)));
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    resetAnim = null;
+    const hit = pick(e.clientX, e.clientY);
+    const base = { x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, lt: performance.now(), moved: false, hit };
+    if (hit && hit.u > 0.36) {
+      const book = bookMatrix();
+      const a = toScreen(M4.point(book, [SPAN, 0, 0])), b = toScreen(M4.point(book, [-SPAN, 0, 0]));
+      const axis = [b[0] - a[0], b[1] - a[1]];
+      const len = Math.max(140, Math.hypot(axis[0], axis[1]));
+      drag = { ...base, type: 'page', leaf: hit.leaf, t0: hit.leaf.t, axis: [axis[0] / len, axis[1] / len], len, v: 0 };
+    } else {
+      drag = { ...base, type: 'rotate' };
+    }
+    rotVel = [0, 0];
+    canvas.classList.add('dragging');
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const now = performance.now(), dt = Math.max(1, now - drag.lt);
+    if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 5) drag.moved = true;
+    const ddx = e.clientX - drag.lx, ddy = e.clientY - drag.ly;
+    if (drag.moved) {
+      if (drag.type === 'page') {
+        const lf = drag.leaf;
+        const along = (e.clientX - drag.x0) * drag.axis[0] + (e.clientY - drag.y0) * drag.axis[1];
+        const t = clamp(drag.t0 + along / drag.len, 0, 1);
+        const dtv = (t - lf.t) / dt;
+        drag.v = lerp(drag.v, dtv, 0.35);
+        if (Math.abs(dtv) > 1e-5) lf.dir = Math.sign(dtv);
+        lf.anim = null;
+        lf.t = t;
+      } else {
+        rotateBy(ddx, ddy);
+        rotVel = [lerp(rotVel[0], ddx / dt * 16, 0.5), lerp(rotVel[1], ddy / dt * 16, 0.5)];
+      }
+    }
+    drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = now;
+  });
+
+  function endDrag() {
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    canvas.classList.remove('dragging');
+    if (performance.now() - d.lt > 80) rotVel = [0, 0];
+    if (!d.moved) {
+      if (d.hit) {
+        const lf = d.hit.leaf;
+        flipTo(lf, targetOf(lf) === 1 ? 0 : 1);
+      } else {
+        const now = performance.now();
+        if (now - lastTap < 320) resetAnim = { from: rotQ.slice(), start: now };
+        lastTap = now;
+      }
+    } else if (d.type === 'page') {
+      const lf = d.leaf;
+      const proj = lf.t + d.v * 180;
+      flipTo(lf, proj > 0.5 ? 1 : 0);
+    }
+    updateUi();
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('dblclick', (e) => {
+    if (!pick(e.clientX, e.clientY)) resetAnim = { from: rotQ.slice(), start: performance.now() };
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (drag) return;
+    const hit = pick(e.clientX, e.clientY);
+    canvas.style.cursor = hit ? (hit.u > 0.36 ? 'pointer' : 'grab') : 'grab';
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+  });
+  nextBtn.addEventListener('click', next);
+  prevBtn.addEventListener('click', prev);
+
+  // ---------------------------------------------------------------- render
+  function setCommon(prog) {
+    gl.useProgram(prog.p);
+    gl.uniformMatrix4fv(prog.u.uVP, false, vp);
+    gl.uniformMatrix4fv(prog.u.uLightVP, false, lightVP);
+    gl.uniform3fv(prog.u.uL, LIGHT);
+    if (prog.u.uEye) gl.uniform3fv(prog.u.uEye, eye);
+    gl.uniform1i(prog.u.uTex, 0);
+    if (prog.u.uGrain) gl.uniform1i(prog.u.uGrain, 1);
+    if (prog.u.uShadow) gl.uniform1i(prog.u.uShadow, 2);
+    if (prog.u.uGrainRep) gl.uniform2f(prog.u.uGrainRep, W * 2.6, H * 2.6);
+  }
+  function draw(prog, mesh, model, mode, bend, tex) {
+    gl.uniformMatrix4fv(prog.u.uModel, false, model);
+    gl.uniform1i(prog.u.uMode, mode);
+    gl.uniform1f(prog.u.uBend, bend);
+    if (tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); }
+    gl.bindVertexArray(mesh.vao);
+    gl.drawElements(gl.TRIANGLES, mesh.count, mesh.type, 0);
+  }
+
+  const groundModel = M4.trans(0, GROUND_Y, 0);
+  let lastT = performance.now();
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+
+    // animation
+    for (const lf of leaves) {
+      if (lf.anim) {
+        const k = clamp((now - lf.anim.start) / lf.anim.dur, 0, 1);
+        lf.t = lerp(lf.anim.from, lf.anim.to, lf.anim.ease(k));
+        if (k >= 1) { lf.t = lf.anim.to; lf.anim = null; }
+      }
+      lf.bendDir = lerp(lf.bendDir, lf.dir, 1 - Math.exp(-dt * 10));
+      lf.bend = -lf.bendDir * BEND * Math.sin(Math.PI * lf.t);
+    }
+    if (!drag && !resetAnim && (Math.abs(rotVel[0]) + Math.abs(rotVel[1]) > 0.01)) {
+      rotateBy(rotVel[0] * dt * 60 / 16, rotVel[1] * dt * 60 / 16);
+      const f = Math.exp(-dt * 4.5);
+      rotVel = [rotVel[0] * f, rotVel[1] * f];
+    }
+    if (resetAnim) {
+      const k = clamp((now - resetAnim.start) / 900, 0, 1);
+      rotQ = Q.slerp(resetAnim.from, INIT_Q, easeInOut(k));
+      if (k >= 1) resetAnim = null;
+    }
+
+    const book = bookMatrix();
+    for (const lf of leaves) lf.model = leafMatrix(lf, book);
+
+    // shadow pass
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo);
+    gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.CULL_FACE);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    setCommon(progShadow);
+    for (const lf of leaves) draw(progShadow, leafMesh, lf.model, 0, lf.bend, lf.texFront);
+    draw(progShadow, wireMesh, book, 1, 0, null);
+
+    // main pass
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    setCommon(progMain);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, grainTex);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+
+    gl.enable(gl.CULL_FACE);
+    for (const lf of leaves) {
+      const card = lf.stock === CARD;
+      gl.uniform1f(progMain.u.uGrainAmt, card ? 0.0012 : 0.0008);
+      gl.cullFace(gl.BACK);
+      draw(progMain, leafMesh, lf.model, 0, lf.bend, lf.texFront);
+      gl.cullFace(gl.FRONT);
+      draw(progMain, leafMesh, lf.model, 0, lf.bend, lf.texBack);
+    }
+    gl.disable(gl.CULL_FACE);
+    draw(progMain, wireMesh, book, 1, 0, null);
+
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    draw(progMain, groundMesh, groundModel, 2, 0, null);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+
+    requestAnimationFrame(frame);
+  }
+
+  // ---------------------------------------------------------------- boot
+  function fontsReady() {
+    if (!document.fonts) return Promise.resolve();
+    const wanted = [`400 19px ${SANS}`, `500 9px ${SANS}`, `400 13px ${SERIF}`, `400 11px ${MONO}`];
+    const all = Promise.all(wanted.map((f) => document.fonts.load(f).catch(() => null)));
+    return Promise.race([all, new Promise((r) => setTimeout(r, 3000))]);
+  }
+
+  fontsReady().then(() => {
+    buildTextures();
+    updateUi();
+    loading.classList.add('done');
+    requestAnimationFrame((t) => { lastT = t; frame(t); });
+    // open the cover once so the inside is visible
+    setTimeout(() => { if (flippedCount() === 0 && !drag) { flipTo(leaves[0], 1); updateUi(); } }, 900);
+  });
+
+  // exposed for debugging in the console
+  window.booklet = { next, prev, leaves, setRotation: (q) => { rotQ = Q.norm(q); } };
+})();

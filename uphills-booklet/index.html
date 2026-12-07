@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Uphills booklet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Serif:wght@400&family=Inter:wght@400&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="ui top">
+    <span>Uphills</span>
+    <span>Wire-O bound booklet</span>
+  </header>
+
+  <footer class="ui bottom">
+    <span class="hint">Drag to rotate &middot; Click or drag a page to turn &middot; Double-click to reset</span>
+    <nav>
+      <button id="prev" type="button" aria-label="Previous spread"><svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1"><path d="M13 5H1M5 1L1 5l4 4"/></svg></button>
+      <span id="count">Cover</span>
+      <button id="next" type="button" aria-label="Next spread"><svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1"><path d="M1 5h12M9 1l4 4-4 4"/></svg></button>
+    </nav>
+  </footer>
+
+  <div id="loading" class="ui">Loading</div>
+  <noscript><p class="ui fallback">This booklet needs JavaScript and WebGL 2.</p></noscript>
+
+  <script src="main.js"></script>
+</body>
+</html>

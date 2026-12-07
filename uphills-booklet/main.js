@@ -30,10 +30,10 @@
   // ---------------------------------------------------------------- config
   const PX = 500;                 // design px per world unit (1 unit = 100 mm)
   const CW = 580;                 // content width of the original page (px)
-  const BIND = 24;                // extra paper on the bound edge for the holes
+  const BIND = 40;                // extra paper on the bound edge for the holes
   const DW = CW + BIND, DH = Math.round(CW / ASPECT);
   const W = DW / PX, H = DH / PX; // leaf size in world units
-  const HX = 30 / PX;             // hole centre distance from bound edge
+  const HX = 31 / PX;             // hole centre distance from bound edge
   const HOLE_W = 17, HOLE_H = 23; // hole size in design px
   const PITCH = 0.0847;           // 3:1 Wire-O pitch (8.47 mm)
   const HOLES = (() => { const n = Math.floor((H - 0.14) / PITCH) + 1; return n % 2 ? n : n - 1; })();
@@ -642,7 +642,7 @@
   async function buildLeaf(lf) {
     let f = null, b = null;
     try { [f, b] = await Promise.all([pageImgs[lf.front - 1], pageImgs[lf.back - 1]]); } catch (e) { console.warn(e); }
-    const a = lf.cover ? 0.02 : 0.045, g = lf.cover ? 1.1 : 1;
+    const a = lf.cover ? 0.015 : 0.03, g = lf.cover ? 1.1 : 1;
     lf.texFront = uploadCanvas(sideCanvas(f, false, b, true, a, 11 + lf.i * 2, g), true);
     await idle();
     lf.texBack = uploadCanvas(sideCanvas(b, true, f, false, a, 12 + lf.i * 2, g), true);

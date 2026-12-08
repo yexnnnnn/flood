@@ -295,7 +295,7 @@ void main() {
   vec3 col;
 
   if (e < 0.) {
-    col = blurBg(bgUv(ro, rd), .004, uBgLod + 1.5) * .5;
+    col = bg(bgUv(ro, rd), uBgLod + 3.) * .5;
     // 玻璃在地面上的一点点溢光
     float halo = exp(-max(-e, 0.) * 14.) * .02;
     col += vec3(halo);
@@ -311,7 +311,7 @@ void main() {
     vec2 outward = e2.x < e2.y ? vec2(sign(lp.x), 0.) : vec2(0., sign(lp.y));
     float bev = 1. - smoothstep(0., bw, e);
     vec3 N = normalize(vec3(outward * bev * bev * .9, 1.));
-    vec2 mn = vec2(fbm(fuv * 90.), fbm(fuv * 90. + 17.)) - .5;
+    vec2 mn = vec2(noise(fuv * 90.), noise(fuv * 90. + 17.)) - .5;
     N = normalize(N + vec3(mn * .03 * f, 0.));
 
     // 两次折射穿过 5cm 厚的玻璃
@@ -322,8 +322,11 @@ void main() {
     vec2 buv = bgUv(P2, r2);
 
     vec3 sharp = bg(buv, uBgLod);
-    vec3 soft = blurBg(buv, .09 * f, uBgLod + 1. + 5.5 * f);
-    vec3 wide = blurBg(buv, .22 * f, uBgLod + 7.);
+    vec3 soft = sharp, wide = sharp;
+    if (f > .01) {
+      soft = blurBg(buv, .09 * f, uBgLod + 1. + 5.5 * f);
+      wide = bg(buv, uBgLod + 7.5);
+    }
     float L = dot(soft, vec3(.299, .587, .114));
     float LW = dot(wide, vec3(.299, .587, .114));
     vec3 milky = soft * .3 + wide * .9 + vec3(L * .6 + LW * 1.4) + vec3(.035, .038, .042) + envDiffuse(N) * .6;
@@ -406,7 +409,8 @@ class GlassGL {
 
   resize() {
     const gl = this.gl;
-    const dpr = Math.min(1.5, devicePixelRatio || 1);
+    this.scale = this.scale ?? 1;
+    const dpr = Math.min(1, devicePixelRatio || 1) * this.scale;
     this.W = innerWidth; this.H = innerHeight;
     this.cv.width = Math.round(this.W * dpr);
     this.cv.height = Math.round(this.H * dpr);
@@ -503,8 +507,27 @@ class GlassGL {
     return { x: (x * 0.5 + 0.5) * this.W, y: (0.5 - y * 0.5) * this.H };
   }
 
+  // 帧时间太长就降低内部分辨率（画布会被 CSS 拉伸到全屏）
+  adapt(dt) {
+    this.avg = this.avg === undefined ? dt : this.avg * 0.95 + dt * 0.05;
+    this.cool = (this.cool ?? 60) - 1;
+    if (this.cool > 0) return;
+    let next = this.scale;
+    if (this.avg > 0.024 && this.scale > 0.45) next = Math.max(0.45, this.scale - 0.15);
+    else if (this.avg < 0.0135 && this.scale < 1) next = Math.min(1, this.scale + 0.1);
+    if (next !== this.scale) {
+      this.scale = next;
+      const dpr = Math.min(1, devicePixelRatio || 1) * next;
+      this.cv.width = Math.round(this.W * dpr);
+      this.cv.height = Math.round(this.H * dpr);
+      this.updateBgHalf();
+      this.cool = 90;
+    }
+  }
+
   render(t, dt, p) {
     const gl = this.gl;
+    this.adapt(dt);
     if (this.video && this.video.readyState >= 2) this.upload(this.video);
 
     // 1. frost 模拟

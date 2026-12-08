@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Privacy OS · Voiceover</title>
+<style>
+  body { margin: 0; min-height: 100vh; background: #000; color: #f5f5f7; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; display: flex; justify-content: center; }
+  main { width: min(760px, 92vw); padding: 48px 0 80px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  .muted { color: #86868b; font-size: 13px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 24px 0; }
+  select, button { font: inherit; font-size: 14px; border-radius: 999px; border: 1px solid #3a3a3c; background: #1c1c1e; color: #f5f5f7; padding: 8px 16px; }
+  select { max-width: 100%; }
+  button.primary { background: #f5f5f7; color: #000; border-color: #f5f5f7; }
+  label { font-size: 13px; color: #a1a1a6; display: flex; gap: 8px; align-items: center; }
+  #script p { margin: 0 0 1em; color: #a1a1a6; transition: color .3s; }
+  #script p.on { color: #fff; }
+  #warn { color: #ff9f0a; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Privacy OS · Voiceover</h1>
+  <p class="muted">用浏览器自带的语音朗读，自动优先选择新加坡、香港、菲律宾、印度口音的英文女声。推荐用 Microsoft Edge 打开，声音最自然。</p>
+  <div class="bar">
+    <select id="voice"></select>
+    <label>语速 <input id="rate" type="range" min="0.7" max="1.2" step="0.05" value="0.92" /></label>
+    <button id="play" class="primary">▶ 播放</button>
+    <button id="stop">■ 停止</button>
+  </div>
+  <p id="warn"></p>
+  <div id="script">
+    <p>This opportunity came from my new dorm. We competed for a south-facing room, but when we moved in, we saw the building across the street was just that close. Suddenly, privacy became a concern.</p>
+    <p>My neighbours feel the same. By my own count, about 85% of the windows across the street keep their curtains closed, day and night. To stay private, they give up daylight and the view.</p>
+    <p>Smart glass exists, but today's smart glass just isn't smart enough. It protects us, but it blocks us too. Some solutions only work in the daytime, and at night the problem reverses. We pay a massive rent for sunlight. We pay for the sunset view. We pay for the openness.</p>
+    <p>So the opportunity is not another smart glass. It is a dynamic, personalized operating system that gives city residents privacy without giving up daylight or views.</p>
+    <p>Privacy OS is a spatial visibility system that reads intent. It reads eye-tracking data from outside, the atmosphere inside, and the habits of the people who live there. Then it applies a fluid, pixelated privacy mask that shields your indoor space without ever blocking your scenery.</p>
+    <p>It rewrites the rules of housing glass: who sees what, and how much.</p>
+  </div>
+</main>
+<script>
+const sel = document.getElementById('voice');
+const warn = document.getElementById('warn');
+const paras = [...document.querySelectorAll('#script p')];
+const PREF = ['en-SG', 'en-HK', 'en-PH', 'en-IN', 'en-MY'];
+const FEMALE = /female|woman|luna|yan|rosa|neerja|aashi|kajal|veena|heera|swara|ava|zira|samantha|karen|google/i;
+const MALE = /male\b|wayne|sam\b|james|prabhat|ravi|david|mark|guy/i;
+let voices = [];
+
+function score(v) {
+  let s = 0;
+  const i = PREF.indexOf(v.lang.replace('_', '-'));
+  if (i >= 0) s += 100 - i * 10;
+  else if (v.lang.startsWith('en')) s += 10;
+  else return -1;
+  if (/natural|online|neural/i.test(v.name)) s += 30;
+  if (FEMALE.test(v.name) && !MALE.test(v.name)) s += 15;
+  if (MALE.test(v.name)) s -= 40;
+  return s;
+}
+function load() {
+  voices = speechSynthesis.getVoices().filter((v) => score(v) >= 0).sort((a, b) => score(b) - score(a));
+  sel.replaceChildren(...voices.map((v, i) => new Option(`${v.name} (${v.lang})`, i)));
+  const best = voices[0];
+  warn.textContent = !voices.length ? '这个浏览器没有英文语音，请换 Microsoft Edge 打开。'
+    : PREF.includes(best.lang.replace('_', '-')) ? ''
+    : '没找到亚洲口音的英文女声，已用其他英文声音代替。用 Windows / Mac 上的 Microsoft Edge 打开会有 Singapore / Hong Kong 女声。';
+}
+load();
+speechSynthesis.onvoiceschanged = load;
+
+function stop() { speechSynthesis.cancel(); paras.forEach((p) => p.classList.remove('on')); }
+document.getElementById('stop').onclick = stop;
+document.getElementById('play').onclick = () => {
+  stop();
+  const v = voices[+sel.value];
+  const rate = +document.getElementById('rate').value;
+  paras.forEach((p, i) => {
+    const u = new SpeechSynthesisUtterance(p.textContent);
+    if (v) { u.voice = v; u.lang = v.lang; }
+    u.rate = rate;
+    u.onstart = () => { paras.forEach((q) => q.classList.remove('on')); p.classList.add('on'); };
+    if (i === paras.length - 1) u.onend = () => p.classList.remove('on');
+    speechSynthesis.speak(u);
+  });
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,1358 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Glass · 视线感应调光玻璃</title>
+  <style>
+:root {
+  --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --soffit: 64px;
+  --glass-ui: rgba(28, 28, 30, .58);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+body {
+  color: #f5f5f7;
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -.01em;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+.hidden { display: none !important; }
+
+/* ---------------- 场景 ---------------- */
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+.drop {
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, .55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  font-size: 17px; color: #f5f5f7;
+}
+.drop > div { padding: 40px 56px; border-radius: 28px; border: 1.5px dashed rgba(255, 255, 255, .35); }
+
+/* ---------------- 顶部信息 ---------------- */
+.brand, .status {
+  position: fixed; z-index: 20; top: 0; height: var(--soffit);
+  display: flex; align-items: center; gap: 10px; font-size: 13px;
+}
+.brand { left: 28px; }
+.brand b { font-weight: 600; font-size: 14px; }
+.brand small { color: #86868b; font-size: 12px; }
+.mark {
+  width: 16px; height: 16px; border-radius: 4.5px;
+  background: linear-gradient(140deg, rgba(255,255,255,.95), rgba(255,255,255,.2));
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.6), 0 0 12px rgba(255,255,255,.25);
+}
+.status { right: 28px; color: #a1a1a6; font-size: 12px; transition: opacity .6s; }
+.status i { width: 7px; height: 7px; border-radius: 50%; background: #48484a; transition: background .4s, box-shadow .4s; }
+.status.tracking i { background: #30d158; box-shadow: 0 0 10px rgba(48, 209, 88, .8); }
+.status.away i { background: #ff9f0a; }
+
+/* ---------------- 底部控制条 ---------------- */
+.glass-ui {
+  background: var(--glass-ui);
+  backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: .5px solid rgba(255, 255, 255, .12);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+}
+.dock {
+  position: fixed; z-index: 20; left: 50%; bottom: 24px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px;
+  animation: rise .8s cubic-bezier(.2, .7, .2, 1) both;
+}
+.seg { display: flex; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .06); }
+.seg button, .dock .icon {
+  border: 0; background: none; padding: 7px 16px; border-radius: 999px; font-size: 13px; color: #a1a1a6;
+  transition: background .25s, color .25s;
+}
+.seg button.on { background: rgba(255, 255, 255, .92); color: #1d1d1f; }
+.dock .icon { color: #e5e5ea; }
+.dock .icon:hover, .dock .icon.on { background: rgba(255, 255, 255, .1); }
+.dock .sep { width: 1px; height: 18px; margin: 0 4px; background: rgba(255, 255, 255, .14); }
+
+.tune {
+  position: fixed; z-index: 20; left: 50%; bottom: 82px; transform: translateX(-50%);
+  width: 320px; padding: 16px 20px 14px; border-radius: 22px;
+  animation: rise .35s cubic-bezier(.2, .7, .2, 1) both;
+}
+.tune > label { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 14px; margin: 9px 0; font-size: 12px; color: #a1a1a6; }
+.tune .row { display: flex; gap: 18px; margin-top: 12px; font-size: 12px; color: #a1a1a6; }
+.tune .row label { display: flex; align-items: center; gap: 6px; }
+.stats-line { margin: 10px 0 0; font-size: 11px; color: #6e6e73; font-variant-numeric: tabular-nums; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .18); outline: none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .45); }
+input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; }
+input[type=checkbox] { accent-color: #0a84ff; margin: 0; }
+
+.cam { position: fixed; z-index: 20; left: 24px; bottom: 24px; width: 168px; border-radius: 14px; background: #000; border: .5px solid rgba(255, 255, 255, .14); box-shadow: 0 12px 30px rgba(0, 0, 0, .5); }
+
+.gaze-dot {
+  position: fixed; z-index: 12; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, .85); box-shadow: 0 0 10px rgba(255, 255, 255, .5); pointer-events: none; will-change: transform;
+}
+
+.toast {
+  position: fixed; z-index: 35; left: 50%; top: calc(var(--soffit) + 18px); transform: translate(-50%, -8px);
+  padding: 9px 18px; border-radius: 999px; font-size: 13px; color: #f5f5f7;
+  background: var(--glass-ui); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border: .5px solid rgba(255, 255, 255, .12);
+  opacity: 0; transition: opacity .4s, transform .4s; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------------- 开场 ---------------- */
+.screen { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; }
+.intro {
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(0, 0, 0, .45), rgba(0, 0, 0, .75));
+  transition: opacity .9s ease;
+}
+.intro.leaving { opacity: 0; pointer-events: none; }
+.hero { text-align: center; max-width: 820px; padding: 0 24px; }
+.hero > * { animation: rise 1.2s cubic-bezier(.2, .7, .2, 1) both; }
+.hero > :nth-child(2) { animation-delay: .12s; }
+.hero > :nth-child(3) { animation-delay: .28s; }
+.hero > :nth-child(4) { animation-delay: .42s; }
+@keyframes rise { from { opacity: 0; transform: translate(var(--tx, 0), 22px); } to { opacity: 1; transform: translate(var(--tx, 0), 0); } }
+.dock, .tune { --tx: -50%; }
+.eyebrow { margin: 0 0 14px; font-size: 19px; font-weight: 600; color: #f5f5f7; }
+.hero h1 {
+  margin: 0; font-size: clamp(40px, 6.6vw, 84px); line-height: 1.06; font-weight: 700; letter-spacing: -.035em;
+  background: linear-gradient(180deg, #fff 35%, #a1a1a6 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.sub { margin: 24px auto 0; max-width: 560px; font-size: 19px; line-height: 1.5; color: #a1a1a6; }
+.actions { display: flex; gap: 26px; justify-content: center; align-items: center; margin-top: 38px; }
+.primary { border: 0; padding: 12px 24px; border-radius: 999px; background: #f5f5f7; color: #1d1d1f; font-size: 16px; font-weight: 500; transition: background .2s, transform .2s; }
+.primary:hover { background: #fff; transform: scale(1.02); }
+.link { border: 0; background: none; padding: 0; color: #2997ff; font-size: 16px; }
+.link:hover { text-decoration: underline; }
+button:disabled { opacity: .5; cursor: progress; }
+.status-msg { min-height: 1.4em; margin: 22px 0 0; font-size: 13px; color: #86868b; white-space: pre-line; }
+.status-msg.err { color: #ff6961; }
+
+/* ---------------- 校准 ---------------- */
+.calib { background: #000; color: #f5f5f7; cursor: none; }
+.calib-hint { position: absolute; top: 50%; left: 50%; transform: translate(-50%, 64px); text-align: center; font-size: 15px; color: #a1a1a6; white-space: pre-line; pointer-events: none; }
+.calib-progress { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #6e6e73; font-variant-numeric: tabular-nums; }
+.calib-dot {
+  position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px;
+  transition: left .5s cubic-bezier(.5, 0, .2, 1), top .5s cubic-bezier(.5, 0, .2, 1);
+}
+.calib-dot::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .55); }
+.calib-dot i { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 16px rgba(255, 255, 255, .8); }
+.calib-dot.collect::before { animation: shrink var(--dur, 1.3s) linear forwards; }
+.calib-dot.retry::before { border-color: #ff9f0a; }
+@keyframes shrink { to { transform: scale(.18); opacity: .2; } }
+
+video#video { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+
+  <header class="brand"><span class="mark"></span><b>Privacy Glass</b></header>
+  <div id="status" class="status"><i></i><span id="status-text">演示中</span></div>
+  <div id="gaze-dot" class="gaze-dot hidden" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status"></div>
+  <canvas id="preview" class="cam hidden" width="224" height="126"></canvas>
+
+  <nav id="dock" class="dock glass-ui hidden">
+    <div class="seg">
+      <button id="m-smooth" class="on">柔雾</button>
+      <button id="m-panel">分区</button>
+    </div>
+    <span class="sep"></span>
+    <button id="btn-bg" class="icon" title="换背景（也可以直接拖入照片或视频）">背景</button>
+    <button id="btn-recal" class="icon" title="重新校准 (C)">校准</button>
+    <button id="btn-tune" class="icon" title="调节 (T)">调节</button>
+  </nav>
+
+  <div id="tune" class="tune glass-ui hidden">
+    <label>范围 <input id="in-radius" type="range" min="8" max="45" value="22" /></label>
+    <label>乳白 <input id="in-milk" type="range" min="0" max="100" value="70" /></label>
+    <label>消散 <input id="in-fade" type="range" min="10" max="150" value="45" /></label>
+    <div class="row">
+      <label><input id="in-dot" type="checkbox" /> 视线点</label>
+      <label><input id="in-cam" type="checkbox" checked /> 摄像头画面</label>
+    </div>
+    <p id="stats" class="stats-line"></p>
+  </div>
+
+  <section id="intro" class="screen intro">
+    <div class="hero">
+      <p class="eyebrow">Privacy Glass</p>
+      <h1>看向哪里，<br />哪里就安静下来。</h1>
+      <p class="sub">视线感应调光玻璃。目光落下的地方即刻雾化，其余部分始终通透。</p>
+      <div>
+        <div class="actions">
+          <button id="btn-cam" class="primary">开启摄像头体验</button>
+          <button id="btn-mouse" class="link">用鼠标体验 ›</button>
+        </div>
+        <p id="intro-status" class="status-msg"></p>
+      </div>
+    </div>
+  </section>
+
+  <div id="drop" class="drop hidden"><div>松手，用这张画面做玻璃背后的场景</div></div>
+  <input id="file" type="file" accept="image/*,video/*" hidden />
+
+  <section id="calib" class="screen calib hidden">
+    <div id="calib-hint" class="calib-hint"></div>
+    <div id="calib-dot" class="calib-dot"><i></i></div>
+    <div id="calib-progress" class="calib-progress"></div>
+  </section>
+
+  <video id="video" playsinline muted></video>
+  <script type="module">
+// ===== js/glass-gl.js =====
+const __m0 = (() => {
+// WebGL2 玻璃渲染器（无依赖）。
+//
+// 每个像素做一次光线追踪：相机 -> 玻璃平面（z = paneZ）-> 背景平面（z = bgZ）。
+//   - 玻璃：真实折射（入射面 + 出射面，倒角处法线外倾，所以边缘会“弯”背景）、
+//           菲涅尔反射一盏缓慢移动的柔光箱、边缘高光
+//   - 雾化：frost 贴图（低分辨率，GPU 上模拟）。数值越高，背景采样越模糊，
+//           并按亮度向乳白色散射；边缘用 fbm 噪声扰动，像水汽结晶一样生长
+//   - 玻璃外：背景压暗并做景深模糊，让玻璃成为主角
+// frost 模拟：每帧扩散 + 视线处生长 + 其余位置消散。
+
+const VS = `#version 300 es
+in vec2 aPos;
+out vec2 vUv;
+void main() { vUv = aPos * .5 + .5; gl_Position = vec4(aPos, 0., 1.); }`;
+
+const SIM_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 o;
+uniform sampler2D uPrev;
+uniform vec2 uTexel, uGaze;
+uniform float uActive, uR, uDt, uAspect, uFade, uGrow;
+void main() {
+  float c = texture(uPrev, vUv).r;
+  float s = (texture(uPrev, vUv + vec2(uTexel.x, 0.)).r + texture(uPrev, vUv - vec2(uTexel.x, 0.)).r +
+             texture(uPrev, vUv + vec2(0., uTexel.y)).r + texture(uPrev, vUv - vec2(0., uTexel.y)).r) * .25;
+  float v = mix(c, s, .22);
+  float d = length((vUv - uGaze) * vec2(uAspect, 1.));
+  float st = uActive * (1. - smoothstep(uR * .4, uR, d));
+  v += (1. - v) * st * uDt * uGrow;
+  v -= uDt * uFade * (1. - st);
+  o = vec4(clamp(v, 0., 1.), 0., 0., 1.);
+}`;
+
+const MAIN_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 o;
+uniform sampler2D uBg, uFrost;
+uniform vec2 uRes, uPaneHalf, uBgHalf, uGrid;
+uniform float uTime, uTanH, uPaneZ, uBgZ, uMilk, uZones, uBgLod, uIntro;
+uniform vec3 uCamPos, uCamR, uCamU, uCamF;
+
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) { float a = .5, s = 0.; for (int i = 0; i < 4; i++) { s += a * noise(p); p *= 2.03; a *= .5; } return s; }
+
+vec2 bgUv(vec3 ro, vec3 rd) { float t = (uBgZ - ro.z) / rd.z; vec3 q = ro + rd * t; return q.xy / uBgHalf * .5 + .5; }
+vec3 bg(vec2 uv, float lod) { return textureLod(uBg, uv, lod).rgb; }
+
+const vec2 PD[12] = vec2[12](vec2(-.326,-.406), vec2(-.840,-.074), vec2(-.696,.457), vec2(-.203,.621),
+  vec2(.962,-.195), vec2(.473,-.480), vec2(.519,.767), vec2(.185,-.893), vec2(.507,.064), vec2(.896,.412),
+  vec2(-.322,-.933), vec2(-.792,-.598));
+vec3 blurBg(vec2 uv, float r, float lod) {
+  vec3 s = bg(uv, lod);
+  for (int i = 0; i < 12; i++) s += bg(uv + PD[i] * r * vec2(uBgHalf.y / uBgHalf.x, 1.), lod);
+  return s / 13.;
+}
+
+// 反射环境：暗棚 + 一块缓慢移动的竖向柔光箱
+vec3 env(vec3 r) {
+  float x = r.x - .32 - .1 * sin(uTime * .06);
+  float box = exp(-x * x * 40.) * smoothstep(-.3, .5, r.y);
+  float top = smoothstep(.3, 1., r.y) * .18;
+  return vec3(.92, .96, 1.) * (box * .85 + top);
+}
+// 磨砂面的漫反射：把整个环境的光“糊”在表面上
+vec3 envDiffuse(vec3 n) {
+  float x = n.x * .6 - .32 - .1 * sin(uTime * .06);
+  return vec3(.95, .97, 1.) * (.05 + .2 * exp(-x * x * 5.));
+}
+
+void main() {
+  vec2 ndc = vUv * 2. - 1.;
+  float asp = uRes.x / uRes.y;
+  vec3 rd = normalize(uCamF + ndc.x * uTanH * asp * uCamR + ndc.y * uTanH * uCamU);
+  vec3 ro = uCamPos;
+
+  float t = (uPaneZ - ro.z) / rd.z;
+  vec3 P = ro + rd * t;
+  vec2 lp = P.xy;
+  vec2 e2 = uPaneHalf - abs(lp);
+  float e = min(e2.x, e2.y);
+  vec3 col;
+
+  if (e < 0.) {
+    col = blurBg(bgUv(ro, rd), .004, uBgLod + 1.5) * .5;
+    // 玻璃在地面上的一点点溢光
+    float halo = exp(-max(-e, 0.) * 14.) * .02;
+    col += vec3(halo);
+  } else {
+    vec2 fuv = lp / uPaneHalf * .5 + .5;
+    vec2 fs = uZones > .5 ? (floor(fuv * uGrid) + .5) / uGrid : fuv;
+    float fr = texture(uFrost, fs).r;
+    float n = fbm(fuv * vec2(uPaneHalf.x / uPaneHalf.y, 1.) * 3.5 + uTime * .02);
+    float f = uZones > .5 ? smoothstep(.15, .6, fr) : smoothstep(.1, .8, fr + (n - .5) * .24 * (1. - fr * .5));
+
+    // 倒角：靠近边缘时法线向外倾斜
+    float bw = .014;
+    vec2 outward = e2.x < e2.y ? vec2(sign(lp.x), 0.) : vec2(0., sign(lp.y));
+    float bev = 1. - smoothstep(0., bw, e);
+    vec3 N = normalize(vec3(outward * bev * bev * .9, 1.));
+    vec2 mn = vec2(fbm(fuv * 90.), fbm(fuv * 90. + 17.)) - .5;
+    N = normalize(N + vec3(mn * .03 * f, 0.));
+
+    // 两次折射穿过 5cm 厚的玻璃
+    vec3 r1 = refract(rd, N, 1. / 1.5);
+    vec3 P2 = P + r1 * (.05 / max(.2, -r1.z));
+    vec3 r2 = refract(r1, vec3(0., 0., 1.), 1.5);
+    if (dot(r2, r2) < .01) r2 = r1;
+    vec2 buv = bgUv(P2, r2);
+
+    vec3 sharp = bg(buv, uBgLod);
+    vec3 soft = blurBg(buv, .09 * f, uBgLod + 1. + 5.5 * f);
+    vec3 wide = blurBg(buv, .22 * f, uBgLod + 7.);
+    float L = dot(soft, vec3(.299, .587, .114));
+    float LW = dot(wide, vec3(.299, .587, .114));
+    vec3 milky = soft * .3 + wide * .9 + vec3(L * .6 + LW * 1.4) + vec3(.035, .038, .042) + envDiffuse(N) * .6;
+    milky = mix(soft, milky, uMilk);
+    vec3 clear = sharp * vec3(.91, .955, .95);
+    col = mix(clear, milky, f);
+
+    float c = clamp(dot(-rd, N), 0., 1.);
+    float F = .04 + .96 * pow(1. - c, 5.);
+    col += env(reflect(rd, N)) * mix(F * 1.7 + .02, .015, f);
+    col += vec3(.01) * (1. - f);
+
+    if (uZones > .5) {
+      vec2 g = fract(fuv * uGrid), w = fwidth(fuv * uGrid) * 1.2;
+      float line = 1. - min(1., min(min(g.x, 1. - g.x) / w.x, min(g.y, 1. - g.y) / w.y));
+      col *= 1. - line * .35 * f;
+    }
+
+    float rim = pow(bev, 3.);
+    float lit = pow(.5 + .5 * dot(outward, normalize(vec2(-.45, .9))), 2.);
+    col += vec3(.95, .97, 1.) * rim * (.06 + .7 * lit);
+    col *= 1. - .3 * (1. - smoothstep(0., .0012, e));
+  }
+
+  float vig = smoothstep(1.5, .25, length(ndc * vec2(asp * .55, 1.)));
+  col *= mix(.5, 1., vig);
+  col += (hash(gl_FragCoord.xy + fract(uTime) * 91.) - .5) * .022;
+  o = vec4(col * uIntro, 1.);
+}`;
+
+function compile(gl, type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('着色器编译失败：' + gl.getShaderInfoLog(s));
+  return s;
+}
+function program(gl, fs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compile(gl, gl.VERTEX_SHADER, VS));
+  gl.attachShader(p, compile(gl, gl.FRAGMENT_SHADER, fs));
+  gl.bindAttribLocation(p, 0, 'aPos');
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('着色器链接失败：' + gl.getProgramInfoLog(p));
+  const cache = {};
+  return { p, u: (n) => (n in cache ? cache[n] : (cache[n] = gl.getUniformLocation(p, n))) };
+}
+
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const norm = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+class GlassGL {
+  constructor(canvas) {
+    const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+    if (!gl) throw new Error('当前浏览器不支持 WebGL2，请使用新版 Chrome / Edge / Safari。');
+    this.gl = gl;
+    this.cv = canvas;
+    this.half = !!gl.getExtension('EXT_color_buffer_float');
+    this.main = program(gl, MAIN_FS);
+    this.sim = program(gl, SIM_FS);
+
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+    this.bgTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, this.bgTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+    this.bgW = 16; this.bgH = 9; this.video = null;
+
+    this.tanH = Math.tan((38 / 2) * Math.PI / 180);
+    this.paneZ = -3.2;
+    this.bgZ = -9;
+    this.cam = { O: [0, 0, 0], R: [1, 0, 0], U: [0, 1, 0], F: [0, 0, -1] };
+    this.resize();
+  }
+
+  resize() {
+    const gl = this.gl;
+    const dpr = Math.min(1.5, devicePixelRatio || 1);
+    this.W = innerWidth; this.H = innerHeight;
+    this.cv.width = Math.round(this.W * dpr);
+    this.cv.height = Math.round(this.H * dpr);
+    this.asp = this.W / this.H;
+    const vis = -this.paneZ * this.tanH;
+    const hy = vis * 0.74;
+    const hx = Math.min(vis * this.asp * 0.84, hy * 1.75);
+    this.pane = [hx, hy];
+    const fw = 256, fh = Math.max(64, Math.round(256 * this.pane[1] / this.pane[0]));
+    this.grid = [8, Math.max(3, Math.round(8 * this.pane[1] / this.pane[0]))];
+    this.frost = [0, 1].map(() => this.makeTarget(fw, fh));
+    this.fw = fw; this.fh = fh;
+    this.updateBgHalf();
+  }
+
+  makeTarget(w, h) {
+    const gl = this.gl;
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    if (this.half) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { tex, fbo };
+  }
+
+  updateBgHalf() {
+    const vis = (-this.bgZ + 0.3) * this.tanH * 1.1; // 留出相机漂移的余量
+    const hy = vis, hx = vis * this.asp, ia = this.bgW / this.bgH;
+    this.bgHalf = ia > hx / hy ? [hy * ia, hy] : [hx, hx / ia];
+    // 让纹理采样大致 1:1，避免过采样闪烁
+    const texelsPerPx = (this.bgH * vis) / (this.cv.height * this.bgHalf[1]);
+    this.bgLod = Math.max(0, Math.log2(texelsPerPx));
+  }
+
+  /** @param src HTMLImageElement | HTMLCanvasElement | HTMLVideoElement */
+  setBackground(src, w, h) {
+    this.video = src instanceof HTMLVideoElement ? src : null;
+    this.bgW = w; this.bgH = h;
+    this.upload(src);
+    this.updateBgHalf();
+  }
+
+  upload(src) {
+    const gl = this.gl;
+    gl.bindTexture(gl.TEXTURE_2D, this.bgTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+
+  // 缓慢的镜头漂移，始终对准玻璃中心
+  updateCamera(t) {
+    const O = [0.16 * Math.sin(t * 0.09), 0.05 * Math.sin(t * 0.07 + 1.3), 0.08 * Math.sin(t * 0.05)];
+    const F = norm(sub([0, 0, this.paneZ], O));
+    const R = norm(cross(F, [0, 1, 0]));
+    const U = cross(R, F);
+    this.cam = { O, F, R, U };
+  }
+
+  /** 屏幕坐标 -> 玻璃上的 uv（0..1），inside 表示是否落在玻璃上 */
+  screenToPane(x, y) {
+    const { O, F, R, U } = this.cam;
+    const nx = (x / this.W) * 2 - 1, ny = 1 - (y / this.H) * 2;
+    const k = this.tanH;
+    const d = norm([0, 1, 2].map((i) => F[i] + nx * k * this.asp * R[i] + ny * k * U[i]));
+    const t = (this.paneZ - O[2]) / d[2];
+    const px = O[0] + d[0] * t, py = O[1] + d[1] * t;
+    const u = (px / this.pane[0]) * 0.5 + 0.5, v = (py / this.pane[1]) * 0.5 + 0.5;
+    return { u, v, inside: u >= 0 && u <= 1 && v >= 0 && v <= 1 };
+  }
+
+  /** 玻璃 uv -> 屏幕坐标（用于显示视线点） */
+  paneToScreen(u, v) {
+    const { O, F, R, U } = this.cam;
+    const P = [(u * 2 - 1) * this.pane[0], (v * 2 - 1) * this.pane[1], this.paneZ];
+    const d = sub(P, O);
+    const z = d[0] * F[0] + d[1] * F[1] + d[2] * F[2];
+    const x = (d[0] * R[0] + d[1] * R[1] + d[2] * R[2]) / z / (this.tanH * this.asp);
+    const y = (d[0] * U[0] + d[1] * U[1] + d[2] * U[2]) / z / this.tanH;
+    return { x: (x * 0.5 + 0.5) * this.W, y: (0.5 - y * 0.5) * this.H };
+  }
+
+  render(t, dt, p) {
+    const gl = this.gl;
+    if (this.video && this.video.readyState >= 2) this.upload(this.video);
+
+    // 1. frost 模拟
+    const [src, dst] = this.frost;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fbo);
+    gl.viewport(0, 0, this.fw, this.fh);
+    const s = this.sim;
+    gl.useProgram(s.p);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, src.tex);
+    gl.uniform1i(s.u('uPrev'), 0);
+    gl.uniform2f(s.u('uTexel'), 1 / this.fw, 1 / this.fh);
+    gl.uniform2f(s.u('uGaze'), p.u, p.v);
+    gl.uniform1f(s.u('uActive'), p.active);
+    gl.uniform1f(s.u('uR'), p.radius);
+    gl.uniform1f(s.u('uDt'), dt);
+    gl.uniform1f(s.u('uAspect'), this.pane[0] / this.pane[1]);
+    gl.uniform1f(s.u('uFade'), p.fade);
+    gl.uniform1f(s.u('uGrow'), 5);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    this.frost = [dst, src];
+
+    // 2. 主画面
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, this.cv.width, this.cv.height);
+    const m = this.main;
+    gl.useProgram(m.p);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.bgTex);
+    gl.uniform1i(m.u('uBg'), 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, dst.tex);
+    gl.uniform1i(m.u('uFrost'), 1);
+    const { O, R, U, F } = this.cam;
+    gl.uniform3fv(m.u('uCamPos'), O);
+    gl.uniform3fv(m.u('uCamR'), R);
+    gl.uniform3fv(m.u('uCamU'), U);
+    gl.uniform3fv(m.u('uCamF'), F);
+    gl.uniform2f(m.u('uRes'), this.cv.width, this.cv.height);
+    gl.uniform2fv(m.u('uPaneHalf'), this.pane);
+    gl.uniform2fv(m.u('uBgHalf'), this.bgHalf);
+    gl.uniform2fv(m.u('uGrid'), this.grid);
+    gl.uniform1f(m.u('uTime'), t);
+    gl.uniform1f(m.u('uTanH'), this.tanH);
+    gl.uniform1f(m.u('uPaneZ'), this.paneZ);
+    gl.uniform1f(m.u('uBgZ'), this.bgZ);
+    gl.uniform1f(m.u('uMilk'), p.milk);
+    gl.uniform1f(m.u('uZones'), p.zones ? 1 : 0);
+    gl.uniform1f(m.u('uBgLod'), this.bgLod);
+    gl.uniform1f(m.u('uIntro'), p.intro);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+}
+
+return { GlassGL };
+})();
+// ===== js/backdrop.js =====
+const __m1 = (() => {
+// 默认背景：失焦的夜景城市灯光 + 一道柔光。
+// 用户可以拖入真实照片或视频替换（见 glass-main.js）。
+
+function rng(seed) {
+  let s = seed % 2147483647 || 1;
+  return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+}
+
+function makeBackdrop(W = 2400, H = 1350) {
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const r = rng(2026);
+
+  let g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#05070c'); g.addColorStop(0.55, '#0a0d14'); g.addColorStop(1, '#030305');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+
+  // 地平线处的城市光晕
+  g = x.createRadialGradient(W * 0.5, H * 0.62, 0, W * 0.5, H * 0.62, W * 0.6);
+  g.addColorStop(0, 'rgba(255,170,110,.20)'); g.addColorStop(0.5, 'rgba(120,90,140,.07)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+
+  // 失焦光斑：越靠近地平线越密
+  x.globalCompositeOperation = 'lighter';
+  const palette = ['255,196,140', '255,214,170', '255,150,90', '170,200,255', '210,225,255', '255,120,110'];
+  for (let i = 0; i < 70; i++) {
+    const y = H * (0.42 + (r() - 0.5) * 0.5 * r() * 1.6);
+    const px = r() * W;
+    const rad = 6 + r() ** 3 * 90;
+    const col = palette[(r() * palette.length) | 0];
+    const a = (0.05 + r() * 0.16) * (rad > 50 ? 0.45 : 1);
+    g = x.createRadialGradient(px, y, 0, px, y, rad);
+    g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(0.72, `rgba(${col},${a * 0.85})`); g.addColorStop(1, `rgba(${col},0)`);
+    x.fillStyle = g;
+    x.beginPath(); x.arc(px, y, rad, 0, 7); x.fill();
+  }
+
+  // 一道竖向柔光
+  x.save();
+  x.translate(W * 0.6, H * 0.45);
+  x.scale(1, 5);
+  g = x.createRadialGradient(0, 0, 0, 0, 0, W * 0.09);
+  g.addColorStop(0, 'rgba(255,240,225,.55)'); g.addColorStop(0.35, 'rgba(255,220,190,.18)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(-W * 0.1, -H * 0.2, W * 0.2, H * 0.4);
+  x.restore();
+  return c;
+}
+
+return { makeBackdrop };
+})();
+// ===== js/privacy.js =====
+const __m2 = (() => {
+// 隐私状态机。与渲染无关，后续可以直接复用到实体智能玻璃（场景 C）的控制器上。
+//
+// 每个原始信号都带迟滞（进入/退出各自有延时），避免单帧误检导致闪烁：
+//   - intruder：有旁观者，快进（250ms）慢出（1.5s）
+//   - absent  ：主用户不在画面，900ms 后进入，回到画面 250ms 后退出
+//   - away    ：主用户视线离开屏幕
+// 优先级：intruder > absent > away > tracking
+
+const STATE = Object.freeze({
+  TRACKING: 'tracking',
+  AWAY: 'away',
+  ABSENT: 'absent',
+  INTRUDER: 'intruder',
+});
+
+const STATE_LABEL = {
+  tracking: '追踪中',
+  away: '视线离开',
+  absent: '用户离开',
+  intruder: '检测到旁观者',
+};
+
+class PrivacyMonitor {
+  constructor(timing = {}) {
+    this.timing = {
+      intruder: { on: 250, off: 1500 },
+      absent: { on: 900, off: 250 },
+      away: { on: 450, off: 150 },
+      ...timing,
+    };
+    this.latch = {
+      intruder: { raw: false, since: 0, on: false },
+      absent: { raw: true, since: 0, on: true },
+      away: { raw: false, since: 0, on: false },
+    };
+    this.state = STATE.ABSENT;
+    this.listeners = new Set();
+  }
+
+  onChange(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
+
+  _hyst(name, raw, t) {
+    const l = this.latch[name];
+    const { on, off } = this.timing[name];
+    if (raw !== l.raw) { l.raw = raw; l.since = t; }
+    const held = t - l.since;
+    if (!l.on && raw && held >= on) l.on = true;
+    else if (l.on && !raw && held >= off) l.on = false;
+    return l.on;
+  }
+
+  /** @param t 毫秒时间戳 */
+  update({ present, intruder, offscreen }, t) {
+    const i = this._hyst('intruder', !!intruder, t);
+    const a = this._hyst('absent', !present, t);
+    const w = this._hyst('away', !!offscreen && !!present, t);
+    const next = i ? STATE.INTRUDER : a ? STATE.ABSENT : w ? STATE.AWAY : STATE.TRACKING;
+    if (next !== this.state) {
+      const prev = this.state;
+      this.state = next;
+      this.listeners.forEach((fn) => fn(next, prev));
+    }
+    return this.state;
+  }
+}
+
+return { STATE, STATE_LABEL, PrivacyMonitor };
+})();
+// ===== js/filters.js =====
+const __m3 = (() => {
+// One Euro Filter（Casiez et al. 2012）：慢速时强平滑去抖，快速移动时降低延迟。
+class LowPass {
+  constructor() { this.y = null; }
+  filter(x, a) { this.y = this.y === null ? x : a * x + (1 - a) * this.y; return this.y; }
+}
+
+class OneEuro {
+  constructor({ minCutoff = 0.5, beta = 0.004, dCutoff = 1 } = {}) {
+    Object.assign(this, { minCutoff, beta, dCutoff });
+    this.reset();
+  }
+  reset() { this.x = new LowPass(); this.dx = new LowPass(); this.tPrev = null; }
+  static alpha(cutoff, dt) { const tau = 1 / (2 * Math.PI * cutoff); return 1 / (1 + tau / dt); }
+  /** @param x 数值  @param t 时间（秒） */
+  filter(x, t) {
+    if (this.tPrev === null) { this.tPrev = t; this.dx.y = 0; return this.x.filter(x, 1); }
+    const dt = Math.max(1e-3, t - this.tPrev);
+    this.tPrev = t;
+    const dx = (x - this.x.y) / dt;
+    const edx = this.dx.filter(dx, OneEuro.alpha(this.dCutoff, dt));
+    const cutoff = this.minCutoff + this.beta * Math.abs(edx);
+    return this.x.filter(x, OneEuro.alpha(cutoff, dt));
+  }
+}
+
+return { OneEuro };
+})();
+// ===== js/gaze-model.js =====
+const __m4 = (() => {
+// 视线回归模型：眼部/头部特征 -> 屏幕坐标（px）。
+// 标准化特征 + 少量二次项 + 岭回归，每个坐标轴单独求解。
+
+function expand(f) {
+  const [h, v] = f;
+  return [...f, h * h, v * v, h * v];
+}
+
+// 高斯消元（带部分主元），求解 A x = b
+function solve(A, b) {
+  const n = b.length;
+  const M = A.map((row, i) => [...row, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    [M[c], M[p]] = [M[p], M[c]];
+    const d = M[c][c] || 1e-12;
+    for (let r = 0; r < n; r++) {
+      if (r === c) continue;
+      const k = M[r][c] / d;
+      if (k) for (let j = c; j <= n; j++) M[r][j] -= k * M[c][j];
+    }
+  }
+  return M.map((row, i) => row[n] / (row[i] || 1e-12));
+}
+
+class GazeModel {
+  constructor({ mean, std, wx, wy, error }) {
+    Object.assign(this, { mean, std, wx, wy, error });
+  }
+
+  /** @param samples [{feat:number[], x:number, y:number}] */
+  static fit(samples, lambdaPerSample = 0.01) {
+    const raw = samples.map((s) => expand(s.feat));
+    const d = raw[0].length;
+    const N = raw.length;
+    const mean = Array(d).fill(0);
+    const std = Array(d).fill(0);
+    raw.forEach((r) => r.forEach((v, j) => (mean[j] += v / N)));
+    raw.forEach((r) => r.forEach((v, j) => (std[j] += (v - mean[j]) ** 2 / N)));
+    for (let j = 0; j < d; j++) std[j] = Math.sqrt(std[j]) || 1;
+
+    const Z = raw.map((r) => [1, ...r.map((v, j) => (v - mean[j]) / std[j])]);
+    const D = d + 1;
+    const A = Array.from({ length: D }, () => Array(D).fill(0));
+    const bx = Array(D).fill(0);
+    const by = Array(D).fill(0);
+    Z.forEach((z, i) => {
+      for (let a = 0; a < D; a++) {
+        bx[a] += z[a] * samples[i].x;
+        by[a] += z[a] * samples[i].y;
+        for (let b = 0; b < D; b++) A[a][b] += z[a] * z[b];
+      }
+    });
+    const lambda = lambdaPerSample * N;
+    for (let a = 1; a < D; a++) A[a][a] += lambda; // 不惩罚偏置项
+
+    const model = new GazeModel({ mean, std, wx: solve(A, bx), wy: solve(A, by), error: 0 });
+    model.error = samples.reduce((s, smp) => {
+      const p = model.predict(smp.feat);
+      return s + Math.hypot(p.x - smp.x, p.y - smp.y);
+    }, 0) / N;
+    return model;
+  }
+
+  predict(feat) {
+    const r = expand(feat);
+    let x = this.wx[0], y = this.wy[0];
+    for (let j = 0; j < r.length; j++) {
+      const z = (r[j] - this.mean[j]) / this.std[j];
+      x += this.wx[j + 1] * z;
+      y += this.wy[j + 1] * z;
+    }
+    return { x, y };
+  }
+}
+
+return { GazeModel };
+})();
+// ===== js/calibration.js =====
+const __m5 = (() => {
+// 13 点校准：3×3 网格 + 4 个内点。每个点先停顿让视线落定，再采集约 1.3 秒的特征样本。
+
+const POINTS = [
+  [0.5, 0.5],
+  [0.08, 0.1], [0.5, 0.1], [0.92, 0.1],
+  [0.92, 0.5], [0.92, 0.9], [0.5, 0.9],
+  [0.08, 0.9], [0.08, 0.5],
+  [0.3, 0.3], [0.7, 0.3], [0.7, 0.7], [0.3, 0.7],
+];
+const SETTLE_MS = 650;
+const COLLECT_MS = 1300;
+const MIN_SAMPLES = 8;
+const MAX_TRIES = 3;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * @returns Promise<{x,y,feat}[]>，用户按 Esc 时 reject('cancel')
+ */
+function runCalibration({ tracker, screen, dot, hint, progress }) {
+  return new Promise((resolve, reject) => {
+    let cancelled = false;
+    let latest = null;
+    let sink = null;
+    const off = tracker.onFrame((f) => {
+      latest = f;
+      const face = f.faces[0];
+      if (sink && face && !face.blink) sink.push(face.feat);
+    });
+    const onKey = (e) => { if (e.key === 'Escape') { cancelled = true; cleanup(); reject('cancel'); } };
+    const cleanup = () => {
+      off();
+      removeEventListener('keydown', onKey);
+      screen.removeEventListener('click', start);
+      removeEventListener('keydown', start);
+      screen.classList.add('hidden');
+    };
+    addEventListener('keydown', onKey);
+
+    screen.classList.remove('hidden');
+    dot.style.left = '50%';
+    dot.style.top = '50%';
+    dot.className = 'calib-dot';
+    progress.textContent = '';
+    hint.textContent = '保持头部基本不动，只用眼睛盯住圆点中心\n点击或按空格开始 · Esc 取消';
+
+    const start = async (e) => {
+      if (e.type === 'keydown' && e.code !== 'Space') return;
+      screen.removeEventListener('click', start);
+      removeEventListener('keydown', start);
+      hint.textContent = '';
+      const samples = [];
+
+      for (let i = 0; i < POINTS.length && !cancelled; i++) {
+        const [px, py] = POINTS[i];
+        const x = px * innerWidth, y = py * innerHeight;
+        let got = [];
+        for (let tries = 0; tries < MAX_TRIES && !cancelled; tries++) {
+          progress.textContent = `${i + 1} / ${POINTS.length}`;
+          dot.className = 'calib-dot' + (tries ? ' retry' : '');
+          dot.style.left = `${x}px`;
+          dot.style.top = `${y}px`;
+          await sleep(SETTLE_MS);
+          void dot.offsetWidth; // 重启动画
+          dot.style.setProperty('--dur', `${COLLECT_MS}ms`);
+          dot.classList.add('collect');
+          sink = [];
+          await sleep(COLLECT_MS);
+          got = sink;
+          sink = null;
+          if (got.length >= MIN_SAMPLES) break;
+          hint.textContent = latest?.faces.length ? '眨眼太多或画面不稳，再来一次' : '未检测到人脸，请正对摄像头';
+        }
+        hint.textContent = '';
+        // 去掉前 20% 的样本（视线还在跳动）
+        got.slice(Math.floor(got.length * 0.2)).forEach((feat) => samples.push({ x, y, feat }));
+      }
+      if (cancelled) return;
+      cleanup();
+      if (samples.length < POINTS.length * 4) reject(new Error('有效样本太少，请在光线充足处重试'));
+      else resolve(samples);
+    };
+    // 延迟绑定，避免触发校准的那次点击直接开始
+    setTimeout(() => {
+      screen.addEventListener('click', start);
+      addEventListener('keydown', start);
+    }, 50);
+  });
+}
+
+return { runCalibration };
+})();
+// ===== js/tracker.js =====
+const __m6 = (() => {
+// 摄像头 + MediaPipe Face Landmarker 封装，输出每帧的人脸列表与视线特征。
+
+const MP_VERSION = '0.10.14';
+const here = (p) => new URL(p, import.meta.url).href;
+
+// 依次尝试：本地 vendor（scripts/fetch-assets.sh 下载）-> jsDelivr -> npmmirror（国内）
+const VISION_BASES = [
+  here('../vendor/tasks-vision'),
+  `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}`,
+  `https://registry.npmmirror.com/@mediapipe/tasks-vision/${MP_VERSION}/files`,
+];
+const MODEL_URLS = [
+  here('../models/face_landmarker.task'),
+  'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+];
+
+// 眼部关键点（a = 画面左侧眼角，b = 画面右侧眼角，保证两只眼方向一致）
+const EYES = {
+  R: { a: 33, b: 133, top: 159, bottom: 145, iris: 468 },
+  L: { a: 362, b: 263, top: 386, bottom: 374, iris: 473 },
+};
+const BOX = [10, 152, 234, 454]; // 额头、下巴、左右脸颊
+const DRAW_POINTS = [33, 133, 362, 263, 468, 473, 1];
+
+async function loadVision(log) {
+  const errors = [];
+  for (const base of VISION_BASES) {
+    for (const file of ['vision_bundle.mjs', 'vision_bundle.js']) {
+      try {
+        const mod = await import(`${base}/${file}`);
+        if (mod.FaceLandmarker) { log?.(`已加载 MediaPipe：${base}`); return { mod, base }; }
+      } catch (e) { errors.push(`${base}/${file}: ${e.message}`); }
+    }
+  }
+  throw new Error('无法加载 MediaPipe tasks-vision。\n' + errors.join('\n'));
+}
+
+async function createLandmarker(log) {
+  const { mod, base } = await loadVision(log);
+  const fileset = await mod.FilesetResolver.forVisionTasks(`${base}/wasm`);
+  const errors = [];
+  for (const modelAssetPath of MODEL_URLS) {
+    for (const delegate of ['GPU', 'CPU']) {
+      try {
+        log?.(`加载人脸模型（${delegate}）…`);
+        const lm = await mod.FaceLandmarker.createFromOptions(fileset, {
+          baseOptions: { modelAssetPath, delegate },
+          runningMode: 'VIDEO',
+          numFaces: 4,
+          outputFaceBlendshapes: true,
+          outputFacialTransformationMatrixes: true,
+          minFaceDetectionConfidence: 0.5,
+          minFacePresenceConfidence: 0.5,
+          minTrackingConfidence: 0.5,
+        });
+        return lm;
+      } catch (e) { errors.push(`${modelAssetPath} [${delegate}]: ${e.message ?? e}`); }
+    }
+  }
+  throw new Error('无法加载人脸模型。\n' + errors.join('\n'));
+}
+
+function eyeFeature(P, e) {
+  const a = P(e.a), b = P(e.b), ir = P(e.iris), t = P(e.top), bt = P(e.bottom);
+  const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+  const ax = b.x - a.x, ay = b.y - a.y;
+  const w = Math.hypot(ax, ay) || 1;
+  const ux = ax / w, uy = ay / w;
+  const vx = ir.x - cx, vy = ir.y - cy;
+  return {
+    h: (vx * ux + vy * uy) / w,   // 沿眼轴方向的虹膜偏移
+    v: (-vx * uy + vy * ux) / w,  // 垂直眼轴方向的虹膜偏移
+    open: Math.hypot(bt.x - t.x, bt.y - t.y) / w, // 睁眼程度（向下看时会变小）
+  };
+}
+
+class FaceTracker {
+  constructor(video) {
+    this.video = video;
+    this.listeners = new Set();
+    this.running = false;
+    this.lastVT = -1;
+    this.fps = 0;
+  }
+
+  onFrame(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
+
+  async init(log) {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error('当前浏览器不支持摄像头，或页面不是通过 https / localhost 打开的。');
+    }
+    log?.('请求摄像头权限…');
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false,
+    });
+    this.video.srcObject = stream;
+    await this.video.play();
+    this.landmarker = await createLandmarker(log);
+  }
+
+  start() {
+    if (this.running) return;
+    this.running = true;
+    let fpsT = performance.now(), fpsN = 0;
+    const step = () => {
+      if (!this.running) return;
+      const v = this.video;
+      if (v.readyState >= 2 && v.currentTime !== this.lastVT) {
+        this.lastVT = v.currentTime;
+        const t = performance.now();
+        const res = this.landmarker.detectForVideo(v, t);
+        const frame = this.process(res, t);
+        this.listeners.forEach((fn) => fn(frame));
+        fpsN++;
+        if (t - fpsT > 1000) { this.fps = (fpsN * 1000) / (t - fpsT); fpsT = t; fpsN = 0; }
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  process(res, t) {
+    const W = this.video.videoWidth, H = this.video.videoHeight;
+    const faces = (res.faceLandmarks ?? []).map((lm, i) => {
+      const P = (k) => ({ x: lm[k].x * W, y: lm[k].y * H });
+      const r = eyeFeature(P, EYES.R), l = eyeFeature(P, EYES.L);
+      const m = res.facialTransformationMatrixes?.[i]?.data;
+      const cats = res.faceBlendshapes?.[i]?.categories ?? [];
+      const bs = (name) => cats.find((c) => c.categoryName === name)?.score ?? 0;
+      const blinkScore = Math.max(bs('eyeBlinkLeft'), bs('eyeBlinkRight'));
+      const open = (r.open + l.open) / 2;
+      // 变换矩阵为列主序：第 3 列是头部朝向，第 4 列是位置（厘米）
+      const fwd = m ? { x: m[8], y: m[9], z: m[10] } : { x: 0, y: 0, z: 1 };
+      const pos = m ? { x: m[12], y: m[13], z: m[14] } : { x: 0, y: 0, z: -50 };
+      const xs = BOX.map((k) => lm[k].x), ys = BOX.map((k) => lm[k].y);
+      const box = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+      return {
+        landmarks: lm,
+        box,
+        size: box.x1 - box.x0, // 人脸宽度占画面宽度的比例
+        fwd,
+        blink: blinkScore > 0.45 || Math.min(r.open, l.open) < 0.1,
+        feat: [(r.h + l.h) / 2, (r.v + l.v) / 2, open, fwd.x, fwd.y, pos.x, pos.y, pos.z],
+      };
+    });
+    faces.sort((a, b) => b.size - a.size); // 最大（最近）的脸视为主用户
+    return { t, faces, width: W, height: H };
+  }
+}
+
+return { DRAW_POINTS, FaceTracker };
+})();
+// ===== js/glass-main.js =====
+const __m7 = (() => {
+const { GlassGL } = __m0;
+const { makeBackdrop } = __m1;
+const { PrivacyMonitor, STATE } = __m2;
+const { OneEuro } = __m3;
+const { GazeModel } = __m4;
+const { runCalibration } = __m5;
+const { FaceTracker, DRAW_POINTS } = __m6;
+const $ = (s) => document.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+const el = {
+  gl: $('#gl'), video: $('#video'), intro: $('#intro'), introStatus: $('#intro-status'),
+  btnCam: $('#btn-cam'), btnMouse: $('#btn-mouse'),
+  calib: $('#calib'), calibDot: $('#calib-dot'), calibHint: $('#calib-hint'), calibProgress: $('#calib-progress'),
+  dock: $('#dock'), tune: $('#tune'), btnTune: $('#btn-tune'), btnRecal: $('#btn-recal'), btnBg: $('#btn-bg'),
+  mSmooth: $('#m-smooth'), mPanel: $('#m-panel'), file: $('#file'), drop: $('#drop'),
+  status: $('#status'), statusText: $('#status-text'), stats: $('#stats'), preview: $('#preview'),
+  inRadius: $('#in-radius'), inMilk: $('#in-milk'), inFade: $('#in-fade'),
+  inDot: $('#in-dot'), inCam: $('#in-cam'), dot: $('#gaze-dot'), toast: $('#toast'),
+};
+
+const LABEL = { tracking: '正在注视', away: '视线移开', absent: '无人', intruder: '—' };
+const settings = { zones: false, showDot: false, showCam: true };
+const sv = (input, k = 100) => +input.value / k;
+
+let glass;
+try {
+  glass = new GlassGL(el.gl);
+  glass.setBackground(makeBackdrop(), 2400, 1350);
+} catch (e) {
+  console.error(e);
+  el.introStatus.textContent = e.message;
+  el.introStatus.className = 'status-msg err';
+}
+
+const monitor = new PrivacyMonitor({ absent: { on: 500, off: 200 }, away: { on: 350, off: 120 } });
+const filt = { x: new OneEuro(), y: new OneEuro() };
+
+let mode = null; // null = 开场自动演示 | 'camera' | 'mouse'
+let running = false;
+let calibrating = false;
+let tracker = null;
+let model = null;
+let mouseInside = false;
+let lastOffscreen = false;
+let fps = 0, faces = 0;
+const gaze = { x: innerWidth / 2, y: innerHeight / 2 };
+
+let toastTimer;
+function toast(msg, ms = 2600) {
+  el.toast.textContent = msg;
+  el.toast.className = 'toast show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.toast.className = 'toast'), ms);
+}
+
+monitor.onChange((next) => {
+  if (!running) return;
+  el.statusText.textContent = LABEL[next];
+  el.status.className = `status ${next}`;
+});
+
+function updateStats() {
+  const err = model ? `${Math.round(model.error)} px` : '—';
+  el.stats.textContent = mode === 'camera'
+    ? `人脸 ${faces} · ${fps.toFixed(0)} fps · 校准误差 ${err}`
+    : '鼠标代替视线 · 移出窗口即视为无人';
+}
+
+// ---------------- 摄像头 ----------------
+let statT = 0;
+function handleFrame(f) {
+  const primary = f.faces[0];
+  let offscreen = lastOffscreen;
+  if (primary && model && !primary.blink) {
+    const p = model.predict(primary.feat);
+    const W = innerWidth, H = innerHeight;
+    offscreen = p.x < -0.12 * W || p.x > 1.12 * W || p.y < -0.15 * H || p.y > 1.15 * H;
+    const ts = f.t / 1000;
+    gaze.x = clamp(filt.x.filter(p.x, ts), 0, W);
+    gaze.y = clamp(filt.y.filter(p.y, ts), 0, H);
+  }
+  lastOffscreen = offscreen;
+  if (!calibrating && mode === 'camera') monitor.update({ present: !!primary, intruder: false, offscreen }, f.t);
+  if (f.t - statT > 300) { statT = f.t; faces = f.faces.length; fps = tracker.fps; updateStats(); }
+  drawPreview(f, primary);
+}
+
+function drawPreview(f, primary) {
+  if (mode !== 'camera' || !settings.showCam) return;
+  const c = el.preview, w = c.width;
+  const h = Math.round((w * f.height) / f.width) || c.height;
+  if (c.height !== h) c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.save();
+  ctx.translate(w, 0);
+  ctx.scale(-1, 1);
+  ctx.filter = 'grayscale(1) brightness(.9)';
+  ctx.drawImage(el.video, 0, 0, w, h);
+  ctx.filter = 'none';
+  for (const face of f.faces) {
+    ctx.fillStyle = face === primary ? '#30d158' : 'rgba(255,255,255,.6)';
+    for (const k of DRAW_POINTS) { const p = face.landmarks[k]; ctx.beginPath(); ctx.arc(p.x * w, p.y * h, 1.6, 0, 7); ctx.fill(); }
+  }
+  ctx.restore();
+}
+
+// ---------------- 渲染 ----------------
+const t0 = performance.now();
+let lastT = t0;
+let intro = 0;
+function render(now) {
+  requestAnimationFrame(render);
+  if (!glass) return;
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+  const t = (now - t0) / 1000;
+  intro = Math.min(1, intro + dt / 2.2); // 开场从黑暗中淡入
+  if (mode === 'mouse') monitor.update({ present: mouseInside, intruder: false, offscreen: false }, now);
+
+  glass.updateCamera(t);
+  let u = 0.5, v = 0.5, active = 0;
+  if (!running) {
+    // 开场：一团雾在玻璃上缓慢游走
+    u = 0.5 + 0.3 * Math.sin(t * 0.23);
+    v = 0.5 + 0.22 * Math.sin(t * 0.31 + 1);
+    active = t > 1.2 ? 1 : 0;
+  } else {
+    const p = glass.screenToPane(gaze.x, gaze.y);
+    u = p.u; v = p.v;
+    active = !calibrating && monitor.state === STATE.TRACKING && p.inside ? 1 : 0;
+  }
+  glass.render(t, dt, {
+    u, v, active,
+    radius: sv(el.inRadius),
+    milk: sv(el.inMilk),
+    fade: sv(el.inFade),
+    zones: settings.zones,
+    intro: 1 - (1 - intro) ** 3,
+  });
+  if (settings.showDot && running) el.dot.style.transform = `translate(${gaze.x}px, ${gaze.y}px)`;
+}
+requestAnimationFrame(render);
+
+let resizeTimer;
+addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => glass?.resize(), 120);
+});
+
+// ---------------- 背景替换 ----------------
+function loadMedia(file) {
+  if (!glass || !file) return;
+  const url = URL.createObjectURL(file);
+  if (file.type.startsWith('video/')) {
+    const v = document.createElement('video');
+    Object.assign(v, { src: url, muted: true, loop: true, playsInline: true, autoplay: true });
+    v.addEventListener('loadeddata', () => { glass.setBackground(v, v.videoWidth, v.videoHeight); v.play(); toast('已换成你的视频'); }, { once: true });
+    v.addEventListener('error', () => toast('这个视频浏览器播放不了，换成 mp4 试试'), { once: true });
+  } else if (file.type.startsWith('image/')) {
+    const img = new Image();
+    img.onload = () => { glass.setBackground(img, img.naturalWidth, img.naturalHeight); toast('已换成你的照片'); };
+    img.onerror = () => toast('这张图片读取失败');
+    img.src = url;
+  } else {
+    toast('请拖入照片或视频');
+  }
+}
+el.btnBg.addEventListener('click', () => el.file.click());
+el.file.addEventListener('change', () => { loadMedia(el.file.files[0]); el.file.value = ''; });
+let dragDepth = 0;
+addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; el.drop.classList.remove('hidden'); });
+addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; el.drop.classList.add('hidden'); } });
+addEventListener('dragover', (e) => e.preventDefault());
+addEventListener('drop', (e) => {
+  e.preventDefault();
+  dragDepth = 0;
+  el.drop.classList.add('hidden');
+  loadMedia(e.dataTransfer.files[0]);
+});
+
+// ---------------- 流程 ----------------
+function setIntroStatus(msg, err = false) {
+  el.introStatus.textContent = msg;
+  el.introStatus.className = 'status-msg' + (err ? ' err' : '');
+}
+function hideIntro() {
+  el.intro.classList.add('leaving');
+  setTimeout(() => el.intro.classList.add('hidden'), 900);
+}
+function showIntro() { el.intro.classList.remove('hidden', 'leaving'); }
+function enterExperience() {
+  running = true;
+  el.dock.classList.remove('hidden');
+  el.preview.classList.toggle('hidden', mode !== 'camera' || !settings.showCam);
+  el.statusText.textContent = LABEL[monitor.state];
+  el.status.className = `status ${monitor.state}`;
+  updateStats();
+}
+
+async function startCamera() {
+  el.btnCam.disabled = el.btnMouse.disabled = true;
+  try {
+    if (!tracker) {
+      const t = new FaceTracker(el.video);
+      await t.init((m) => setIntroStatus(m));
+      t.onFrame(handleFrame);
+      t.start();
+      tracker = t;
+    }
+    setIntroStatus('');
+    el.intro.classList.add('hidden');
+    await calibrate();
+  } catch (e) {
+    console.error(e);
+    const msg = e?.name === 'NotAllowedError' ? '摄像头权限被拒绝。请在浏览器地址栏中允许后重试。'
+      : e?.name === 'NotFoundError' ? '没有找到摄像头。可以先用鼠标体验。'
+      : (e?.message ?? String(e));
+    setIntroStatus(msg, true);
+    showIntro();
+  } finally {
+    el.btnCam.disabled = el.btnMouse.disabled = false;
+  }
+}
+
+async function calibrate() {
+  if (!tracker) return startCamera();
+  calibrating = true;
+  el.dock.classList.add('hidden');
+  el.tune.classList.add('hidden');
+  el.btnTune.classList.remove('on');
+  try {
+    const samples = await runCalibration({
+      tracker, screen: el.calib, dot: el.calibDot, hint: el.calibHint, progress: el.calibProgress,
+    });
+    model = GazeModel.fit(samples);
+    filt.x.reset();
+    filt.y.reset();
+    mode = 'camera';
+    enterExperience();
+    toast('校准完成。现在，看向玻璃。');
+  } catch (e) {
+    if (e !== 'cancel') toast(e?.message ?? String(e), 3200);
+  } finally {
+    calibrating = false;
+    if (running) el.dock.classList.remove('hidden');
+    else showIntro();
+  }
+}
+
+function startMouse() {
+  mode = 'mouse';
+  mouseInside = true;
+  hideIntro();
+  enterExperience();
+  toast('移动鼠标，雾会跟着你的目光。也可以把照片或视频拖进来。', 3400);
+}
+
+function setZones(on) {
+  settings.zones = on;
+  el.mSmooth.classList.toggle('on', !on);
+  el.mPanel.classList.toggle('on', on);
+}
+function toggleTune() {
+  const show = el.tune.classList.contains('hidden');
+  el.tune.classList.toggle('hidden', !show);
+  el.btnTune.classList.toggle('on', show);
+}
+
+// ---------------- 事件 ----------------
+el.btnCam.addEventListener('click', startCamera);
+el.btnMouse.addEventListener('click', startMouse);
+el.btnRecal.addEventListener('click', calibrate);
+el.btnTune.addEventListener('click', toggleTune);
+el.mSmooth.addEventListener('click', () => setZones(false));
+el.mPanel.addEventListener('click', () => setZones(true));
+el.inDot.addEventListener('change', (e) => {
+  settings.showDot = e.target.checked;
+  el.dot.classList.toggle('hidden', !settings.showDot);
+});
+el.inCam.addEventListener('change', (e) => {
+  settings.showCam = e.target.checked;
+  el.preview.classList.toggle('hidden', mode !== 'camera' || !settings.showCam);
+});
+
+addEventListener('mousemove', (e) => {
+  if (mode !== 'mouse') return;
+  mouseInside = !el.dock.contains(e.target) && !el.tune.contains(e.target);
+  gaze.x = e.clientX;
+  gaze.y = e.clientY;
+});
+document.documentElement.addEventListener('mouseleave', () => (mouseInside = false));
+
+addEventListener('keydown', (e) => {
+  if (!running || calibrating || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'c') calibrate();
+  else if (k === 't') toggleTune();
+  else if (k === 'p') setZones(!settings.zones);
+  else if (k === 'g') { el.inDot.checked = !el.inDot.checked; el.inDot.dispatchEvent(new Event('change')); }
+});
+
+if (!window.isSecureContext) {
+  setIntroStatus('当前页面不是 https 或 localhost，浏览器会禁止摄像头。鼠标体验不受影响。', true);
+}
+
+return {  };
+})();
+</script>
+</body>
+</html>

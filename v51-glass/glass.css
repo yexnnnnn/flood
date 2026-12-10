@@ -1,0 +1,101 @@
+/* ==========================================================================
+   v51-glass: the app's own elements restyled as glowing glass tiles
+   (dark ground, gradient light inside each card, coloured inner edge glow,
+   large thin numbers). Loaded last, so it overrides v45/v46/v50.
+   ========================================================================== */
+:root{--g-blue:rgba(110,190,245,.6);--g-pink:rgba(255,150,225,.7);--g-green:rgba(90,230,120,.65);--g-slate:rgba(175,205,230,.55);--g-orange:rgba(255,170,110,.6)}
+
+/* the recipe: inner edge + inner glow + outer bloom */
+#prof :is(.pace,.tile,.emerg,.fcard,.pcard,.caution,.foru,.addf),#ap{
+  --e:var(--g-slate);
+  border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:inset 0 0 0 1.6px var(--e),inset 0 0 24px 2px var(--e),0 0 34px -8px var(--e)!important}
+
+/* ---------- profile ground ---------- */
+#prof .pbg{background:#050a14!important}
+#prof .pbg::before{background:radial-gradient(closest-side,rgba(60,90,200,.22),transparent)!important}
+#prof .vig{box-shadow:none!important}
+#prof .back svg{stroke:rgba(255,255,255,.75)!important}
+#prof .pname{color:#fff!important;font-weight:300!important;letter-spacing:2px!important}
+#prof .tabs b{background:rgba(255,255,255,.95)!important;box-shadow:0 0 24px rgba(160,190,255,.35)!important}
+#prof .tabs button{color:rgba(255,255,255,.55)!important}
+#prof .tabs button[aria-selected=true]{color:#0b1220!important}
+#prof .pane .shell{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* ---------- Myself ---------- */
+#prof .lab{color:rgba(255,255,255,.5)!important}
+#prof .chip{background:rgba(255,255,255,.08)!important;color:#fff!important;font-weight:500!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 12px rgba(255,255,255,.08)!important}
+
+/* pace: slate with warm light at the top (like "daily workout") */
+#prof .pace{--e:var(--g-slate);background:radial-gradient(60% 70% at 18% 0%,rgba(195,98,42,.85),transparent 70%),linear-gradient(180deg,#30495c,#2b5466)!important}
+#prof .pace::before{background:radial-gradient(closest-side,rgba(58,111,216,.55),transparent)!important;opacity:.7!important;left:auto!important;right:-60px!important;top:60px!important}
+#prof .pace h3{font-weight:300!important}
+#prof .pace .slow{background:rgba(255,255,255,.12)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)!important;color:#fff!important}
+#prof .pace .wk i{border-radius:999px!important;background:rgba(200,220,240,.4)!important}
+#prof .pace .wk i:nth-child(-n+3){background:#3a6fd8!important}
+#prof .pace .wk i:last-child{background:#fff!important;box-shadow:0 0 12px rgba(255,255,255,.8)!important}
+
+/* health: black-green with a pale green glow (like "books read") */
+#prof .health{--e:var(--g-green);background:radial-gradient(70% 45% at 60% 0%,rgba(167,220,176,.7),transparent 75%),#020c07!important}
+#prof .health h3{color:#fff!important}
+#prof .health path#hline{stroke:#9fe3b0!important}
+#prof .health .hv{color:#fff!important}#prof .health .hv small{color:rgba(255,255,255,.55)!important}
+#prof .health .hst{background:rgba(255,255,255,.1)!important;color:#bff5cc!important}
+#prof .health .hk span{background:rgba(255,255,255,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)!important;color:#fff!important}
+
+/* home: the photo, tinted blue, blue edge */
+#prof .tile.home{--e:var(--g-blue)}
+#prof .tile.home::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(165deg,rgba(31,63,156,.55),rgba(19,112,128,.35));mix-blend-mode:multiply;pointer-events:none}
+#prof .tile.home h3,#prof .tile.home *{color:#fff!important}
+
+/* emergency contact: pink with red light low down (like "training") */
+#prof .emerg{--e:var(--g-pink);background:radial-gradient(45% 120% at 70% 110%,rgba(176,6,12,.85),transparent 70%),#ee5cc6!important}
+#prof .emerg p{color:#fff!important}
+#prof .emerg .plus{background:rgba(255,255,255,.92)!important}
+
+/* ---------- Family ---------- */
+#prof .fcard{--e:var(--g-blue);background:radial-gradient(70% 80% at 0% 100%,rgba(31,179,184,.75),transparent 70%),linear-gradient(165deg,#1f3f9c,#1a4486 50%,#137080)!important}
+#prof .fcard:nth-child(even){--e:var(--g-green);background:radial-gradient(70% 60% at 70% 0%,rgba(167,220,176,.6),transparent 75%),#020c07!important}
+#prof .fcard .rl,#prof .fcard .v{color:#fff!important}
+#prof .fcard .v{font-weight:300!important;font-size:24px!important;top:124px!important}
+#prof .fcard .k{color:rgba(255,255,255,.5)!important}
+#prof .fcard hr{background:rgba(255,255,255,.18)!important}
+#prof .addf{--e:rgba(255,255,255,.35);background:rgba(255,255,255,.06)!important;color:#fff!important}
+#prof .addf i{background:rgba(255,255,255,.14)!important}#prof .addf i svg{stroke:#fff!important}
+
+/* ---------- Safe plan ---------- */
+#prof .pcard{--e:var(--g-pink);background:radial-gradient(80% 50% at 50% 115%,rgba(176,6,12,.8),transparent 70%),#ee5cc6!important}
+#prof .pcard .tm{color:#fff!important;font-family:Inter,sans-serif!important;font-weight:200!important;letter-spacing:-.5px!important}
+#prof .pcard :is(.tl,.facts,.facts small){color:rgba(255,255,255,.75)!important}
+#prof .pcard .facts{color:#fff!important}
+#prof .pcard :is(.vdiv,.hr){background:rgba(255,255,255,.3)!important;border-color:rgba(255,255,255,.3)!important}
+#prof .caution{--e:var(--g-orange);background:radial-gradient(60% 90% at 0% 0%,rgba(255,122,69,.7),transparent 70%),#2a1508!important}
+#prof .foru{--e:var(--g-green);background:radial-gradient(60% 60% at 80% 0%,rgba(167,220,176,.5),transparent 70%),#020c07!important}
+#prof .foru h3,#prof .foru li{color:#fff!important}
+#prof .foru h3{font-family:Inter,sans-serif!important;font-weight:300!important}
+
+/* ---------- Village alert panel ---------- */
+#ap{--e:var(--g-blue);border-radius:30px!important;overflow:hidden}
+#ap > .bd{display:none!important}
+#ap > .sk{background:radial-gradient(60% 40% at 100% 0%,rgba(47,107,255,.75),transparent 70%),radial-gradient(60% 40% at 0% 100%,rgba(31,179,184,.55),transparent 70%),#08112a!important;
+  filter:none!important;box-shadow:none!important;opacity:1!important;border-radius:inherit}
+#ap.show > .sk{opacity:1!important}
+#ap > .in{color:#fff!important}
+#ap :is(.ap-title,.ap-h,.ap-fold,.lib-item .f,.lib-item .n){color:#fff!important}
+#ap :is(.ap-h span,.ap-small,.ap-of,.ap-chip em,.lib-item .w,.lib-item .s,.ap-cond,.ap-meter s b){color:rgba(255,255,255,.6)!important}
+#ap .ap-act{background:rgba(255,255,255,.1)!important;color:#fff!important}
+#ap .ap-x{background:transparent!important;color:rgba(255,255,255,.7)!important}
+#ap .ap-hero{background:rgba(255,255,255,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)!important;color:#fff!important}
+#ap .ap-hero .a{color:rgba(255,255,255,.85)!important;border-top-color:rgba(255,255,255,.15)!important}
+#ap .ap-num{font-weight:200!important;font-size:40px!important}
+#ap .ap-hero .k{font-weight:300!important;font-size:26px!important}
+#ap .ap-chip,#ap .ap-sim button{background:rgba(255,255,255,.08)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important}
+#ap .ap-chip[data-on],#ap .ap-sim button[data-on]{background:#fff!important;color:#0b1220!important}
+#ap .ap-fold{border-top-color:rgba(255,255,255,.15)!important}
+#ap{--k-room:rgba(255,255,255,.1)}
+
+/* edge glow on top of layers that cover the card's own inset shadow */
+#prof .tile.home::after{box-shadow:inset 0 0 0 1.6px var(--g-blue),inset 0 0 24px 2px var(--g-blue)}
+#ap > .sk{box-shadow:inset 0 0 0 1.6px var(--g-blue),inset 0 0 24px 2px var(--g-blue)!important}
+#prof .pane .shell{border:0!important;outline:0!important}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>The Ants Move Uphills</title>
+  <meta name="description" content="The Ants Move Uphills: a coptic-bound booklet from Shenjia'an, Laishui. Spin it, turn the pages.">
+  <meta name="theme-color" content="#e2e1dd">
+  <meta name="color-scheme" content="light">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Uphills">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta property="og:title" content="The Ants Move Uphills">
+  <meta property="og:image" content="icons/icon-512.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="ui top">
+    <span>The Ants Move Uphills</span>
+    <span>Shenjia'an, Laishui</span>
+  </header>
+
+
+  <footer class="ui bottom">
+    <span class="hint">Drag to spin &middot; Click a page to turn &middot; Double-click the background to reset &middot; Pinch or scroll to zoom</span>
+    <div class="right">
+      <nav class="zoom" aria-label="Zoom">
+        <button id="zoomout" type="button" aria-label="Zoom out">&minus;</button>
+        <button id="zoomlevel" type="button" aria-label="Reset zoom">100%</button>
+        <button id="zoomin" type="button" aria-label="Zoom in">+</button>
+      </nav>
+      <nav>
+        <button id="prev" type="button" aria-label="Previous spread"><svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1"><path d="M13 5H1M5 1L1 5l4 4"/></svg></button>
+        <span id="count" role="button" title="Back to the cover">Cover</span>
+        <button id="next" type="button" aria-label="Next spread"><svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1"><path d="M1 5h12M9 1l4 4-4 4"/></svg></button>
+      </nav>
+    </div>
+  </footer>
+
+  <div id="loading" class="ui">Loading</div>
+  <noscript><p class="ui fallback">This booklet needs JavaScript and WebGL 2.</p></noscript>
+
+  <script src="main.js"></script>
+  <script>
+    // offline + installable: cache the app and all 24 pages after first visit
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>

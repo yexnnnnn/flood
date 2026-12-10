@@ -755,8 +755,13 @@ function appSafeTop(){
 }
 function layout(){
   const w = innerWidth, h = innerHeight;
-  if (w < 620 && matchMedia('(pointer:coarse)').matches){ body.classList.remove('desk'); const st = appSafeTop(); S = w / 402; H = (h - st) / S; stage.style.left = '0px'; stage.style.top = st + 'px'; }
-  else { body.classList.add('desk'); S = Math.min(1, (h - 48) / 874, (w - 32) / 402); H = 874; stage.style.left = (w - 402 * S) / 2 + 'px'; stage.style.top = (h - 874 * S) / 2 + 'px'; }
+  if (w < 620 && matchMedia('(pointer:coarse)').matches){ body.classList.remove('desk');
+    /* full bleed: the map and screen backgrounds run under the status bar and the home indicator, like a native app.
+       iOS standalone can report innerHeight short of the screen, which left a dark strip at the bottom. */
+    const st = appSafeTop(), fh = STANDALONE && Math.abs(screen.width - w) < 2 ? Math.max(h, screen.height) : h;
+    S = w / 402; H = fh / S; stage.style.left = '0px'; stage.style.top = '0px';
+    stage.style.setProperty('--st', (st / S).toFixed(2) + 'px'); }
+  else { body.classList.add('desk'); stage.style.removeProperty('--st'); S = Math.min(1, (h - 48) / 874, (w - 32) / 402); H = 874; stage.style.left = (w - 402 * S) / 2 + 'px'; stage.style.top = (h - 874 * S) / 2 + 'px'; }
   stage.style.height = H + 'px'; stage.style.setProperty('--H', H + 'px'); stage.style.transform = `scale(${S})`;
   $('#card').style.top = (H / 2 - 175) + 'px';
   $('#icons').style.height = '874px';
@@ -1839,8 +1844,12 @@ on(cAge,ageSheet);on(cMob,mobSheet);on(cAcc,accSheet);on(ht,healthSheet);on(pace
 </script>
 <style id="v52-app">
 /* v52: installable app layer. Nothing inside the design moved. */
-/* the strip behind the iPhone status bar when launched from the home screen (white clock on dark ink) */
-html.pwa,html.pwa body{background:#263B36}
+/* launched from the home screen: the stage fills the whole screen, under the status bar and home indicator.
+   Only the controls near the top move down by the status-bar height (--st), so the clock never covers them. */
+html.pwa,html.pwa body{background:#E6EDE0}
+html.pwa :is(#locBtn,#locDot,#alertBtn,#famBtn,#tentBtn,#icons,#back,#ap,#match,#toast),
+html.pwa .scr > :not(.pbg,.sbg,.vig,.edge,.panes){translate:0 var(--st,0px)}
+html.pwa #prof > .panes{top:calc(249px + var(--st,0px))}
 /* on a real phone the system draws its own home indicator; the drawn one only belongs to the desktop frame */
 body:not(.desk) #home{display:none}
 /* add-to-home-screen card */

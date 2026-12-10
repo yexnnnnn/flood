@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Be Alert · Shenjia'an — Showcase</title>
+<style>
+@font-face{font-family:'Roboto Slab';src:url(fonts/RobotoSlab.ttf) format('truetype');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Hanuman';src:url(fonts/Hanuman.ttf) format('truetype');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Inter';src:url(fonts/Inter.ttf) format('truetype');font-weight:100 900;font-display:swap}
+:root{
+  --ink:#293D32; --slab:'Hanuman','Roboto Slab',Georgia,serif; --ui:Inter,-apple-system,'PingFang SC','Noto Sans SC',sans-serif;
+  /* app level colours (DATA.lv) */
+  --lv0:#9b93bd; --lv1:#2f6bff; --lv2:#ffb800; --lv3:#ff5a0a; --lv4:#ff1450;
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ui);color:#fff;background:#0a0f0c;-webkit-font-smoothing:antialiased}
+section{position:relative;min-height:100vh;display:grid;place-items:center;padding:96px 24px;overflow:hidden;isolation:isolate}
+.grain::after{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:overlay;opacity:.65;pointer-events:none;z-index:5}
+.tag{position:absolute;top:26px;left:30px;z-index:6;font:400 15px/1 var(--slab);letter-spacing:.06em}
+.tag b{font-weight:450;color:var(--lv1)}
+.tag.r{left:auto;right:30px;font:400 12px/1 var(--ui);letter-spacing:.04em;opacity:.6}
+.foot{position:absolute;bottom:26px;left:30px;right:30px;z-index:6;display:flex;justify-content:space-between;font-size:12px;opacity:.55}
+h2{font:400 clamp(30px,4vw,46px)/1.1 var(--slab);text-align:center;margin-bottom:10px}
+.sub{text-align:center;font-size:15px;opacity:.65;max-width:440px;margin:0 auto 56px;line-height:1.5}
+
+/* blobs */
+.blob{position:absolute;border-radius:50%;filter:blur(var(--b,30px));pointer-events:none}
+.blob.a{animation:drift var(--t,10s) ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(var(--dx,14px),var(--dy,-10px)) scale(1.08)}}
+
+/* dot-matrix numerals */
+.dm svg{display:block;overflow:visible}
+.dm circle{fill:#fff}
+.dm.soft svg{filter:blur(.55px) drop-shadow(0 0 4px rgba(255,255,255,.85))}
+.dm.ink circle{fill:#1d2a2e}
+
+/* ===================== 1. hero ===================== */
+#hero .bg{position:absolute;inset:-8%;background:url(screens/map.jpg) center/cover;filter:blur(46px) saturate(1.35) brightness(.78);transform:scale(1.15);z-index:-2}
+#hero .shade{position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 55% at 50% 48%,transparent 0%,rgba(8,20,12,.55) 100%)}
+.hero-in{display:flex;flex-direction:column;align-items:center;gap:44px;position:relative;z-index:2}
+.hero-t{text-align:center}
+.hero-t h1{font:400 clamp(40px,6vw,68px)/1 var(--slab);letter-spacing:.01em;text-shadow:0 2px 30px rgba(0,0,0,.25)}
+.hero-t p{margin-top:14px;font-size:15px;opacity:.75}
+.pills{display:grid;grid-template-columns:repeat(2,300px);gap:18px}
+.pill{position:relative;height:150px;border-radius:75px;overflow:hidden;isolation:isolate;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6),inset 0 0 18px 7px rgba(255,255,255,.5),inset 0 -16px 30px rgba(0,0,0,.12),0 26px 50px -12px rgba(0,20,10,.5);
+  transition:transform .5s cubic-bezier(.2,.9,.2,1.02)}
+.pill:hover{transform:translateY(-4px) scale(1.02)}
+.pill .blob{z-index:-1}
+.pill .ttl{position:absolute;top:24px;width:100%;text-align:center;font-size:12px;letter-spacing:.02em;opacity:.92}
+.pill .row{position:absolute;left:34px;right:28px;bottom:34px;display:flex;align-items:flex-end;gap:7px}
+.pill .unit{font-size:11px;opacity:.7;margin-bottom:1px}
+.chip{margin-left:auto;margin-bottom:3px;display:inline-flex;align-items:center;gap:6px;font-size:10.5px;padding:4px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.1);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--c,#fff);box-shadow:0 0 6px var(--c,#fff)}
+.ladder{display:flex;gap:8px;padding:8px;border-radius:30px;background:rgba(255,255,255,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset 0 0 14px 2px rgba(255,255,255,.15)}
+.ladder span{display:flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:18px;font-size:12.5px;opacity:.6}
+.ladder span i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.ladder span.on{opacity:1;background:rgba(255,255,255,.92);color:var(--ink);font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.ladder span.on i{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+
+/* ===================== phones ===================== */
+.phones{display:flex;justify-content:center;align-items:center;gap:clamp(18px,3vw,44px);flex-wrap:wrap;position:relative;z-index:2}
+.ph{--w:268px;width:var(--w);aspect-ratio:402/874;border-radius:calc(var(--w)*.13);padding:calc(var(--w)*.024);background:#101311;position:relative;flex:none;
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.18),0 60px 90px -40px rgba(0,0,0,.6),0 20px 40px -20px rgba(0,0,0,.4);
+  transition:transform .7s cubic-bezier(.2,.9,.2,1.02)}
+.ph img{display:block;width:100%;height:100%;object-fit:cover;border-radius:calc(var(--w)*.108)}
+.ph:hover{transform:translateY(-10px)}
+.ph.up{transform:translateY(-34px)} .ph.up:hover{transform:translateY(-44px)}
+.ph figcaption{position:absolute;left:0;right:0;top:calc(100% + 22px);text-align:center;font-size:13px;opacity:.7}
+.ph figcaption b{display:block;font:400 17px/1.3 var(--slab);opacity:1;margin-bottom:3px}
+
+#report{background:#c9c6bd;color:#1f2a24}
+#report .blob{z-index:-1}
+#report .sub{opacity:.7}
+#report .ph{box-shadow:0 0 0 1.5px rgba(255,255,255,.5),0 60px 90px -40px rgba(30,40,30,.55),0 20px 40px -20px rgba(30,40,30,.35)}
+
+#plan{background:#e8a2c4}
+#plan .blob{z-index:-1}
+
+/* ===================== bento ===================== */
+#data{background:#070b09}
+.bento{display:grid;grid-template-columns:repeat(3,230px);grid-auto-rows:118px;gap:16px;position:relative;z-index:2}
+.tile{position:relative;border-radius:34px;overflow:hidden;isolation:isolate;padding:22px 22px;line-height:1.08;
+  box-shadow:inset 0 0 0 1.5px var(--e),inset 0 0 26px 2px var(--e),0 0 34px -8px var(--e);transition:transform .45s cubic-bezier(.2,.9,.2,1.02)}
+.tile:hover{transform:scale(1.025)}
+.tile .blob{z-index:-1}
+.tile .big{font:300 46px/1 var(--ui);letter-spacing:-.02em}
+.tile .big span{font-size:28px;opacity:.45}
+.tile p{font-size:17px;font-weight:300}
+.tile p.d{opacity:.5}
+.tile .k{position:absolute;left:22px;bottom:20px;right:22px}
+.seg{display:flex;gap:4px;height:26px;margin-top:16px}
+.seg i{border-radius:4px;background:var(--k)}
+.seg i:first-child{border-radius:8px 4px 4px 8px}.seg i:last-child{border-radius:4px 8px 8px 4px}
+.legend{display:flex;gap:12px;margin-top:12px;font-size:11.5px;opacity:.8}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:8px;height:8px;border-radius:3px;background:var(--k)}
+.meter{position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,.14);margin-top:18px}
+.meter i{position:absolute;left:0;top:0;bottom:0;width:10px;border-radius:5px;background:#4FC3F7;box-shadow:0 0 12px #4FC3F7}
+.meter s{position:absolute;top:-4px;bottom:-4px;width:2px;background:rgba(255,255,255,.45)}
+.meter s b{position:absolute;top:20px;left:-24px;width:50px;text-align:center;font:400 10.5px var(--ui);opacity:.7}
+.rows{position:absolute;left:22px;right:22px;bottom:22px;display:grid;gap:7px}
+.rows div{display:flex;justify-content:space-between;align-items:center;height:30px;padding:0 14px;border-radius:15px;background:rgba(255,255,255,.14);font-size:12.5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.rows div b{font-weight:500;font-variant-numeric:tabular-nums}
+.av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:300 20px var(--ui);color:#eef1ff;
+  background:radial-gradient(circle,#2b2f3b 0%,#2d4aa0 10%,#3a62c0 30%,#6d84c8 56%,#a3a3d6 76%,#b8aed9 100%);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.av.g{background:radial-gradient(circle,#1e2b26 0%,#2e4a40 40%,#567a6c 75%,#8fa99c 100%)}
+.avs{position:absolute;right:20px;bottom:20px;display:flex}.avs .av+.av{margin-left:-12px}
+.wk{position:absolute;right:22px;bottom:22px;display:flex;align-items:flex-end;gap:7px;height:62px}
+.wk i{width:10px;border-radius:5px;background:rgba(220,240,245,.32)}
+.wk i:last-child{background:#f0fcff;box-shadow:0 0 12px rgba(200,245,255,.7)}
+
+@media (max-width:760px){
+  .pills{grid-template-columns:300px}
+  .ladder{flex-wrap:wrap;justify-content:center}
+  .bento{grid-template-columns:repeat(2,minmax(0,170px))}
+  .bento .wide,.bento .shel{grid-column:span 2!important}
+  .foot{display:none}
+  .tag.r{display:none}
+  .ph{--w:220px}.ph.up{transform:none}
+  .phones{row-gap:90px}
+}
+@media (prefers-reduced-motion:reduce){.blob.a{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- ===================== 1. HERO: key numbers as glass widgets ===================== -->
+<section id="hero" class="grain">
+  <div class="bg"></div><div class="shade"></div>
+  <div class="tag"><b>BE ALERT</b> · Shenjia'an</div>
+  <div class="tag r">v51 · showcase</div>
+
+  <div class="hero-in">
+    <div class="hero-t">
+      <h1>What do you see?</h1>
+      <p>Village flood early warning, built from what neighbours notice.</p>
+    </div>
+
+    <div class="pills">
+      <!-- village alert -->
+      <div class="pill" style="background:#7f8fe0">
+        <div class="blob a" style="--b:22px;width:230px;height:110px;left:0;top:-40px;background:#2f6bff"></div>
+        <div class="blob a" style="--b:26px;--t:12s;--dx:-16px;width:220px;height:90px;right:-40px;bottom:-34px;background:#c9c2ee"></div>
+        <div class="blob" style="--b:24px;width:110px;height:70px;left:30px;bottom:-20px;background:#1b2a8a"></div>
+        <div class="ttl">Village alert</div>
+        <div class="row"><span class="dm soft" data-v="3" data-s="5"></span><span class="unit">observations</span><span class="chip" style="--c:#8fb3ff"><i></i>Blue · Watch</span></div>
+      </div>
+
+      <!-- pace -->
+      <div class="pill" style="background:#6f97a6">
+        <div class="blob a" style="--b:24px;width:240px;height:110px;left:-10px;top:-46px;background:#1f3446"></div>
+        <div class="blob a" style="--b:26px;--t:11s;width:200px;height:90px;right:-30px;bottom:-30px;background:#bfe6ee"></div>
+        <div class="ttl">Pace · last 7 days</div>
+        <div class="row"><span class="dm soft" data-v="0.6" data-s="5"></span><span class="unit">m/s</span><span class="chip">Slow</span></div>
+      </div>
+
+      <!-- shelter -->
+      <div class="pill" style="background:#e46a83">
+        <div class="blob a" style="--b:22px;width:250px;height:110px;left:-20px;top:-50px;background:#a3123d"></div>
+        <div class="blob a" style="--b:26px;--t:10s;--dx:18px;width:240px;height:90px;left:20px;bottom:-36px;background:#ffc4b8"></div>
+        <div class="ttl">To Jixian Primary School</div>
+        <div class="row"><span class="dm soft" data-v="65" data-s="5"></span><span class="unit">min on foot</span><span class="chip">1.7 km</span></div>
+      </div>
+
+      <!-- health -->
+      <div class="pill" style="background:#f3a6cf">
+        <div class="blob a" style="--b:22px;width:250px;height:110px;left:-10px;top:-50px;background:#fbe7f2"></div>
+        <div class="blob a" style="--b:24px;--t:12s;width:200px;height:90px;left:60px;bottom:-34px;background:#e2468f"></div>
+        <div class="blob" style="--b:26px;width:120px;height:70px;right:-20px;bottom:-10px;background:#3d5a48;opacity:.7"></div>
+        <div class="ttl" style="color:#6b2148">Blood pressure</div>
+        <div class="row"><span class="dm soft" data-v="128/82" data-s="4.2"></span><span class="chip" style="--c:#34C38F"><i></i>Stable</span></div>
+      </div>
+    </div>
+
+    <div class="ladder" aria-label="Alert levels">
+      <span style="--c:var(--lv0)"><i></i>Recorded</span>
+      <span class="on" style="--c:var(--lv1)"><i></i>Blue · Watch</span>
+      <span style="--c:var(--lv2)"><i></i>Yellow</span>
+      <span style="--c:var(--lv3)"><i></i>Orange</span>
+      <span style="--c:var(--lv4)"><i></i>Red</span>
+    </div>
+  </div>
+  <div class="foot"><span>Shenjia'an village · Juma River</span><span>Hold the mic and say what you see</span></div>
+</section>
+
+<!-- ===================== 2. REPORT FLOW ===================== -->
+<section id="report" class="grain">
+  <div class="blob a" style="--b:90px;width:620px;height:520px;left:-180px;bottom:-160px;background:#6f8a4a;opacity:.75"></div>
+  <div class="blob a" style="--b:90px;--t:13s;width:560px;height:480px;right:-160px;bottom:-120px;background:#4a2f45;opacity:.7"></div>
+  <div class="blob" style="--b:90px;width:520px;height:380px;right:-120px;top:-140px;background:#1f4a52;opacity:.55"></div>
+  <div class="tag" style="color:#1f2a24"><b>BE ALERT</b> · Report</div>
+  <div>
+    <h2>Say what you see</h2>
+    <p class="sub">Hold the mic, describe the sign, and the village map lights up with each report.</p>
+    <div class="phones">
+      <figure class="ph"><img src="screens/map.jpg" alt="Village map with the voice button"><figcaption><b>Village map</b>Hold to talk</figcaption></figure>
+      <figure class="ph up"><img src="screens/report.jpg" alt="Confirming a spoken observation"><figcaption><b>Confirm</b>Your words, matched to a sign</figcaption></figure>
+      <figure class="ph"><img src="screens/panel.jpg" alt="Village alert panel"><figcaption><b>Village alert</b>Every report counts toward the level</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. PERSONAL PLAN ===================== -->
+<section id="plan" class="grain">
+  <div class="blob a" style="--b:90px;width:640px;height:520px;left:-200px;top:-160px;background:#f05aa0;opacity:.85"></div>
+  <div class="blob a" style="--b:90px;--t:12s;width:560px;height:460px;right:-180px;bottom:-140px;background:#c8203f;opacity:.75"></div>
+  <div class="blob" style="--b:100px;width:520px;height:340px;left:30%;bottom:-200px;background:#2f4a36;opacity:.6"></div>
+  <div class="tag"><b style="color:#fff">BE ALERT</b> · Plan</div>
+  <div>
+    <h2>A plan for every household</h2>
+    <p class="sub" style="opacity:.85">Who you leave with, how fast you walk, and where you go.</p>
+    <div class="phones">
+      <figure class="ph"><img src="screens/family.jpg" alt="Family members"><figcaption><b>Family</b>Who needs a hand</figcaption></figure>
+      <figure class="ph up"><img src="screens/myself.jpg" alt="Personal profile with pace"><figcaption><b>Myself</b>Pace measured, not guessed</figcaption></figure>
+      <figure class="ph"><img src="screens/shelter.jpg" alt="Recommended shelter"><figcaption><b>Shelter</b>The route, on the real map</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. DATA BENTO ===================== -->
+<section id="data" class="grain">
+  <div class="tag"><b>BE ALERT</b> · In numbers</div>
+  <div class="bento">
+    <!-- observations -->
+    <div class="tile wide" style="grid-column:span 2;grid-row:span 2;--e:rgba(120,150,255,.55);background:#0d1636">
+      <div class="blob a" style="--b:40px;width:260px;height:200px;left:-40px;top:-60px;background:#2f6bff;opacity:.7"></div>
+      <div class="blob" style="--b:50px;width:240px;height:160px;right:-40px;bottom:-60px;background:#9b93bd;opacity:.5"></div>
+      <div class="big">3<span>/10</span></div><p>observations</p><p class="d">this morning</p>
+      <div class="k">
+        <div class="seg"><i style="--k:#90A4AE;flex:1"></i><i style="--k:#81C784;flex:1"></i><i style="--k:#FFB74D;flex:1"></i><i style="--k:rgba(255,255,255,.1);flex:7"></i></div>
+        <div class="legend"><span style="--k:#90A4AE"><i></i>Sky 1</span><span style="--k:#81C784"><i></i>Animals 1</span><span style="--k:#FFB74D"><i></i>At home 1</span></div>
+      </div>
+    </div>
+    <!-- family -->
+    <div class="tile" style="grid-row:span 2;--e:rgba(255,150,210,.6);background:#e25aa5">
+      <div class="blob a" style="--b:34px;width:200px;height:150px;left:-20px;bottom:-50px;background:#7a1240"></div>
+      <div class="blob" style="--b:30px;width:150px;height:110px;right:-30px;top:-30px;background:#ffd3ea"></div>
+      <div class="big">2</div><p>family</p><p class="d">members</p>
+      <div class="avs"><span class="av">YZ</span><span class="av g">IW</span></div>
+    </div>
+    <!-- rainfall -->
+    <div class="tile" style="grid-row:span 2;--e:rgba(110,210,245,.5);background:#103446">
+      <div class="blob" style="--b:36px;width:200px;height:140px;left:-30px;bottom:-60px;background:#1fa3c8;opacity:.6"></div>
+      <div class="big">0.0<span> mm</span></div><p>rainfall</p><p class="d">past 24 h</p>
+      <div class="k"><div class="meter"><i></i><s style="left:41.7%"><b>25 mm</b></s><s style="left:83.3%"><b>50 mm</b></s></div><div style="height:22px"></div></div>
+    </div>
+    <!-- shelter -->
+    <div class="tile shel" style="grid-row:span 3;--e:rgba(255,120,140,.6);background:#8e1534">
+      <div class="blob a" style="--b:40px;width:220px;height:170px;left:-30px;top:-50px;background:#ff5a7a;opacity:.7"></div>
+      <div class="big">1.7<span> km</span></div><p>Jixian</p><p class="d">Primary School</p>
+      <div class="rows"><div>Beds<b>120</b></div><div>Restrooms<b>6</b></div><div>Drinking water<b>1080 L</b></div><div>Meals / day<b>360</b></div></div>
+    </div>
+    <!-- pace -->
+    <div class="tile" style="grid-row:span 1;--e:rgba(170,210,225,.5);background:#22394a">
+      <div class="blob" style="--b:30px;width:150px;height:100px;left:-30px;top:-40px;background:#6f97a6;opacity:.7"></div>
+      <p class="d">pace</p><div style="margin-top:12px"><span class="dm" data-v="0.6" data-s="3.6"></span></div>
+      <div class="wk"><i style="height:38%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:70%"></i><i style="height:92%"></i></div>
+    </div>
+    <!-- route -->
+    <div class="tile" style="grid-row:span 1;--e:rgba(255,190,120,.5);background:#3a2414">
+      <div class="blob" style="--b:30px;width:160px;height:100px;right:-30px;bottom:-40px;background:#FF7A45;opacity:.55"></div>
+      <div class="big" style="font-size:38px">40<span> m</span></div><p class="d" style="margin-top:6px">climb · no stairs</p>
+    </div>
+  </div>
+  <div class="foot"><span>Demo data from the v51 prototype</span><span>Shenjia'an · Juma River</span></div>
+</section>
+
+<script>
+{
+  // 5x7 dot-matrix glyphs
+  const G = {
+    "0":["01110","10001","10001","10001","10001","10001","01110"],
+    "1":["00100","01100","00100","00100","00100","00100","01110"],
+    "2":["01110","10001","00001","00010","00100","01000","11111"],
+    "3":["11111","00010","00100","00010","00001","10001","01110"],
+    "4":["00010","00110","01010","10010","11111","00010","00010"],
+    "5":["11111","10000","11110","00001","00001","10001","01110"],
+    "6":["00110","01000","10000","11110","10001","10001","01110"],
+    "7":["11111","00001","00010","00100","01000","01000","01000"],
+    "8":["01110","10001","10001","01110","10001","10001","01110"],
+    "9":["01110","10001","10001","01111","00001","00010","01100"],
+    ".":["0","0","0","0","0","0","1"],
+    "/":["001","001","010","010","010","100","100"]
+  };
+  const draw = (el, v) => {
+    const s = +el.dataset.s || 5, r = s * .46;
+    let x = 0, dots = "";
+    for (const ch of v) {
+      const g = G[ch]; if (!g) continue;
+      g.forEach((row, y) => [...row].forEach((c, i) => { if (c === "1") dots += `<circle cx="${(x + i) * s + s / 2}" cy="${y * s + s / 2}" r="${r}"/>`; }));
+      x += g[0].length + 1;
+    }
+    const w = Math.max(0, (x - 1) * s), h = 7 * s;
+    el.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${dots}</svg>`;
+  };
+  const all = [...document.querySelectorAll(".dm")];
+  all.forEach(el => draw(el, el.dataset.v));
+
+  // count up the single numbers once the hero is on screen (like the app's count())
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce) all.filter(el => /^\d+(\.\d)?$/.test(el.dataset.v)).forEach(el => {
+    const to = +el.dataset.v, dec = el.dataset.v.includes(".") ? 1 : 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return; io.disconnect();
+      const t0 = performance.now(), dur = 1100;
+      const f = t => { const p = Math.min(1, (t - t0) / dur), q = 1 - Math.pow(1 - p, 4);
+        draw(el, (to * q).toFixed(dec)); if (p < 1) requestAnimationFrame(f); };
+      requestAnimationFrame(f);
+    }, { threshold: .4 });
+    io.observe(el);
+  });
+}
+</script>
+</body>
+</html>

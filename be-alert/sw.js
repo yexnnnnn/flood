@@ -1,7 +1,7 @@
 /* Be Alert service worker: the whole app works offline after the first visit.
    Pages: network first (so a new deploy shows up), cached copy when offline.
    Assets: cache first. Live data (rainfall API): network only. */
-const VERSION = 'v52-3';
+const VERSION = 'v52-4';
 const CACHE = 'bealert-' + VERSION;
 const SHELL = [
   './',

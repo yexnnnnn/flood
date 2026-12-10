@@ -753,13 +753,21 @@ function appSafeTop(){
   p.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';
   document.body.appendChild(p); const v = p.getBoundingClientRect().height; p.remove(); return v;
 }
+function appFullH(){   // the real window height; iOS home-screen apps can report innerHeight short of it
+  const p = document.createElement('div');
+  p.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100vh;visibility:hidden;pointer-events:none';
+  document.body.appendChild(p); const v = p.getBoundingClientRect().height; p.remove(); return v;
+}
+/* iOS sometimes reports the safe areas a moment after launch */
+if (STANDALONE){ addEventListener('load', () => { setTimeout(() => layout(), 300); setTimeout(() => layout(), 1200); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) layout(); }); }
 function layout(){
   const w = innerWidth, h = innerHeight;
   if (w < 620 && matchMedia('(pointer:coarse)').matches){ body.classList.remove('desk');
     /* full bleed: the map and screen backgrounds run under the status bar and the home indicator, like a native app.
        iOS standalone can report innerHeight short of the screen, which left a dark strip at the bottom. */
-    const st = appSafeTop(), fh = STANDALONE && Math.abs(screen.width - w) < 2 ? Math.max(h, screen.height) : h;
-    S = w / 402; H = fh / S; stage.style.left = '0px'; stage.style.top = '0px';
+    const st = appSafeTop(), fh = STANDALONE ? Math.max(h, appFullH()) : h;
+    S = w / 402; H = (fh - st) / S; stage.style.left = '0px'; stage.style.top = st + 'px';
     stage.style.setProperty('--st', (st / S).toFixed(2) + 'px'); }
   else { body.classList.add('desk'); stage.style.removeProperty('--st'); S = Math.min(1, (h - 48) / 874, (w - 32) / 402); H = 874; stage.style.left = (w - 402 * S) / 2 + 'px'; stage.style.top = (h - 874 * S) / 2 + 'px'; }
   stage.style.height = H + 'px'; stage.style.setProperty('--H', H + 'px'); stage.style.transform = `scale(${S})`;
@@ -1844,12 +1852,16 @@ on(cAge,ageSheet);on(cMob,mobSheet);on(cAcc,accSheet);on(ht,healthSheet);on(pace
 </script>
 <style id="v52-app">
 /* v52: installable app layer. Nothing inside the design moved. */
-/* launched from the home screen: the stage fills the whole screen, under the status bar and home indicator.
-   Only the controls near the top move down by the status-bar height (--st), so the clock never covers them. */
-html.pwa,html.pwa body{background:#E6EDE0}
-html.pwa :is(#locBtn,#locDot,#alertBtn,#famBtn,#tentBtn,#icons,#back,#ap,#match,#toast),
-html.pwa .scr > :not(.pbg,.sbg,.vig,.edge,.panes){translate:0 var(--st,0px)}
-html.pwa #prof > .panes{top:calc(249px + var(--st,0px))}
+/* launched from the home screen: every control stays exactly where the design puts it, below the status bar.
+   Only the backgrounds (map, screen colours) reach up under the clock, so there is no dark strip. */
+html.pwa,html.pwa body{background:#E6EDE0;height:100vh}
+html.pwa #stage{overflow-x:clip;overflow-y:visible}
+html.pwa #map3d{top:calc(-1 * var(--st,0px));height:calc(100% + 2 * var(--st,0px))}   /* symmetric, so the home stays centred */
+html.pwa #cover{top:calc(-1 * var(--st,0px))}
+html.pwa :is(#prof,#shel){overflow-x:clip;overflow-y:visible}
+html.pwa #prof > .pbg,html.pwa :is(#prof,#shel) > .vig{top:calc(-1 * var(--st,0px))}
+html.pwa #shel::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--st,0px));height:calc(var(--st,0px) + 2px);pointer-events:none;
+  background:linear-gradient(90deg,#d46c60 0,#cc5d5b 15%,#c65356 25%,#c14b54 35%,#be4652 47%,#be4652 53%,#c14b54 65%,#c65356 75%,#cc5d5b 85%,#d46c60 100%)}   /* matches the top row of the shelter background */
 /* on a real phone the system draws its own home indicator; the drawn one only belongs to the desktop frame */
 body:not(.desk) #home{display:none}
 /* add-to-home-screen card */
